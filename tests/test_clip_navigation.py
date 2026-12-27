@@ -12,8 +12,7 @@ class ClipNavigationTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.store = Store(Path(self.temp.name) / 'personcut.db')
         self.sources = {
-            camera: self.store.save_source(dict(name=camera, camera=camera, path='/recordings/' + camera,
-                                               enabled=True, recursive=True))
+            camera: self.store.save_source(dict(name=camera, camera=camera, path='/recordings/' + camera, enabled=True, recursive=True, output_path="/recordings/out"))
             for camera in ['A', 'B']
         }
         self.clips = [self.add_clip(index) for index in range(32)]
@@ -81,7 +80,7 @@ class ClipNavigationTests(unittest.TestCase):
         from personcut.config import Config
 
         root = Path(self.temp.name)
-        with TestClient(create_app(Config(data=root, output=root / 'out', workers=False))) as client:
+        with TestClient(create_app(Config(data=root, workers=False, storage_root=root))) as client:
             for order in ['asc', 'desc']:
                 params = dict(order=order, camera='A', q='needle%', day='2026-12-27')
                 wanted = self.expected(order, 'A', 'needle%')

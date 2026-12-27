@@ -25,15 +25,13 @@ class OriginalCleanupTests(unittest.TestCase):
         )
         self.store = Store(self.root / "data" / "state.db")
         self.store.set_settings(self.store.settings() | {"delete_originals": True})
-        source = self.store.save_source(
-            dict(name="测试", camera="00", path=str(self.recordings), enabled=True, recursive=True)
-        )
+        source = self.store.save_source(dict(name='测试', camera='00', path=str(self.recordings), enabled=True, recursive=True, output_path=str((self.root / "out").resolve())))
         self.source_id = source["id"]
         stat = self.path.stat()
         self.file = self.store.observe_file(
             source["id"], self.path.name, str(self.path), stat.st_size, stat.st_mtime_ns, 0
         )
-        self.config = Config(data=self.root / "data", output=self.root / "out", roots=[self.recordings], workers=False)
+        self.config = Config(data=self.root / 'data', workers=False, storage_root=self.root)
         self.runtime = Runtime(self.config, self.store)
         # Only replace slow ML prediction; source files, SQLite and FFmpeg exports stay real.
         self.runtime.analyzer = SimpleNamespace(analyze=lambda *args: dict(
@@ -180,7 +178,8 @@ class OriginalCleanupTests(unittest.TestCase):
         self.process()
         new_root = self.recordings / "new-source"
         new_root.mkdir()
-        self.store.save_source(dict(name="测试", camera="00", path=str(new_root), enabled=True, recursive=True), self.source_id)
+        self.store.save_source(dict(name='测试', camera='00', path=str(new_root), enabled=True, recursive=True,
+                                    output_path=str(self.root / 'out')), self.source_id)
         self.cleanup()
         self.assertTrue(self.path.exists())
         self.assertEqual(self.store.stats()["cleanup"]["deleted"], 0)
@@ -205,14 +204,13 @@ class OriginalCleanupTests(unittest.TestCase):
     def test_export_failure_keeps_original_without_cleanup(self):
         def fail(*args):
             raise RuntimeError("export failed")
-        self.runtime.exporter = SimpleNamespace(export=fail)
-        with self.assertLogs("personcut", level="ERROR"):
+        with patch("personcut.worker.Exporter.export", side_effect=fail), self.assertLogs("personcut", level="ERROR"):
             self.assertEqual(self.process()["status"], "retrying")
         self.cleanup()
         self.assertTrue(self.path.exists())
         self.assertEqual(self.store.stats()["cleanup"]["pending"], 0)
 
-    def test_legacy_task_does_not_implicitly_authorize_deletion(self):
+    def test_missing_cleanup_authorization_never_deletes_original(self):
         rules = {k: v for k, v in self.store.settings().items() if k not in {"delete_originals", "cleanup_delay_minutes"}}
         self.process(rules)
         self.cleanup()

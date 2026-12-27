@@ -21,9 +21,8 @@ def contains_pattern(query):
 
 
 class Store:
-    def __init__(self, path, default_output=None):
+    def __init__(self, path):
         self.path = Path(path)
-        self.default_output = str(Path(default_output).resolve()) if default_output else None
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.db() as db:
             db.execute("PRAGMA journal_mode=WAL")
@@ -31,11 +30,15 @@ class Store:
             CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY, value TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS sources(id TEXT PRIMARY KEY, name TEXT NOT NULL, camera TEXT NOT NULL,
               path TEXT NOT NULL UNIQUE, enabled INTEGER NOT NULL, recursive INTEGER NOT NULL,
-              rules TEXT, archived INTEGER NOT NULL DEFAULT 0, last_scan REAL, error TEXT);
+              rules TEXT, archived INTEGER NOT NULL DEFAULT 0, last_scan REAL, error TEXT,
+              output_path TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS files(id TEXT PRIMARY KEY, source_id TEXT NOT NULL REFERENCES sources(id),
               relative_path TEXT NOT NULL, path TEXT NOT NULL, size INTEGER NOT NULL, mtime_ns INTEGER NOT NULL,
               signature TEXT NOT NULL, stable_since REAL NOT NULL, seen_at REAL NOT NULL, missing INTEGER DEFAULT 0,
-              fingerprint TEXT, duration REAL, clock_kind TEXT, UNIQUE(source_id,relative_path));
+              fingerprint TEXT, duration REAL, clock_kind TEXT, duration_signature TEXT,
+              duration_retry_at REAL NOT NULL DEFAULT 0, duration_error TEXT, UNIQUE(source_id,relative_path));
+            CREATE INDEX IF NOT EXISTS files_duration_pending
+              ON files(duration_retry_at,stable_since,id) WHERE missing=0 AND duration_signature IS NULL;
             CREATE TABLE IF NOT EXISTS tasks(id TEXT PRIMARY KEY, file_id TEXT NOT NULL REFERENCES files(id),
               file_signature TEXT NOT NULL, snapshot TEXT NOT NULL, rules TEXT NOT NULL,
               status TEXT NOT NULL, stage TEXT NOT NULL DEFAULT 'waiting', progress REAL DEFAULT 0,
@@ -50,7 +53,8 @@ class Store:
               task_id TEXT NOT NULL REFERENCES tasks(id), path TEXT NOT NULL, thumbnail TEXT NOT NULL,
               name TEXT NOT NULL, camera TEXT NOT NULL, start_at TEXT NOT NULL, end_at TEXT NOT NULL,
               start REAL NOT NULL, end REAL NOT NULL, duration REAL NOT NULL, size INTEGER NOT NULL,
-              audio INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1, created_at REAL NOT NULL);
+              audio INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1, created_at REAL NOT NULL,
+              output_root TEXT NOT NULL);
             CREATE INDEX IF NOT EXISTS clips_dates ON clips(active,start_at,end_at);
             CREATE INDEX IF NOT EXISTS clips_camera ON clips(active,camera);
             CREATE INDEX IF NOT EXISTS clips_order ON clips(active,start_at,id);
@@ -63,35 +67,7 @@ class Store:
             CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL NOT NULL,
               level TEXT NOT NULL, message TEXT NOT NULL, task_id TEXT);
             """)
-            db.execute("INSERT OR IGNORE INTO metadata VALUES('schema_version','1')")
-            for table, column in (("sources", "output_path"), ("clips", "output_root")):
-                columns = {row[1] for row in db.execute(f"PRAGMA table_info({table})")}
-                if column not in columns:
-                    db.execute(f"ALTER TABLE {table} ADD COLUMN {column} TEXT")
-            columns = {row[1] for row in db.execute("PRAGMA table_info(files)")}
-            migrate_duration = "duration_signature" not in columns
-            for column, kind in (("duration_signature", "TEXT"),
-                                 ("duration_retry_at", "REAL NOT NULL DEFAULT 0"),
-                                 ("duration_error", "TEXT")):
-                if column not in columns:
-                    db.execute(f"ALTER TABLE files ADD COLUMN {column} {kind}")
-            if migrate_duration:
-                db.execute("UPDATE files SET duration_signature=signature "
-                           "WHERE duration>0 AND duration<604800 AND fingerprint IS NOT NULL AND fingerprint<>''")
-                db.execute("UPDATE files SET duration=NULL,clock_kind=NULL WHERE duration_signature IS NULL")
-            db.execute("CREATE INDEX IF NOT EXISTS files_duration_pending "
-                       "ON files(duration_retry_at,stable_since,id) WHERE missing=0 AND duration_signature IS NULL")
-            if self.default_output:
-                db.execute("UPDATE sources SET output_path=? WHERE output_path IS NULL", (self.default_output,))
-                for row in db.execute("SELECT id,snapshot FROM tasks").fetchall():
-                    snapshot = json.loads(row["snapshot"])
-                    if not snapshot.get("output_path"):
-                        snapshot["output_path"] = self.default_output
-                        db.execute("UPDATE tasks SET snapshot=? WHERE id=?", (json.dumps(snapshot), row["id"]))
-                db.execute("UPDATE clips SET output_root=COALESCE("
-                           "(SELECT json_extract(snapshot,'$.output_path') FROM tasks WHERE id=clips.task_id),?) "
-                           "WHERE output_root IS NULL", (self.default_output,))
-            db.execute("UPDATE metadata SET value='3' WHERE key='schema_version'")
+            db.execute("INSERT OR IGNORE INTO metadata VALUES('schema_version','3')")
 
     @contextmanager
     def db(self):
@@ -150,7 +126,7 @@ class Store:
                     source["enabled"],
                     source["recursive"],
                     json.dumps(source.get("rules")) if source.get("rules") else None,
-                    source.get("output_path") or self.default_output,
+                    source["output_path"],
                 ),
             )
         return self.get_source(source_id)
@@ -268,7 +244,6 @@ class Store:
                 rules = self.settings() | (json.loads(source[0]) if source[0] else {})
             task_id = uid()
             snapshot = dict(f)
-            snapshot["output_path"] = snapshot.get("output_path") or self.default_output
             db.execute(
                 "INSERT INTO tasks(id,file_id,file_signature,snapshot,rules,status,created_at) VALUES(?,?,?,?,?,?,?)",
                 (
@@ -403,8 +378,7 @@ class Store:
                     "audio",
                     "output_root",
                 ]
-                clip = clip | {"output_root": clip.get("output_root") or json.loads(task["snapshot"]).get("output_path")
-                               or self.default_output}
+                clip = clip | {"output_root": json.loads(task["snapshot"])["output_path"]}
                 db.execute(
                     """INSERT INTO clips(id,path,thumbnail,name,camera,start_at,end_at,start,end,duration,size,audio,output_root,file_id,task_id,created_at)
                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET task_id=excluded.task_id,active=1,

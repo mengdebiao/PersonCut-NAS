@@ -1,0 +1,61 @@
+{
+  "version": "0.0.3",
+  "passed": true,
+  "deployment": {
+    "mounts": ["/storage", "/data"],
+    "source_and_output_paths": "mount-relative",
+    "explicit_output_per_source": true,
+    "removed": [
+      "EXPORTS_DIR and separate /exports mount",
+      "OUTPUT_DIR and RECORDING_ROOTS configuration",
+      "container-absolute path mode",
+      "schema migrations and default output backfill",
+      "hash bookmark conversion"
+    ]
+  },
+  "backend": {
+    "host_passed": 95,
+    "docker_passed": 95,
+    "subtests_passed_per_suite": 26,
+    "real_models_and_media": true,
+    "docker_platform": "linux/arm64",
+    "cpus": 2,
+    "memory_bytes": 2147483648,
+    "extra_swap_bytes": 0,
+    "non_root": true,
+    "read_only_root": true,
+    "removed_migration_tests": 2,
+    "added_behavior_tests": [
+      "media outside mounted storage cannot be served",
+      "source outside current mount can be reconfigured"
+    ]
+  },
+  "ui": {
+    "browsers": ["chrome", "webkit"],
+    "route_cases_per_browser": 7,
+    "route_results": {
+      "chrome": {
+        "version": "159.0.8154.113",
+        "passed": true,
+        "page_errors": []
+      },
+      "webkit": {
+        "version": "27.2",
+        "passed": true,
+        "page_errors": []
+      }
+    },
+    "storage_media_cleanup_confirmation_flows_passed": true,
+    "duration_states": ["complete", "partial", "pending", "empty"],
+    "duration_layout_combinations_per_browser": 8,
+    "themes": ["light", "dark"],
+    "viewport_widths": [1440, 1024, 390, 320],
+    "readme_screenshots_synthetic_only": true
+  },
+  "checks": ["ruff", "JavaScript syntax", "git diff whitespace"],
+  "limits": [
+    "NAS hardware performance not measured",
+    "no repeat of historical long-recording model benchmarks",
+    "no multi-day soak test"
+  ]
+}

@@ -38,7 +38,7 @@ $('#login-form').addEventListener('submit',e=>{e.preventDefault();action(async()
 $('#logout').addEventListener('click',()=>action(async()=>{await api('/logout','POST');showLogin()}));
 const descriptions={workbench:['工作台','让人物片段自动归档，让长录像更好查找。'],clips:['人物片段','按摄像头和日期，找到值得保留的时刻。'],settings:['录像设置','一次设置，持续整理新录像。']};
 const pagePaths={workbench:'/',clips:'/clips',settings:'/settings'};
-function currentPage(){const legacy=location.hash.slice(1);return Object.hasOwn(descriptions,legacy)?legacy:Object.keys(pagePaths).find(page=>pagePaths[page]===location.pathname)||'workbench'}
+function currentPage(){return Object.keys(pagePaths).find(page=>pagePaths[page]===location.pathname)||'workbench'}
 function setPage(page,replace=false){if(!Object.hasOwn(descriptions,page))page='workbench';if(page!=='settings')closeCleanupConfirmation();state.page=page;const path=pagePaths[page];if(location.pathname!==path||location.hash)history[replace?'replaceState':'pushState'](null,'',path+location.search);$$('.page').forEach(x=>x.hidden=x.id!==page);$$('[data-page]').forEach(x=>{x.classList.toggle('active',x.dataset.page===page);if(x.dataset.page===page)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});[$('#page-title').textContent,$('#page-description').textContent]=descriptions[page];if(state.status)render();}
 $$('[data-page]').forEach(b=>b.addEventListener('click',()=>{setPage(b.dataset.page);action(()=>refresh(true))}));
 function syncPage(){setPage(currentPage(),true);action(()=>refresh(true))}
@@ -146,8 +146,8 @@ function renderSettings(){
   const section=(title,content)=>`<fieldset class="rule-section"><legend>${title}</legend>${content}</fieldset>`;
   const runtimeLabels={python:'Python',fastapi:'FastAPI',onnxruntime:'ONNX Runtime',numpy:'NumPy',pydantic:'Pydantic',uvicorn:'Uvicorn',ffmpeg:'FFmpeg'};
   $('#settings').innerHTML=`
-    <div class="card"><div class="card-heading"><div><h2>录像来源</h2><p>添加摄像头的录像目录，持续整理新录像。</p>${state.status.storage?.relative?`<p class="mount-summary">挂载根目录：<code>${esc(state.status.storage.host_path)}</code> · 页面中的 / 表示此目录</p>`:''}</div><button class="primary" id="add-source">${icon('plus')}添加来源</button></div>
-    ${state.status.sources.length?state.status.sources.map(x=>`<div class="source-item"><div class="source-item-head"><div><strong>${esc(x.name)}</strong><span class="tag">${esc(x.camera)}</span><span class="status-pill ${x.enabled?'completed':''}">${x.enabled?'已启用':'已停用'}</span></div><div class="actions"><button class="table-button" data-edit-source="${x.id}">编辑</button><button class="table-button danger" data-remove-source="${x.id}">移除</button></div></div><p class="source-path">${icon('folder')}<span>原片：${esc(x.path)}</span></p>${state.status.storage?.relative?`<p class="source-path">${icon('download')}<span>生成：${esc(x.output_path)}</span></p>`:''}<small>${x.recursive?'包含子目录':'仅当前目录'} · ${x.rules?.mode?x.rules.mode==='smart'?'智能筛查':'精细筛查':'跟随全局规则'} · 最近扫描 ${stamp(x.last_scan)}</small>${x.error?`<p class="source-error">${esc(x.error)}</p>`:''}</div>`).join(''):empty('添加第一个录像来源','人物片段保存到独立目录，成功后可自动清理原片。')}</div>
+    <div class="card"><div class="card-heading"><div><h2>录像来源</h2><p>添加摄像头的录像目录，持续整理新录像。</p><p class="mount-summary">挂载根目录：<code>${esc(state.status.storage.host_path)}</code> · 页面中的 / 表示此目录</p></div><button class="primary" id="add-source">${icon('plus')}添加来源</button></div>
+    ${state.status.sources.length?state.status.sources.map(x=>`<div class="source-item"><div class="source-item-head"><div><strong>${esc(x.name)}</strong><span class="tag">${esc(x.camera)}</span><span class="status-pill ${x.enabled?'completed':''}">${x.enabled?'已启用':'已停用'}</span></div><div class="actions"><button class="table-button" data-edit-source="${x.id}">编辑</button><button class="table-button danger" data-remove-source="${x.id}">移除</button></div></div><p class="source-path">${icon('folder')}<span>原片：${esc(x.path)}</span></p><p class="source-path">${icon('download')}<span>生成：${esc(x.output_path)}</span></p><small>${x.recursive?'包含子目录':'仅当前目录'} · ${x.rules?.mode?x.rules.mode==='smart'?'智能筛查':'精细筛查':'跟随全局规则'} · 最近扫描 ${stamp(x.last_scan)}</small>${x.error?`<p class="source-error">${esc(x.error)}</p>`:''}</div>`).join(''):empty('添加第一个录像来源','人物片段保存到独立目录，成功后可自动清理原片。')}</div>
     <div class="settings-grid"><div class="card"><div class="card-heading"><div><h2>处理规则</h2><p>保存后用于新任务，已入队任务保留原规则。</p></div></div><form id="settings-form" class="rules-form">
     ${section('筛查档位',`<div class="mode-options"><label class="mode-option"><input type="radio" name="mode" value="smart" ${s.mode==='smart'?'checked':''}><span class="mode-heading">${icon('spark')}<strong>智能筛查</strong></span><small>快速初检，补充人物前后画面，并定期独立抽查。</small><span class="mode-recommend">日常推荐</span></label><label class="mode-option"><input type="radio" name="mode" value="fine" ${s.mode==='fine'?'checked':''}><span class="mode-heading">${icon('scan')}<strong>精细筛查</strong></span><small>逐个分析采样画面，适合需要更细致检查的录像。</small><span class="mode-recommend">覆盖优先</span></label></div>`)}
     ${section('人物检测',`<div class="number-grid">${field('sample_fps','采样帧率',.2,2,.2,'fps','每秒分析的画面数，越高耗时越长。')}${field('confidence','人物置信度',.05,.95,.05,'0–1','调低可保留更多可能有人出现的画面。')}${field('review_seconds','补充检查窗口',0,15,1,'秒','人物出现前后，额外检查的范围。')}${field('probe_seconds','独立抽查间隔',0,120,1,'秒','默认 10 秒；设为 0 关闭独立抽查。')}</div>`)}
@@ -300,36 +300,31 @@ $('#confirm-dialog').addEventListener('click',event=>{
 $('#close-player').addEventListener('click',closePlayer);$('#player-dialog').addEventListener('close',()=>{if(!$('#player-dialog').open)clearPlayer()});$('#previous-clip').addEventListener('click',()=>action(()=>navigatePlayer('previous')));$('#next-clip').addEventListener('click',()=>action(()=>navigatePlayer('next')));$$('[data-close]').forEach(b=>b.addEventListener('click',()=>$('#'+b.dataset.close).close()));$$('dialog:not(#confirm-dialog)').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}));
 let browseTarget='path';
 function openSource(source){
-  const f=$('#source-form'),relative=!!state.status.storage?.relative;f.reset();
+  const f=$('#source-form');f.reset();
   for(const key of ['id','name','camera','path'])f.elements[key].value=source?.[key]||'';
-  f.elements.output_path.value=source?.output_path||(relative?'/clips':'');
-  f.elements.output_path.required=relative;$('#source-output-field').hidden=!relative;
-  $('#source-path-label').textContent=relative?'原片目录':'容器内录像目录';
-  f.elements.path.placeholder=relative?'/camera':'/recordings/门口';
-  $('#source-mount-note').hidden=!relative;
-  $('#source-mount-note').textContent=relative?`挂载根目录：${state.status.storage.host_path}。以下路径均相对于此目录。`:'';
+  f.elements.output_path.value=source?.output_path||'/clips';
+  $('#source-mount-note').textContent=`挂载根目录：${state.status.storage.host_path}。以下路径均相对于此目录。`;
   f.elements.enabled.checked=source?.enabled??true;f.elements.recursive.checked=source?.recursive??true;
   f.elements.source_mode.value=source?.rules?.mode||'';$('#source-title').textContent=source?'编辑录像来源':'添加录像来源';$('#source-dialog').showModal();
 }
 $('#source-form').addEventListener('submit',e=>{e.preventDefault();action(async()=>{
   const f=e.target.elements,old=state.status.sources.find(s=>s.id===f.id.value);
   const rules=f.source_mode.value?{...(old?.rules||{}),mode:f.source_mode.value}:null;
-  const body={name:f.name.value,camera:f.camera.value,path:f.path.value,enabled:f.enabled.checked,recursive:f.recursive.checked,rules};
-  if(state.status.storage?.relative)body.output_path=f.output_path.value;
+  const body={name:f.name.value,camera:f.camera.value,path:f.path.value,output_path:f.output_path.value,enabled:f.enabled.checked,recursive:f.recursive.checked,rules};
   await api('/sources'+(f.id.value?'/'+f.id.value:''),f.id.value?'PUT':'POST',body);
   $('#source-dialog').close();toast('录像来源已保存');await refresh(true);
 })});
 for(const [id,target] of [['browse-source','path'],['browse-output','output_path']]){
   $('#'+id).addEventListener('click',()=>action(async()=>{
     browseTarget=target;$('#browse-dialog').showModal();
-    await browse(state.status.storage?.relative?'/':undefined);
+    await browse('/');
   }));
 }
-async function browse(path){
-  const data=await api('/browse'+(path?'?path='+encodeURIComponent(path):''));
-  $('#browse-content').innerHTML=data.roots?data.roots.map(r=>`<div class="browse-row"><span>${esc(r.path)}${!r.available?'（未挂载）':''}</span><button data-browse="${esc(r.path)}" ${r.available?'':'disabled'}>打开</button></div>`).join(''):`<p class="browse-path">${esc(data.path)}</p><div class="actions" style="margin-bottom:15px"><button id="browse-up">${data.parent?'上级目录':'挂载根目录'}</button><button id="choose-directory" class="primary">选择这个目录</button></div>${data.items.filter(i=>i.directory).map(i=>`<div class="browse-row"><span>▸ ${esc(i.name)}</span><button data-browse="${esc(i.path)}">打开</button></div>`).join('')||'<p class="muted">没有子目录，可以直接使用当前目录。</p>'}${data.truncated?'<p class="muted">目录较大，仅显示前 500 项。</p>':''}`;
+async function browse(path='/'){
+  const data=await api('/browse?path='+encodeURIComponent(path));
+  $('#browse-content').innerHTML=`<p class="browse-path">${esc(data.path)}</p><div class="actions" style="margin-bottom:15px"><button id="browse-up">${data.parent?'上级目录':'挂载根目录'}</button><button id="choose-directory" class="primary">选择这个目录</button></div>${data.items.filter(i=>i.directory).map(i=>`<div class="browse-row"><span>▸ ${esc(i.name)}</span><button data-browse="${esc(i.path)}">打开</button></div>`).join('')||'<p class="muted">没有子目录，可以直接使用当前目录。</p>'}${data.truncated?'<p class="muted">目录较大，仅显示前 500 项。</p>':''}`;
   $$('[data-browse]').forEach(b=>b.addEventListener('click',()=>action(()=>browse(b.dataset.browse))));
-  $('#browse-up')?.addEventListener('click',()=>action(()=>browse(data.parent||(state.status.storage?.relative?'/':undefined))));
+  $('#browse-up')?.addEventListener('click',()=>action(()=>browse(data.parent||'/')));
   $('#choose-directory')?.addEventListener('click',()=>{$('#source-form').elements[browseTarget].value=data.path;$('#browse-dialog').close()});
 }
 action(start);

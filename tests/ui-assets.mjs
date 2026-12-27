@@ -10,7 +10,7 @@ const stylesheet = localAssets
   ? await readFile('personcut/static/style.css', 'utf8')
   : await fetch(base + '/assets/style.css').then(response => response.text());
 // Reproduce the previous release's text-field rule in a browser with stale CSS.
-const legacyStylesheet = stylesheet.replaceAll(':not([type=radio])', '');
+const staleStylesheet = stylesheet.replaceAll(':not([type=radio])', '');
 const layouts = [];
 const failures = [];
 await mkdir(output, { recursive: true });
@@ -28,7 +28,7 @@ for (const engine of (process.env.TEST_BROWSERS || 'webkit').split(',')) {
         const url = new URL(route.request().url());
         const name = url.pathname.split('/').at(-1);
         if (name === 'style.css' && (cache === 'mixed-stylesheets' || !url.search)) {
-          return route.fulfill({ body: legacyStylesheet, contentType: 'text/css' });
+          return route.fulfill({ body: staleStylesheet, contentType: 'text/css' });
         }
         if (!localAssets) return route.continue();
         const types = { css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml' };

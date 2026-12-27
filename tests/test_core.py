@@ -82,9 +82,7 @@ class CoreTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             s = Store(Path(tmp) / "state.db")
-            source = s.save_source(
-                dict(name="x", camera="x", path="/recordings", enabled=True, recursive=True)
-            )
+            source = s.save_source(dict(name='x', camera='x', path='/recordings', enabled=True, recursive=True, output_path="/out"))
             f = s.observe_file(source["id"], "a.mp4", "/recordings/a.mp4", 3, 9, 10)
             with ThreadPoolExecutor(max_workers=8) as pool:
                 queued = list(pool.map(lambda _: s.enqueue(f["id"], force=True), range(8)))
@@ -97,7 +95,7 @@ class CoreTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             s = Store(Path(tmp) / "state.db")
-            src = s.save_source(dict(name="x", camera="x", path="/recordings", enabled=True, recursive=True))
+            src = s.save_source(dict(name='x', camera='x', path='/recordings', enabled=True, recursive=True, output_path="/out"))
             f = s.observe_file(src["id"], "a.mp4", "/recordings/a.mp4", 3, 9, 10)
             old = s.enqueue(f["id"])
             s.cancel_task(old["id"])
@@ -133,7 +131,7 @@ class CoreTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             s = Store(Path(tmp) / "state.db")
-            values = dict(name="x", camera="00", path="/recordings", enabled=True, recursive=True)
+            values = dict(name="x", camera="00", path="/recordings", output_path="/out", enabled=True, recursive=True)
             first = s.save_source(values)
             f = s.observe_file(first["id"], "a.mp4", "/recordings/a.mp4", 3, 9, 10)
             s.archive_source(first["id"])
@@ -147,15 +145,11 @@ class CoreTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             s = Store(Path(tmp) / "state.db")
-            src = s.save_source(
-                dict(name="x", camera="00", path="/recordings/old", enabled=True, recursive=True)
-            )
+            src = s.save_source(dict(name='x', camera='00', path='/recordings/old', enabled=True, recursive=True, output_path="/recordings/out"))
             first = s.observe_file(src["id"], "a.mp4", "/recordings/old/a.mp4", 3, 9, 10)
             task = s.enqueue(first["id"])
             s.finish_task(task["id"], [])
-            s.save_source(
-                dict(name="x", camera="00", path="/recordings/new", enabled=True, recursive=True), src["id"]
-            )
+            s.save_source(dict(name='x', camera='00', path='/recordings/new', enabled=True, recursive=True, output_path="/recordings/out"), src['id'])
             changed = s.observe_file(src["id"], "a.mp4", "/recordings/new/a.mp4", 3, 9, 20)
             self.assertNotEqual(first["signature"], changed["signature"])
             self.assertIsNotNone(s.enqueue(changed["id"]))
@@ -182,10 +176,8 @@ class CoreTests(unittest.TestCase):
             file.write_bytes(b"video")
             os.utime(file, (50, 50))
             store = Store(root / "state.db")
-            store.save_source(
-                dict(name="门口", camera="00", path=str(recordings), enabled=True, recursive=True)
-            )
-            scanner = Scanner(store, [recordings], root / "exports")
+            store.save_source(dict(name='门口', camera='00', path=str(recordings), enabled=True, recursive=True, output_path=str((root / "out").resolve())))
+            scanner = Scanner(store, [root])
             scanner.scan(now=100, stable_seconds=30)
             self.assertEqual(store.list_tasks()["total"], 0)
             scanner.scan(now=131, stable_seconds=30)
@@ -214,9 +206,7 @@ class CoreTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             s = Store(Path(tmp) / "state.db")
-            src = s.save_source(
-                dict(name="门口", camera="00", path="/recordings", enabled=True, recursive=True)
-            )
+            src = s.save_source(dict(name='门口', camera='00', path='/recordings', enabled=True, recursive=True, output_path="/out"))
             f = s.observe_file(src["id"], "test.mp4", "/recordings/test.mp4", 3, 9, 10)
             task = s.enqueue(f["id"])
             clip = dict(
@@ -245,9 +235,7 @@ class CoreTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             s = Store(Path(tmp) / "state.db")
-            src = s.save_source(
-                dict(name="门口", camera="00", path="/recordings", enabled=True, recursive=True)
-            )
+            src = s.save_source(dict(name='门口', camera='00', path='/recordings', enabled=True, recursive=True, output_path="/out"))
             f = s.observe_file(src["id"], "a.mp4", "/recordings/a.mp4", 3, 9, 10)
             task = s.enqueue(f["id"])
             clip = dict(
@@ -275,7 +263,7 @@ class CoreTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             s = Store(Path(tmp) / "state.db")
-            src = s.save_source(dict(name="x", camera="x", path="/recordings", enabled=True, recursive=True))
+            src = s.save_source(dict(name='x', camera='x', path='/recordings', enabled=True, recursive=True, output_path="/out"))
             f = s.observe_file(src["id"], "a.mp4", "/recordings/a.mp4", 3, 9, 10)
             task = s.enqueue(f["id"])
             for i in range(3):
@@ -295,9 +283,7 @@ class CoreTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             s = Store(Path(tmp) / "state.db")
-            source = s.save_source(
-                dict(name="x", camera="x", path="/recordings", enabled=True, recursive=True)
-            )
+            source = s.save_source(dict(name='x', camera='x', path='/recordings', enabled=True, recursive=True, output_path="/out"))
             f = s.observe_file(source["id"], "a.mp4", "/recordings/a.mp4", 3, 9, 10)
             t = s.enqueue(f["id"])
             s.claim_task()

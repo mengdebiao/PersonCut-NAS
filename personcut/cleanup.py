@@ -117,7 +117,7 @@ def clean_original(store, config, stop_event, now=None):
         allowed = allowed_path(source_path, config.roots)
         if allowed != source_path.absolute() or source_path.suffix.lower() not in VIDEO_EXTENSIONS:
             raise ValueError("原片路径不安全，拒绝清理")
-        destination = output_root(config, snapshot.get("output_path"))
+        destination = output_root(config, snapshot["output_path"])
         if destination == allowed or destination in allowed.parents:
             raise ValueError("不能将导出片段作为原片清理")
         directory_fd = os.open(source_path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)

@@ -21,10 +21,10 @@ RUN echo '1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433  ffmp
     && make install > /build/install.log 2>&1
 
 FROM ${PYTHON_IMAGE} AS runtime
-LABEL org.opencontainers.image.version="0.0.2"
+LABEL org.opencontainers.image.version="0.0.3"
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 ORT_THREADS=1 \
-    TZ=Asia/Shanghai DATA_DIR=/data OUTPUT_DIR=/exports MODEL_DIR=/opt/personcut/models RECORDING_ROOTS=/recordings
+    TZ=Asia/Shanghai DATA_DIR=/data MODEL_DIR=/opt/personcut/models STORAGE_ROOT=/storage
 RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
     && apt-get -o Acquire::Retries=3 update && apt-get -o Acquire::Retries=3 install -y --no-install-recommends libstdc++6 libgomp1 libx264-164 tini tzdata \
     && rm -rf /var/lib/apt/lists/*
@@ -39,7 +39,7 @@ COPY models ./models
 COPY THIRD_PARTY_NOTICES.md ./
 COPY LICENSE ./
 COPY licenses ./licenses
-RUN mkdir -p /data /exports /recordings && chown 10001:10001 /data /exports
+RUN mkdir -p /data /storage && chown 10001:10001 /data
 USER 10001:10001
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=4)"

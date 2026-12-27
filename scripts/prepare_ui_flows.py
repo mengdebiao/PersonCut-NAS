@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -28,25 +29,29 @@ def main():
         shutil.rmtree(WORK)
     WORK.mkdir(parents=True)
     marker.write_text("PersonCut NAS browser flow fixtures\n")
-    data, output, recordings = [WORK / name for name in ("data", "exports", "recordings")]
+    data = WORK / "data"
+    output, recordings = [WORK / "storage" / name for name in ("clips", "recordings")]
     for path in (data, output, recordings):
-        path.mkdir()
+        path.mkdir(parents=True)
     store = Store(data / "personcut.db")
     store.set_settings(DEFAULTS | {"auto_scan": False, "stable_seconds": 5, "scan_seconds": 5})
     store.set_paused(True)
     negative = next((ROOT / "validation/private/fixtures/negative").glob("*.mp4"))
     positive = next((ROOT / "validation/private/fixtures/positive").glob("*.mp4"))
-    media = next((ROOT / "exports").rglob("*.mp4"))
-    thumbnail = next((ROOT / "exports").rglob("*.jpg"))
-    os.link(media, output / "fixture.mp4")
-    os.link(thumbnail, output / "fixture.jpg")
+    media = output / "fixture.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=10",
+                    "-f", "lavfi", "-i", "sine=frequency=440", "-t", "3", "-c:v", "libx264",
+                    "-c:a", "aac", str(media)], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-i", str(media), "-frames:v", "1", "-update", "1",
+                    str(output / "fixture.jpg")], check=True)
     manifest = {"files": [], "clips": [], "tasks": [], "sources": []}
     now = time.time() - 7200
     for camera in ("A", "B", "LIVE"):
         folder = recordings / camera
         folder.mkdir()
         source = store.save_source(dict(name="测试来源" + camera, camera=camera,
-                                       path="/recordings/" + camera, enabled=True, recursive=True))
+                                       path="/storage/recordings/" + camera, output_path="/storage/clips",
+                                       enabled=True, recursive=True))
         manifest["sources"].append(source)
         names = []
         if camera == "LIVE":
@@ -68,7 +73,7 @@ def main():
             else:
                 path.write_bytes(b"not a video\n")
             stat = path.stat()
-            file = store.observe_file(source["id"], name, "/recordings/" + camera + "/" + name,
+            file = store.observe_file(source["id"], name, "/storage/recordings/" + camera + "/" + name,
                                       stat.st_size, stat.st_mtime_ns, now)
             manifest["files"].append(file | {"camera": camera, "missing": 0})
             if camera == "LIVE":
@@ -107,7 +112,7 @@ def main():
                 db.execute("UPDATE tasks SET created_at=? WHERE id=?", (now + ordinal, task["id"]))
             manifest["tasks"].append(store.get_task(task["id"]) | {"relative_path": name})
         if camera == "A":
-            missing = store.observe_file(source["id"], "A_离线录像.mp4", "/recordings/A/A_离线录像.mp4", 100, 0, now)
+            missing = store.observe_file(source["id"], "A_离线录像.mp4", "/storage/recordings/A/A_离线录像.mp4", 100, 0, now)
             with store.db() as db:
                 db.execute("UPDATE files SET missing=1 WHERE id=?", (missing["id"],))
             manifest["files"].append(missing | {"camera": "A", "missing": 1})

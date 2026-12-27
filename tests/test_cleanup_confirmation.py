@@ -14,7 +14,7 @@ class CleanupConfirmationTests(unittest.TestCase):
         root = Path(self.temp.name)
         recordings = root / 'recordings'
         recordings.mkdir()
-        self.client = TestClient(create_app(Config(data=root / 'data', output=root / 'out', roots=[recordings], workers=False, password='')))
+        self.client = TestClient(create_app(Config(data=root / 'data', workers=False, password='', storage_root=root)))
         self.client.__enter__()
         self.before = self.client.get('/api/settings').json()
 

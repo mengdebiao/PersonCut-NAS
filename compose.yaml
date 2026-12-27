@@ -1,6 +1,6 @@
 services:
   personcut:
-    image: personcut-nas:0.0.2
+    image: personcut-nas:0.0.3
     build:
       context: .
       target: runtime
@@ -15,12 +15,9 @@ services:
       ORT_THREADS: "1"
       STORAGE_ROOT: /storage
       STORAGE_HOST_PATH: "${STORAGE_DIR:-./storage}"
-      RECORDING_ROOTS: /storage
     volumes:
       - "${STORAGE_DIR:-./storage}:/storage"
       - "${DATA_DIR:-./data}:/data"
-      # 兼容升级前的任务与片段；新来源的导出位置由网页设置。
-      - "${EXPORTS_DIR:-./exports}:/exports"
     cpus: 2
     mem_limit: 2g
     memswap_limit: 2g

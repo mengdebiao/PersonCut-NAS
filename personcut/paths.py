@@ -24,24 +24,21 @@ class StoragePaths:
         return path
 
     def display(self, path):
-        try:
-            relative = Path(path).absolute().relative_to(self.root)
-        except ValueError:
-            return str(path)  # Retain legacy offline paths for migration diagnostics.
+        relative = Path(path).absolute().relative_to(self.root)
         return "/" if str(relative) == "." else "/" + relative.as_posix()
 
 
-def output_root(config, value=None):
-    root = Path(value).absolute() if value else config.output.resolve()
-    allowed = [config.output.resolve(), *[Path(path).resolve() for path in config.roots]]
+def output_root(config, value):
+    root = Path(value).absolute()
+    base = config.storage_root.resolve()
     resolved = root.resolve()
-    if root != resolved or not any(resolved == base or base in resolved.parents for base in allowed):
+    if root != resolved or not (resolved == base or base in resolved.parents):
         raise ValueError("导出目录已变化或超出挂载范围")
     return resolved
 
 
 def clip_path(config, clip, thumbnail=False):
-    root = output_root(config, clip.get("output_root"))
+    root = output_root(config, clip["output_root"])
     relative = Path(clip["thumbnail"] if thumbnail else clip["path"])
     path = root / relative
     if relative.is_absolute() or path.is_symlink() or path.resolve() != path.absolute() or root not in path.parents:

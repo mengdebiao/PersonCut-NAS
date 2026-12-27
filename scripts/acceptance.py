@@ -42,20 +42,20 @@ def fixture_run(container, output):
         "/sources",
         "POST",
         dict(
-            name="跨天真实画面验收", camera="CROSS", path="/recordings/positive", enabled=True, recursive=True
+            name="跨天真实画面验收", camera="CROSS", path="/recordings/positive", output_path="/clips", enabled=True, recursive=True
         ),
     )
     request(
         "/sources",
         "POST",
         dict(
-            name="无人真实画面验收", camera="NEG", path="/recordings/negative", enabled=True, recursive=True
+            name="无人真实画面验收", camera="NEG", path="/recordings/negative", output_path="/clips", enabled=True, recursive=True
         ),
     )
     broken = request(
         "/sources",
         "POST",
-        dict(name="损坏文件验收", camera="ERR", path="/recordings/broken", enabled=True, recursive=True),
+        dict(name="损坏文件验收", camera="ERR", path="/recordings/broken", output_path="/clips", enabled=True, recursive=True),
     )
     request("/scan", "POST")
     assert request("/tasks")["total"] == 0
@@ -134,7 +134,7 @@ def production_run(output):
     request(
         "/sources",
         "POST",
-        dict(name="门口摄像头", camera="00", path="/recordings", enabled=True, recursive=True),
+        dict(name="门口摄像头", camera="00", path="/recordings", output_path="/clips", enabled=True, recursive=True),
     )
     settings = request("/settings")
     request("/settings", "PUT", settings | {"scan_seconds": 5, "stable_seconds": 5})

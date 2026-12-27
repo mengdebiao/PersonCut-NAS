@@ -16,14 +16,14 @@ def allowed_path(path, roots):
 
 
 class Scanner:
-    def __init__(self, store, roots, output):
-        self.store, self.roots, self.output = store, roots, Path(output).resolve()
+    def __init__(self, store, roots):
+        self.store, self.roots = store, roots
         self.lock = threading.Lock()
 
     def validate_source(self, source):
         path = allowed_path(source["path"], self.roots)
-        output = Path(source.get("output_path") or self.output).resolve()
-        destinations = {output, self.output}
+        output = allowed_path(source["output_path"], self.roots)
+        destinations = {output}
         destinations.update(Path(s["output_path"]).resolve() for s in self.store.sources() if s.get("output_path"))
         with self.store.db() as db:
             destinations.update(Path(r[0]).resolve() for r in db.execute(

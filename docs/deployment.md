@@ -4,15 +4,15 @@ FastAPI 同时提供界面和接口，扫描、处理线程、FFmpeg 子进程�
 
 ## 直接使用发布镜像
 
-推荐在 NAS 上使用 `ghcr.io/mengdebiao/personcut-nas:0.0.2`。镜像含应用、Tiny/M 模型和 FFmpeg，支持 Intel/AMD 的 `linux/amd64` 与 ARM 的 `linux/arm64`；Docker 自动选择对应架构，无需在 NAS 编译。镜像发布工作流在两个原生架构的 GitHub Runner 上构建，并以非 root、2 CPU、2 GiB、无额外 swap 运行后端测试与短视频真实推理，通过后才合并发布版本标签。
+推荐在 NAS 上使用 `ghcr.io/mengdebiao/personcut-nas:0.0.3`。镜像含应用、Tiny/M 模型和 FFmpeg，支持 Intel/AMD 的 `linux/amd64` 与 ARM 的 `linux/arm64`；Docker 自动选择对应架构，无需在 NAS 编译。镜像发布工作流在两个原生架构的 GitHub Runner 上构建，并以非 root、2 CPU、2 GiB、无额外 swap 运行后端测试与短视频真实推理，通过后才合并发布版本标签。
 
 通过 SSH 登录 NAS，以下以群晖路径为例，其他系统替换 `/volume1`：
 
 ```sh
 mkdir -p /volume1/docker/personcut
 cd /volume1/docker/personcut
-curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/v0.0.2/compose.nas.yaml -o compose.yaml
-curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/v0.0.2/.env.nas.example -o .env
+curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/v0.0.3/compose.nas.yaml -o compose.yaml
+curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/v0.0.3/.env.nas.example -o .env
 id -u
 id -g
 ```
@@ -20,10 +20,9 @@ id -g
 首次安装时下载上述文件；已有 `.env` 时保留它，不要用示例覆盖自己的目录和密码。编辑 `.env`：
 
 ```dotenv
-PERSONCUT_IMAGE=ghcr.io/mengdebiao/personcut-nas:0.0.2
+PERSONCUT_IMAGE=ghcr.io/mengdebiao/personcut-nas:0.0.3
 STORAGE_DIR=/volume1/videos
 DATA_DIR=/volume1/docker/personcut/data
-EXPORTS_DIR=/volume1/docker/personcut/exports
 PUID=填写有权操作这些目录的NAS用户UID
 PGID=填写该用户的GID
 BIND_ADDRESS=0.0.0.0
@@ -32,14 +31,16 @@ PERSONCUT_PASSWORD=填写自己的访问密码
 TZ=Asia/Shanghai
 ```
 
-`STORAGE_DIR` 填现有原片目录与计划生成目录的共同父目录，例如 `/volume1/videos` 下的 `camera` 和 `clips`。`DATA_DIR` 用 NAS 本地磁盘，存放 SQLite 数据库、WAL 与会话密钥；`EXPORTS_DIR` 是旧版导出兼容目录，新安装可为空。保留宿主机这些目录并继续挂载，删除或重建容器不会删除其中的数据。更换成空的 `DATA_DIR` 会显示为新安装，原数据仍在旧目录。
+`STORAGE_DIR` 填现有原片目录与计划生成目录的共同父目录，例如 `/volume1/videos` 下的 `camera` 和 `clips`。`DATA_DIR` 用 NAS 本地磁盘，存放 SQLite 数据库、WAL 与会话密钥。生成目录统一在网页中选择，无需额外配置导出挂载。保留宿主机这些目录并继续挂载，删除或重建容器不会删除其中的数据。更换成空的 `DATA_DIR` 会显示为新安装，原数据仍在旧目录。
 
-准备 `.env` 指定的数据与兼容导出目录，并在 NAS 文件管理器或 ACL 设置中给该 UID/GID 对应用户授权：读取原片、写入生成目录和数据目录。`id` 必须查看该 NAS 用户的身份；不要直接照抄示例 UID/GID。开启原片清理还需要原片目录的删除权限，默认清理关闭。
+`PUID` 是容器运行使用的用户编号，`PGID` 是用户组编号。它们通过 Compose 的 `user` 字段指定运行身份，填写编号不会自动授予目录权限。这些路径和编号是 `.env` 中的 Compose 配置变量；在 NAS 图形界面手动创建容器时，应对应设置目录映射和运行用户，不能仅添加同名环境变量。
+
+准备 `.env` 指定的数据目录，并在 NAS 文件管理器或 ACL 设置中给该 UID/GID 对应用户授权：读取原片、写入生成目录和数据目录。`id` 必须查看该 NAS 用户的身份；不要直接照抄示例 UID/GID。开启原片清理还需要原片目录的删除权限，默认清理关闭。
 
 默认数据目录下的启动命令：
 
 ```sh
-mkdir -p /volume1/docker/personcut/data /volume1/docker/personcut/exports
+mkdir -p /volume1/docker/personcut/data
 chmod 600 .env
 docker compose config --quiet
 docker compose pull
@@ -48,11 +49,11 @@ docker compose ps
 docker compose logs --tail=100 personcut
 ```
 
-若 `DATA_DIR` 或 `EXPORTS_DIR` 用了其他路径，创建实际目录并授予权限。Docker 与 Compose 需使用有权操作 Docker 的 NAS 账号；需要时为 Docker 命令加 `sudo`。浏览器打开 `http://NAS地址:8090`，输入 `.env` 中设置的密码，在“录像设置”添加来源：原片 `/camera`、生成 `/clips` 分别对应 `/volume1/videos/camera` 和 `/volume1/videos/clips`。
+若 `DATA_DIR` 用了其他路径，创建实际目录并授予权限。Docker 与 Compose 需使用有权操作 Docker 的 NAS 账号；需要时为 Docker 命令加 `sudo`。浏览器打开 `http://NAS地址:8090`，输入 `.env` 中设置的密码，在“录像设置”添加来源：原片 `/camera`、生成 `/clips` 分别对应 `/volume1/videos/camera` 和 `/volume1/videos/clips`。
 
 ### 使用群晖 Container Manager
 
-在文件管理器创建应用目录，放入上述 `compose.yaml` 与编辑好的 `.env`，创建数据和兼容导出目录并授予权限。在 Container Manager 的“项目”中新建项目，选择这个应用目录并使用现有 `compose.yaml` 构建项目。服务直接拉取镜像，Compose 已设置 2 CPU、2 GiB、无额外 swap，项目启动后用浏览器访问 8090 端口。不同 DSM 版本的入口名称可能不同；也可使用上面的 SSH 命令。
+在文件管理器创建应用目录，放入上述 `compose.yaml` 与编辑好的 `.env`，创建数据目录并授予权限。在 Container Manager 的“项目”中新建项目，选择这个应用目录并使用现有 `compose.yaml` 构建项目。服务直接拉取镜像，Compose 已设置 2 CPU、2 GiB、无额外 swap，项目启动后用浏览器访问 8090 端口。不同 DSM 版本的入口名称可能不同；也可使用上面的 SSH 命令。
 
 ### 更新与调整资源
 
@@ -79,7 +80,6 @@ cp .env.example .env
 ```dotenv
 STORAGE_DIR=/volume1/videos
 DATA_DIR=/volume1/docker/personcut/data
-EXPORTS_DIR=./exports
 PUID=10001
 PGID=10001
 BIND_ADDRESS=0.0.0.0
@@ -114,19 +114,13 @@ docker compose up -d --no-build --force-recreate personcut
 
 先完成正在处理的任务，并保留历史目录的挂载与访问条件。仅重启容器不会更新环境变量或挂载。不要挂载宿主机整个文件系统，也不需要 Docker socket。
 
-### 升级旧版本
-
-旧版用 `RECORDINGS_DIR` 挂载单一录像目录，新版改为 `STORAGE_DIR` 挂载原片和输出共同父目录。首次升级需在“录像设置”编辑旧来源，重新填写挂载相对的原片与生成目录；在此之前旧路径会显示为离线，不会错误地映射到另一个目录。
-
-保留 `EXPORTS_DIR` 对应的旧输出目录，Compose 仍挂载到 `/exports`，数据库升级会为旧任务和片段补齐这个位置，保持旧片段播放。未完成旧任务应在旧挂载下完成，或取消后按新目录扫描/入队。新来源的输出位置由网页设置，不再由 `EXPORTS_DIR` 决定。更换挂载父目录不会自动迁移原片、历史片段或旧任务。
-
 ## 自动处理与检索
 
 默认每 30 秒扫描，文件连续 60 秒保持大小和修改时间不变，且两次观察间没有变化才会入队。临时扩展名、空文件和未知格式不入队。摄像头中途可能长时间暂停写入时，增大稳定等待时间；严格完成判定应依赖写完改名或完成信号。处理开始、导出前和发布前还会核对原片。
 
 单活动任务，浏览器退出不影响处理。暂停中断当前处理并重新排队，继续从该文件重新开始；取消的任务不会自动再次入队，可人工重试。失败有限退避重试，重启恢复中断任务，已完成文件去重。文件大小或修改时间变化后作为新版本重新等待稳定。
 
-工作台保留原片大小，并显示当前在线录像的总时长。没有完整统计时显示已知时长和待统计数量。检测任务读取的时长直接复用，其余稳定录像由后台逐个读取元数据，一次处理一个，尝试之间等待 1 秒；读取上限 10 秒，失败后至少 5 分钟再试，不阻塞其他文件。页面刷新仅查询 SQLite 缓存，暂停处理也会中断补充统计。文件变化后旧时长失效，重新稳定后再统计；缓存随 `DATA_DIR` 持久化，升级时自动迁移有效旧时长。
+工作台保留原片大小，并显示当前在线录像的总时长。没有完整统计时显示已知时长和待统计数量。检测任务读取的时长直接复用，其余稳定录像由后台逐个读取元数据，一次处理一个，尝试之间等待 1 秒；读取上限 10 秒，失败后至少 5 分钟再试，不阻塞其他文件。页面刷新仅查询 SQLite 缓存，暂停处理也会中断补充统计。文件变化后旧时长失效，重新稳定后再统计；缓存随 `DATA_DIR` 持久化。
 
 默认智能筛查使用 Tiny 初检、M 补查与独立抽查，精细筛查使用 M 分析所有采样画面。采样 1 fps、置信度 0.3，补查前后各 5 秒、独立抽查每 10 秒，人物前后各保留 3 秒，保留区间间隔不超过 20 秒时合并。两个档位均可能漏检。修改规则只影响后续入队任务。
 
@@ -148,7 +142,7 @@ docker compose up -d --no-build --force-recreate personcut
 
 默认只向本机发布端口；局域网使用 `BIND_ADDRESS=0.0.0.0` 并设置访问密码。密码非空即启用登录，保护管理接口、播放和下载；密码为空关闭登录。当前为单一访问密码，没有注册或多用户管理。修改密码后重新创建容器。
 
-备份前停止本项目容器，保存 `DATA_DIR`（含会话密钥）、全部生成目录、旧 `EXPORTS_DIR` 和 `.env`；原片按自己的策略备份。更新时重建镜像并重新创建容器，不要使用 `down -v` 删除持久数据。
+备份前停止本项目容器，保存 `DATA_DIR`（含会话密钥）、全部生成目录和 `.env`；原片按自己的策略备份。更新时重建镜像并重新创建容器，不要使用 `down -v` 删除持久数据。
 
 | 现象 | 检查 |
 | --- | --- |
@@ -160,4 +154,4 @@ docker compose up -d --no-build --force-recreate personcut
 | 历史片段离线 | 原输出目录是否继续挂载、文件是否被移动 |
 | 日期不符 | 摄像头时间、原片命名和估算时间标记 |
 
-健康检查 `/health`，应用活动记录保留最近 2000 条。[功能验收](acceptance.md)与 [路径改造摘要](../validation/storage-paths-summary.json)记录验证范围。README 公开截图使用合成演示素材，运行数据库、私人录像与本地密码不纳入 Git。
+健康检查 `/health`，应用活动记录保留最近 2000 条。[功能验收](acceptance.md)记录验证范围。README 公开截图使用合成演示素材，运行数据库、私人录像与本地密码不纳入 Git。

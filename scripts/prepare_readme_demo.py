@@ -22,7 +22,7 @@ def main():
     storage = work / "storage"
     for name in ("camera/entrance", "camera/hall", "clips", "empty"):
         (storage / name).mkdir(parents=True)
-    store = Store(work / "data/personcut.db", default_output="/exports")
+    store = Store(work / "data/personcut.db")
     store.set_settings(DEFAULTS | {"auto_scan": False})
     store.set_paused(True)
     sample = work / "synthetic.mp4"

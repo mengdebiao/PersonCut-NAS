@@ -63,19 +63,10 @@ try {
     await page.goForward();
     await visiblePage('/settings', 'settings');
   });
-  for (const [hash, path] of [['workbench', '/'], ['clips', '/clips'], ['settings', '/settings']]) {
-    await test(`legacy ${hash} bookmarks convert to a clean address`, async () => {
-      await page.goto('about:blank');
-      await page.goto(base + '/#' + hash);
-      await visiblePage(path, hash);
-      await page.reload();
-      await visiblePage(path, hash);
-    });
-  }
-  await test('legacy conversion retains query parameters', async () => {
-    await page.goto(base + '/?source=bookmark#clips');
-    await visiblePage('/clips', 'clips');
-    assert.equal(new URL(page.url()).search, '?source=bookmark');
+  await test('fragments are discarded while preserving the route and query', async () => {
+    await page.goto(base + '/settings?source=test#clips');
+    await visiblePage('/settings', 'settings');
+    assert.equal(new URL(page.url()).search, '?source=test');
   });
   await test('unsaved rule edits survive history navigation without changing the database', async () => {
     await page.goto(base + '/settings');
@@ -96,7 +87,7 @@ try {
       const privateContext = await browser.newContext();
       try {
         const privatePage = await privateContext.newPage();
-        await privatePage.goto(base + '/#clips');
+        await privatePage.goto(base + '/clips');
         await privatePage.locator('#login').waitFor({ state: 'visible' });
         assert.equal(new URL(privatePage.url()).pathname, '/clips');
         assert.equal(new URL(privatePage.url()).hash, '');

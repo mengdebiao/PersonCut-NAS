@@ -223,7 +223,7 @@ try {
     assert.equal(download.suggestedFilename(), 'A_跨天事件.mp4');
     assert.equal(await download.failure(), null);
     const actual = createHash('sha256').update(await readFile(await download.path())).digest('hex');
-    const expected = createHash('sha256').update(await readFile(work + '/exports/fixture.mp4')).digest('hex');
+    const expected = createHash('sha256').update(await readFile(work + '/storage/clips/fixture.mp4')).digest('hex');
     assert.equal(actual, expected);
     return { duration, downloadedBytesMatch: true };
   });

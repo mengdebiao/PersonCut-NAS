@@ -34,13 +34,11 @@ class WorkerTests(unittest.TestCase):
                 check=True,
             )
             store = Store(root / "data" / "state.db")
-            source = store.save_source(
-                dict(name="x", camera="00", path=str(recordings), enabled=True, recursive=True)
-            )
+            source = store.save_source(dict(name='x', camera='00', path=str(recordings), enabled=True, recursive=True, output_path=str((root / "out").resolve())))
             stat = path.stat()
             file = store.observe_file(source["id"], path.name, str(path), stat.st_size, stat.st_mtime_ns, 0)
             runtime = Runtime(
-                Config(data=root / "data", output=root / "out", roots=[recordings], workers=False), store
+                Config(data=root / 'data', workers=False, storage_root=root), store
             )
             # Isolate the external ML prediction; SQLite, task lifecycle and FFmpeg exports are real.
             runtime.analyzer = SimpleNamespace(

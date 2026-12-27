@@ -23,7 +23,6 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
 from . import __version__
 from .config import DEFAULTS, Config
 from .paths import StoragePaths, clip_path, writable_directory
-from .scanner import allowed_path
 from .store import Store
 from .worker import Runtime
 
@@ -55,7 +54,7 @@ class SourceInput(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     camera: str = Field(min_length=1, max_length=80)
     path: str = Field(min_length=1, max_length=1024)
-    output_path: str | None = Field(default=None, min_length=1, max_length=1024)
+    output_path: str = Field(min_length=1, max_length=1024)
     enabled: bool = True
     recursive: bool = True
     rules: Rules | None = None
@@ -86,16 +85,19 @@ class Login(BaseModel):
 def create_app(config=None):
     config = config or Config()
     config.data.mkdir(parents=True, exist_ok=True)
-    config.output.mkdir(parents=True, exist_ok=True)
-    store = Store(config.data / "personcut.db", default_output=config.output)
+    store = Store(config.data / "personcut.db")
     runtime = Runtime(config, store)
-    paths = StoragePaths(config.storage_root) if config.storage_root else None
+    paths = StoragePaths(config.storage_root)
 
     def source_view(source):
-        if not paths:
-            return source
-        return source | {"path": paths.display(source["path"]),
-                         "output_path": paths.display(source["output_path"]) if source.get("output_path") else "/exports"}
+        result = dict(source)
+        for key in ("path", "output_path"):
+            try:
+                result[key] = paths.display(source[key])
+            except ValueError:
+                result[key] = ""
+                result["error"] = "配置目录已超出当前挂载范围，请重新选择目录"
+        return result
     key_path = config.data / "session.key"
     if not key_path.exists():
         fd = os.open(key_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
@@ -234,7 +236,7 @@ def create_app(config=None):
 
     @app.get("/api/status")
     def status():
-        disk = shutil.disk_usage(config.storage_root or config.output)
+        disk = shutil.disk_usage(config.storage_root)
         return dict(
             version=__version__,
             paused=store.paused(),
@@ -243,8 +245,7 @@ def create_app(config=None):
             defaults=DEFAULTS,
             active=next((t for t in store.list_tasks(status="running")["items"]), None),
             sources=[source_view(source) for source in store.sources()],
-            storage=dict(relative=bool(paths), host_path=config.storage_host_path or "已挂载目录",
-                         root="/" if paths else None),
+            storage=dict(host_path=config.storage_host_path or "已挂载目录", root="/"),
             cameras=store.cameras(),
             disk=dict(total=disk.total, free=disk.free),
             scanning=runtime.scanner.lock.locked(),
@@ -282,13 +283,8 @@ def create_app(config=None):
         if source_id:
             store.get_source(source_id)
             source["id"] = source_id
-        if paths:
-            source["path"] = str(paths.resolve(source["path"]))
-            if body.output_path is None:
-                raise ValueError("请填写生成目录")
-            source["output_path"] = str(paths.resolve(body.output_path))
-        else:
-            source["output_path"] = str(config.output)
+        source["path"] = str(paths.resolve(source["path"]))
+        source["output_path"] = str(paths.resolve(body.output_path))
         source["path"] = runtime.scanner.validate_source(source)
         writable_directory(source["output_path"])
         result = store.save_source(source, source_id)
@@ -309,14 +305,9 @@ def create_app(config=None):
         return {"removed": True}
 
     @app.get("/api/browse")
-    def browse(path: str | None = None):
-        if path is None:
-            return dict(
-                roots=[dict(path="/" if paths else str(root), name=config.storage_host_path or root.name,
-                            available=root.is_dir()) for root in ([config.storage_root] if paths else config.roots)]
-            )
-        directory = paths.resolve(path) if paths else allowed_path(path, config.roots)
-        display = paths.display if paths else str
+    def browse(path: str = "/"):
+        directory = paths.resolve(path)
+        display = paths.display
         if not directory.is_dir():
             raise ValueError("目录不存在或不可读")
         try:

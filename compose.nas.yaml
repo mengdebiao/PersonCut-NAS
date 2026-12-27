@@ -1,6 +1,6 @@
 services:
   personcut:
-    image: "${PERSONCUT_IMAGE:-ghcr.io/mengdebiao/personcut-nas:0.0.2}"
+    image: "${PERSONCUT_IMAGE:-ghcr.io/mengdebiao/personcut-nas:0.0.3}"
     container_name: personcut-nas
     restart: unless-stopped
     user: "${PUID:-10001}:${PGID:-10001}"
@@ -12,11 +12,9 @@ services:
       ORT_THREADS: "1"
       STORAGE_ROOT: /storage
       STORAGE_HOST_PATH: "${STORAGE_DIR:?请设置宿主机录像父目录}"
-      RECORDING_ROOTS: /storage
     volumes:
       - "${STORAGE_DIR:?请设置宿主机录像父目录}:/storage"
       - "${DATA_DIR:?请设置宿主机持久数据目录}:/data"
-      - "${EXPORTS_DIR:-./exports}:/exports"
     cpus: 2
     mem_limit: 2g
     memswap_limit: 2g

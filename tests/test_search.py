@@ -10,7 +10,7 @@ class SearchTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             store = Store(root / "state.db")
-            source = store.save_source(dict(name="x", camera="A", path=str(root), enabled=True, recursive=True))
+            source = store.save_source(dict(name='x', camera='A', path=str(root), enabled=True, recursive=True, output_path=str((root.parent / "out").resolve())))
             names = ["literal_needle%&<中文>.mp4", "literalXneedle.mp4", "100%录像.mp4",
                      "ordinary.mp4", "slash\\_100%.mp4"]
             files, clips = [], []

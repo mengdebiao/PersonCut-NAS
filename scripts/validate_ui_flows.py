@@ -65,7 +65,7 @@ def main():
                    "--read-only", "--tmpfs", "/tmp:size=64m,mode=1777", "--log-opt", "max-size=1m",
                    "--log-opt", "max-file=2", "-p", "127.0.0.1:8092:8000", "-e", "PERSONCUT_PASSWORD=" + PASSWORD,
                    "-e", "ORT_THREADS=1", "-v", str(WORK / "data") + ":/data",
-                   "-v", str(WORK / "exports") + ":/exports", "-v", str(WORK / "recordings") + ":/recordings:ro", image)
+                   "-e", "STORAGE_ROOT=/storage", "-v", str(WORK / "storage") + ":/storage", image)
             for attempt in range(30):
                 try:
                     with urllib.request.urlopen("http://127.0.0.1:8092/health", timeout=2) as response:

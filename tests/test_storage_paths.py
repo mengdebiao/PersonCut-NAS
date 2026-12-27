@@ -1,7 +1,5 @@
 """Mount-relative paths, durable destinations and historical media access."""
 
-import json
-import sqlite3
 import subprocess
 import time
 from types import SimpleNamespace
@@ -11,7 +9,6 @@ from fastapi.testclient import TestClient
 
 from personcut.app import create_app
 from personcut.config import Config
-from personcut.store import Store
 
 
 @pytest.fixture
@@ -19,8 +16,7 @@ def storage(tmp_path):
     root = tmp_path / "storage"
     (root / "camera").mkdir(parents=True)
     (root / "test").mkdir()
-    config = Config(data=tmp_path / "data", output=tmp_path / "legacy", roots=[root],
-                    storage_root=root, storage_host_path="/volume1/videos", workers=False)
+    config = Config(data=tmp_path / 'data', storage_root=root, storage_host_path='/volume1/videos', workers=False)
     with TestClient(create_app(config)) as client:
         yield root, client, client.app.state.store, client.app.state.runtime
 
@@ -63,6 +59,35 @@ def test_output_validation_and_symlink_escape(storage):
     assert add(client, output_path="/new/clips").status_code == 201
     assert (root / "new/clips").is_dir()
     assert add(client, name="第二台", path="/other", output_path="/camera/export").status_code == 422
+
+
+def test_unmounted_clip_directory_cannot_be_served(storage):
+    root, client, store, _ = storage
+    source = add(client).json()
+    file = store.observe_file(source["id"], "sample.mp4", root / "camera/sample.mp4", 10, 1, 0)
+    task = store.enqueue(file["id"])
+    outside = root.parent / "unmounted"
+    outside.mkdir(exist_ok=True)
+    (outside / "clip.mp4").write_bytes(b"outside mounted storage")
+    clip = dict(id="outside", path="clip.mp4", thumbnail="clip.jpg", name="clip.mp4", camera="00",
+                start_at="2026-12-27T12:00:00.000", end_at="2026-12-27T12:00:01.000",
+                start=0, end=1, duration=1, size=10, audio=False)
+    store.finish_task(task["id"], [clip])
+    with store.db() as db:
+        db.execute("UPDATE clips SET output_root=? WHERE id=?", (str(outside), clip["id"]))
+    assert client.get("/api/clips/outside/video").status_code == 404
+
+
+def test_source_outside_current_mount_can_be_reconfigured(storage):
+    root, client, store, _ = storage
+    source = store.save_source(dict(name="门口", camera="00", path=str(root.parent / "unmounted"),
+                                   output_path=str(root / "test"), enabled=True, recursive=True))
+    shown = client.get("/api/status").json()["sources"][0]
+    assert shown["path"] == "" and "挂载范围" in shown["error"]
+    response = client.put("/api/sources/" + source["id"], json=dict(
+        name="门口", camera="00", path="/camera", output_path="/test"))
+    assert response.status_code == 200
+    assert response.json()["path"] == "/camera"
 
 
 def test_output_symlink_replacement_keeps_original_and_rejects_playback(storage):
@@ -162,29 +187,3 @@ def test_cleanup_uses_snapshotted_output_not_current_source(storage):
     assert store.list_files()["items"][0]["cleanup_status"] == "deleted"
     clip = store.list_clips()["items"][0]
     assert client.get(f"/api/clips/{clip['id']}/video").status_code == 200
-
-
-def test_legacy_schema_and_task_destination_migration(tmp_path):
-    database = tmp_path / "legacy.db"
-    store = Store(database)
-    source = store.save_source(dict(name="旧来源", camera="00", path="/recordings", enabled=True, recursive=True))
-    file = store.observe_file(source["id"], "old.mp4", "/recordings/old.mp4", 10, 1, 0)
-    task = store.enqueue(file["id"])
-    completed_file = store.observe_file(source["id"], "done.mp4", "/recordings/done.mp4", 20, 2, 0)
-    completed = store.enqueue(completed_file["id"])
-    store.finish_task(completed["id"], [dict(id="old-clip", path="00/old.mp4", thumbnail="00/old.jpg",
-        name="old.mp4", camera="00", start_at="2026-12-27T12:00:00.000", end_at="2026-12-27T12:00:01.000",
-        start=0, end=1, duration=1, size=10, audio=False)])
-    # Simulate schema 1, including its queued snapshot with no destination.
-    with sqlite3.connect(database) as db:
-        snapshot = task["snapshot"]
-        snapshot.pop("output_path", None)
-        db.execute("UPDATE tasks SET snapshot=?", (json.dumps(snapshot),))
-        db.execute("ALTER TABLE sources DROP COLUMN output_path")
-        db.execute("ALTER TABLE clips DROP COLUMN output_root")
-    migrated = Store(database, default_output=tmp_path / "old-exports")
-    assert migrated.get_source(source["id"])["output_path"] == str(tmp_path / "old-exports")
-    assert migrated.get_task(task["id"])["snapshot"]["output_path"] == str(tmp_path / "old-exports")
-    assert migrated.get_clip("old-clip")["output_root"] == str(tmp_path / "old-exports")
-    with migrated.db() as db:
-        assert db.execute("SELECT value FROM metadata WHERE key='schema_version'").fetchone()[0] == "3"

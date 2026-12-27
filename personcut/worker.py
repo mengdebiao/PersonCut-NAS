@@ -17,10 +17,8 @@ logger = logging.getLogger("personcut")
 class Runtime:
     def __init__(self, config, store):
         self.config, self.store = config, store
-        self.scanner = Scanner(store, config.roots, config.output)
+        self.scanner = Scanner(store, config.roots)
         self.analyzer = Analyzer(config.model_dir, config.threads)
-        self.exporter = Exporter(config.output)
-        store.default_output = str(config.output.resolve())
         self.stop_event = threading.Event()
         self.wake = threading.Event()
         self.scan_wake = threading.Event()
@@ -132,12 +130,12 @@ class Runtime:
             self.store.update_task(task_id, analysis=result, stage="exporting", progress=0.8)
             unchanged()
             check()
-            destination = output_root(self.config, snapshot.get("output_path"))
-            exporter = self.exporter if destination == self.config.output.resolve() else Exporter(destination)
+            destination = output_root(self.config, snapshot["output_path"])
+            exporter = Exporter(destination)
             identity = hashlib.sha256(
                 (
                     task["file_id"] + digest + snapshot["camera"] + clock.isoformat() + "h264-aac-crf23-v1"
-                    + (str(destination) if destination != self.config.output.resolve() else "")
+                    + str(destination)
                 ).encode()
             ).hexdigest()
             clips = []

@@ -16,13 +16,7 @@ class ApiTests(unittest.TestCase):
         (self.root / "recordings").mkdir()
         self.client = TestClient(
             create_app(
-                Config(
-                    data=self.root / "data",
-                    output=self.root / "out",
-                    model_dir=self.root / "models",
-                    roots=[self.root / "recordings"],
-                    workers=False,
-                )
+                Config(data=self.root / 'data', model_dir=self.root / 'models', workers=False, storage_root=self.root)
             )
         )
         self.client.__enter__()
@@ -34,13 +28,13 @@ class ApiTests(unittest.TestCase):
     def test_source_rules_pause_and_traversal(self):
         c = self.client
         self.assertEqual(c.get("/").status_code, 200)
-        path = str(self.root / "recordings")
+        path = "/recordings"
         source = c.post(
-            "/api/sources", json=dict(name="门口", camera="00", path=path, enabled=True, recursive=True)
+            "/api/sources", json=dict(name="门口", camera="00", path=path, output_path="/out", enabled=True, recursive=True)
         )
         self.assertEqual(source.status_code, 201, source.text)
         self.assertEqual(
-            c.post("/api/sources", json=dict(name="bad", camera="x", path="/tmp")).status_code, 422
+            c.post("/api/sources", json=dict(name="bad", camera="x", path="/tmp", output_path="/out")).status_code, 422
         )
         self.assertEqual(c.get("/api/browse", params={"path": "/etc"}).status_code, 422)
         settings = c.get("/api/settings").json()
@@ -93,7 +87,7 @@ class ApiTests(unittest.TestCase):
 
         release = self.root / 'release'
         shutil.copytree(Path(app_module.__file__).parent / 'static', release / 'static')
-        config = Config(data=self.root / 'update-data', output=self.root / 'update-out', workers=False)
+        config = Config(data=self.root / 'update-data', workers=False, storage_root=self.root)
         with patch.object(app_module, '__file__', str(release / 'app.py')):
             with TestClient(app_module.create_app(config)) as client:
                 first = client.get('/')
@@ -118,13 +112,7 @@ class ApiTests(unittest.TestCase):
         from personcut.app import create_app
         from personcut.config import Config
 
-        config = Config(
-            data=self.root / "private",
-            output=self.root / "privateout",
-            roots=[self.root / "recordings"],
-            password="test-password",
-            workers=False,
-        )
+        config = Config(data=self.root / 'private', password='test-password', workers=False, storage_root=self.root)
         with TestClient(create_app(config)) as c:
             self.assertEqual(c.get("/api/status").status_code, 401)
             self.assertEqual(c.get("/api/clips/unknown/video").status_code, 401)

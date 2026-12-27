@@ -6,7 +6,6 @@
 
 ```sh
 PYTHONPATH=. .venv/bin/python scripts/prepare_readme_demo.py validation/private/readme-demo
-mkdir -p validation/private/readme-demo/legacy
 
 docker run -d --name personcut-readme-demo \
   --cpus 2 --memory 2g --memory-swap 2g \
@@ -14,11 +13,10 @@ docker run -d --name personcut-readme-demo \
   --tmpfs /tmp:size=64m,mode=1777 \
   -p 127.0.0.1:8093:8000 \
   -e STORAGE_ROOT=/storage -e STORAGE_HOST_PATH=/volume1/videos \
-  -e RECORDING_ROOTS=/storage -e PERSONCUT_PASSWORD=README-demo-only \
+  -e PERSONCUT_PASSWORD=README-demo-only \
   -v "$PWD/validation/private/readme-demo/storage:/storage" \
   -v "$PWD/validation/private/readme-demo/data:/data" \
-  -v "$PWD/validation/private/readme-demo/legacy:/exports" \
-  personcut-nas:0.0.2
+  personcut-nas:0.0.3
 
 TEST_URL=http://127.0.0.1:8093 TEST_PASSWORD=README-demo-only \
   TEST_BROWSER=chrome README_SCREENSHOTS=docs/screenshots \

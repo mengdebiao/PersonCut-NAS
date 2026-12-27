@@ -1,7 +1,6 @@
 """Original duration totals, stable-file metadata caching and bounded background reads."""
 
 import os
-import sqlite3
 import subprocess
 import sys
 import time
@@ -19,12 +18,10 @@ from personcut.worker import Runtime
 def setup(tmp_path):
     camera = tmp_path / "storage" / "camera"
     camera.mkdir(parents=True)
-    store = Store(tmp_path / "data" / "personcut.db", default_output=tmp_path / "exports")
+    store = Store(tmp_path / 'data' / 'personcut.db')
     store.set_settings(store.settings() | {"auto_scan": False})
-    source = store.save_source(dict(name="demo", camera="00", path=str(camera),
-                                    enabled=True, recursive=True))
-    runtime = Runtime(Config(data=tmp_path / "data", output=tmp_path / "exports",
-                             roots=[tmp_path / "storage"], workers=False), store)
+    source = store.save_source(dict(name='demo', camera='00', path=str(camera), enabled=True, recursive=True, output_path=str((tmp_path / "storage" / "out").resolve())))
+    runtime = Runtime(Config(data=tmp_path / 'data', workers=False, storage_root=tmp_path / "storage"), store)
     return store, source, runtime, camera
 
 
@@ -279,25 +276,6 @@ def test_pause_or_shutdown_terminates_inflight_background_probe(setup, action):
     assert time.monotonic() - start < 3 and processes[0].poll() is not None
     saved = store.get_file(file["id"])
     assert saved["duration"] is None and not saved["duration_error"]
-
-
-def test_schema_two_migration_preserves_verified_duration_and_discards_stale_value(tmp_path):
-    path = tmp_path / "legacy.db"
-    with sqlite3.connect(path) as db:
-        db.executescript("""
-          CREATE TABLE files(id TEXT PRIMARY KEY, source_id TEXT NOT NULL, relative_path TEXT NOT NULL,
-            path TEXT NOT NULL, size INTEGER NOT NULL, mtime_ns INTEGER NOT NULL, signature TEXT NOT NULL,
-            stable_since REAL NOT NULL, seen_at REAL NOT NULL, missing INTEGER DEFAULT 0,
-            fingerprint TEXT, duration REAL, clock_kind TEXT, UNIQUE(source_id,relative_path));
-          INSERT INTO files VALUES('known','source','known.mp4','/camera/known.mp4',10,1,'a',0,1,0,'hash',4,'estimated');
-          INSERT INTO files VALUES('stale','source','stale.mp4','/camera/stale.mp4',20,2,'b',0,1,0,NULL,9,'estimated');
-          INSERT INTO files VALUES('empty','source','empty.mp4','/camera/empty.mp4',20,2,'c',0,1,0,'',9,'estimated');
-        """)
-    store = Store(path)
-    assert store.stats().get("source_seconds") == 4
-    assert store.stats().get("source_duration_pending") == 2
-    with store.db() as db:
-        assert db.execute("SELECT duration FROM files WHERE id='stale'").fetchone()[0] is None
 
 
 def test_status_returns_cached_totals_without_video_io(setup):
