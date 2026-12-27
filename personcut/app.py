@@ -339,6 +339,7 @@ def create_app(config=None):
     def scan():
         result = runtime.scanner.scan()
         runtime.wake.set()
+        runtime.duration_wake.set()
         return result
 
     @app.get("/api/files")
@@ -394,6 +395,7 @@ def create_app(config=None):
     def control(body: Control):
         store.set_paused(body.paused)
         runtime.wake.set()
+        runtime.duration_wake.set()
         return dict(paused=store.paused())
 
     @app.get("/api/events")

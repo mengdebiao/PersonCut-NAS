@@ -1,0 +1,47 @@
+{
+  "version": "0.0.2",
+  "passed": true,
+  "backend": {
+    "new_behavior_checks": 21,
+    "full_suite_passed": 95,
+    "subtests_passed": 26,
+    "real_models_and_media": true,
+    "platform": "linux/arm64",
+    "cpus": 2,
+    "memory_bytes": 2147483648,
+    "extra_swap_bytes": 0,
+    "non_root": true,
+    "read_only_root": true,
+    "checks": [
+      "online originals and partial coverage",
+      "stable-file metadata backfill without detection tasks",
+      "file changes invalidate cached duration",
+      "conditional writes reject stale file versions",
+      "background reads preserve concurrent detection metadata",
+      "broken media backoff does not block other files",
+      "pause and shutdown terminate active subprocesses",
+      "bounded probe timeout",
+      "schema migration and restart persistence",
+      "status requests use cached durations"
+    ]
+  },
+  "ui": {
+    "browsers": ["chrome", "webkit"],
+    "states": ["complete", "partial", "pending", "empty"],
+    "themes": ["light", "dark"],
+    "viewport_widths": [1440, 1024, 390, 320],
+    "layout_combinations_per_browser": 8,
+    "existing_storage_and_media_flows_passed": true,
+    "readme_screenshots_synthetic_only": true
+  },
+  "runtime": {
+    "background_thread_backfill_verified": true,
+    "no_detection_task_created_for_backfill": true,
+    "synthetic_library_total_seconds": 27,
+    "restart_preserved_cache_and_login": true
+  },
+  "limits": [
+    "NAS hardware performance not measured",
+    "no repeat of historical long-recording model benchmarks"
+  ]
+}

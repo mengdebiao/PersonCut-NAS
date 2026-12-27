@@ -5,6 +5,7 @@ from pathlib import Path
 
 from .cleanup import clean_original
 from .detector import Analyzer
+from .duration import DurationReader
 from .logic import recording_clock
 from .media import Exporter, Interrupted, fingerprint, probe
 from .paths import output_root
@@ -23,12 +24,15 @@ class Runtime:
         self.stop_event = threading.Event()
         self.wake = threading.Event()
         self.scan_wake = threading.Event()
+        self.duration_wake = threading.Event()
+        self.duration_reader = DurationReader(store, config.roots, self.stop_event)
         self.threads = []
         self.worker_error = None
 
     def start(self):
         self.store.recover()
-        for target, name in [(self.work, "processor"), (self.scan_loop, "scanner")]:
+        for target, name in [(self.work, "processor"), (self.scan_loop, "scanner"),
+                             (self.duration_loop, "duration-reader")]:
             thread = threading.Thread(target=target, name=name, daemon=True)
             thread.start()
             self.threads.append(thread)
@@ -37,6 +41,7 @@ class Runtime:
         self.stop_event.set()
         self.wake.set()
         self.scan_wake.set()
+        self.duration_wake.set()
         for thread in self.threads:
             thread.join(timeout=8)
 
@@ -47,10 +52,21 @@ class Runtime:
                 if settings["auto_scan"]:
                     self.scanner.scan()
                     self.wake.set()
+                    self.duration_wake.set()
             except Exception:
                 logger.exception("扫描线程异常")
             self.scan_wake.wait(settings["scan_seconds"])
             self.scan_wake.clear()
+
+    def duration_loop(self):
+        while not self.stop_event.is_set():
+            attempted = False
+            try:
+                attempted = self.duration_reader.poll_once()
+            except Exception:
+                logger.exception("录像时长统计异常")
+            self.duration_wake.wait(1 if attempted else 30)
+            self.duration_wake.clear()
 
     def work(self):
         while not self.stop_event.is_set():
@@ -92,7 +108,9 @@ class Runtime:
             digest = fingerprint(path)
             unchanged()
             clock, kind = recording_clock(path.name, info["duration"], snapshot["mtime_ns"] / 1e9)
-            self.store.update_media(task["file_id"], info["duration"], kind, digest)
+            if not self.store.update_media(task["file_id"], info["duration"], kind, digest,
+                                           file_signature=task["file_signature"]):
+                raise RuntimeError("原片已变化，等待新版本处理")
             self.store.event(
                 "info",
                 f"开始{'智能筛查' if rules['mode'] == 'smart' else '精细筛查'}：{snapshot['relative_path']}",

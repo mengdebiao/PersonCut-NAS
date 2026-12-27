@@ -187,4 +187,4 @@ def test_legacy_schema_and_task_destination_migration(tmp_path):
     assert migrated.get_task(task["id"])["snapshot"]["output_path"] == str(tmp_path / "old-exports")
     assert migrated.get_clip("old-clip")["output_root"] == str(tmp_path / "old-exports")
     with migrated.db() as db:
-        assert db.execute("SELECT value FROM metadata WHERE key='schema_version'").fetchone()[0] == "2"
+        assert db.execute("SELECT value FROM metadata WHERE key='schema_version'").fetchone()[0] == "3"

@@ -151,6 +151,7 @@ main { padding: 34px 32px 24px; }
 .stat-value { font-size: 28px; font-variant-numeric: tabular-nums; }
 .stat-label { margin-bottom: 12px; }
 .stat small { display: block; }
+.stat .source-duration { margin-top: 4px; line-height: 1.6; overflow-wrap: anywhere; }
 .task-title { margin: 6px 0 12px; }
 .progress { height: 4px; }
 .table-wrap { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }

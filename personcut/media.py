@@ -78,6 +78,51 @@ def probe(path):
     )
 
 
+def probe_duration(path, check=lambda: None, timeout=10):
+    """Read only duration metadata, with one probe thread and interruptible I/O."""
+    check()
+    command = ["ffprobe", "-v", "error", "-threads", "1", "-probesize", "2097152",
+               "-analyzeduration", "1000000", "-show_entries",
+               "format=duration:stream=codec_type,duration:stream_disposition=attached_pic",
+               "-of", "json", str(path)]
+    with tempfile.TemporaryFile() as errors:
+        process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=errors)
+        deadline = time.monotonic() + timeout
+        try:
+            while True:
+                check()
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise RuntimeError("读取录像时长超时")
+                try:
+                    output, _ = process.communicate(timeout=min(.2, remaining))
+                    break
+                except subprocess.TimeoutExpired:
+                    continue
+            check()
+            if process.returncode:
+                errors.seek(0)
+                raise RuntimeError("无法读取录像时长：" + errors.read().decode(errors="replace")[-500:])
+            data = json.loads(output)
+            videos = [stream for stream in data.get("streams", [])
+                      if stream.get("codec_type") == "video" and not stream.get("disposition", {}).get("attached_pic")]
+            duration = float(data.get("format", {}).get("duration") or
+                             (videos[0].get("duration") if videos else 0) or 0)
+            if not videos or not 0 < duration < 7 * 86400:
+                raise RuntimeError("录像缺少有效视频或时长")
+            return duration
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=1)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+            if process.stdout:
+                process.stdout.close()
+
+
 def atomic_json(path, value):
     temp = path.with_suffix(path.suffix + ".part")
     with open(temp, "w") as stream:

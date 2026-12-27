@@ -18,7 +18,7 @@ docker run -d --name personcut-readme-demo \
   -v "$PWD/validation/private/readme-demo/storage:/storage" \
   -v "$PWD/validation/private/readme-demo/data:/data" \
   -v "$PWD/validation/private/readme-demo/legacy:/exports" \
-  personcut-nas:0.0.1
+  personcut-nas:0.0.2
 
 TEST_URL=http://127.0.0.1:8093 TEST_PASSWORD=README-demo-only \
   TEST_BROWSER=chrome README_SCREENSHOTS=docs/screenshots \

@@ -1,4 +1,4 @@
-# PersonCut NAS 0.0.1
+# PersonCut NAS 0.0.2
 
 把摄像头长录像整理成可检索的人物片段。一个 Docker 容器提供网页、后台检测、精确导出和持久任务；关闭网页后处理继续，服务重启后恢复中断任务。视频与人物检测始终留在本地。
 
@@ -10,7 +10,7 @@
 
 ### 工作台
 
-查看录像、任务、进度和活动记录，可手动扫描、批量入队、暂停/继续和重新筛查。
+查看录像、原片大小与总时长、任务、进度和活动记录，可手动扫描、批量入队、暂停/继续和重新筛查。时长尚未统计完整时，显示已知时长及待统计文件数量。
 
 ![工作台](docs/screenshots/workbench.png)
 
@@ -75,13 +75,13 @@
 
 ## 快速启动
 
-NAS 推荐直接拉取预构建镜像 `ghcr.io/mengdebiao/personcut-nas:0.0.1`，支持 `linux/amd64`（Intel / AMD）与 `linux/arm64`。只需要 Docker Engine 和 Docker Compose，无需在 NAS 编译模型或 FFmpeg。
+NAS 推荐直接拉取预构建镜像 `ghcr.io/mengdebiao/personcut-nas:0.0.2`，支持 `linux/amd64`（Intel / AMD）与 `linux/arm64`。只需要 Docker Engine 和 Docker Compose，无需在 NAS 编译模型或 FFmpeg。
 
 ```sh
 mkdir -p /volume1/docker/personcut
 cd /volume1/docker/personcut
-curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/v0.0.1/compose.nas.yaml -o compose.yaml
-curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/v0.0.1/.env.nas.example -o .env
+curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/v0.0.2/compose.nas.yaml -o compose.yaml
+curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/v0.0.2/.env.nas.example -o .env
 ```
 
 编辑 `.env`，设置实际录像父目录、NAS 本地数据目录、具有相应文件权限的 UID/GID，并填写自己的访问密码。NAS 配置在密码为空时拒绝启动。准备好数据和旧导出目录后运行：
@@ -141,6 +141,8 @@ Mac 示例：首次挂载 `/Users/yourname/Downloads` 后，原片填写 `/Xiaom
 每个来源独立配置生成目录，任务入队固定输出位置。之后更换生成目录不会移动历史片段，也不会改变已排队任务的输出位置；历史位置保持挂载和文件完整时仍可播放、下载。`EXPORTS_DIR` 只用于兼容升级前的旧导出目录，新来源的生成位置由网页配置。
 
 工作台、人物片段、录像设置使用 `/`、`/clips`、`/settings`，支持直接访问、刷新和浏览器前进后退。旧带 `#` 的书签会自动转换。
+
+工作台的原片总时长与大小一样，只统计当前在线的录像。后台逐个读取稳定文件的时长元数据并缓存到 SQLite；刷新页面只读取缓存，不会重新读取录像，也不会为了统计启动人物检测。文件大小或修改时间变化后重新等待稳定并更新缓存，暂停处理同时暂停补充统计；读取失败会延后重试，其他文件继续统计。保留原有数据目录升级至 0.0.2 时，已有有效时长会自动迁移。
 
 ## 检测与导出
 

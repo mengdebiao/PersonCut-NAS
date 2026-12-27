@@ -21,7 +21,7 @@ RUN echo '1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433  ffmp
     && make install > /build/install.log 2>&1
 
 FROM ${PYTHON_IMAGE} AS runtime
-LABEL org.opencontainers.image.version="0.0.1"
+LABEL org.opencontainers.image.version="0.0.2"
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 ORT_THREADS=1 \
     TZ=Asia/Shanghai DATA_DIR=/data OUTPUT_DIR=/exports MODEL_DIR=/opt/personcut/models RECORDING_ROOTS=/recordings

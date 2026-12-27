@@ -4,15 +4,15 @@ FastAPI 同时提供界面和接口，扫描、处理线程、FFmpeg 子进程�
 
 ## 直接使用发布镜像
 
-推荐在 NAS 上使用 `ghcr.io/mengdebiao/personcut-nas:0.0.1`。镜像含应用、Tiny/M 模型和 FFmpeg，支持 Intel/AMD 的 `linux/amd64` 与 ARM 的 `linux/arm64`；Docker 自动选择对应架构，无需在 NAS 编译。镜像发布工作流在两个原生架构的 GitHub Runner 上构建，并以非 root、2 CPU、2 GiB、无额外 swap 运行后端测试与短视频真实推理，通过后才合并发布版本标签。
+推荐在 NAS 上使用 `ghcr.io/mengdebiao/personcut-nas:0.0.2`。镜像含应用、Tiny/M 模型和 FFmpeg，支持 Intel/AMD 的 `linux/amd64` 与 ARM 的 `linux/arm64`；Docker 自动选择对应架构，无需在 NAS 编译。镜像发布工作流在两个原生架构的 GitHub Runner 上构建，并以非 root、2 CPU、2 GiB、无额外 swap 运行后端测试与短视频真实推理，通过后才合并发布版本标签。
 
 通过 SSH 登录 NAS，以下以群晖路径为例，其他系统替换 `/volume1`：
 
 ```sh
 mkdir -p /volume1/docker/personcut
 cd /volume1/docker/personcut
-curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/v0.0.1/compose.nas.yaml -o compose.yaml
-curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/v0.0.1/.env.nas.example -o .env
+curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/v0.0.2/compose.nas.yaml -o compose.yaml
+curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/v0.0.2/.env.nas.example -o .env
 id -u
 id -g
 ```
@@ -20,7 +20,7 @@ id -g
 首次安装时下载上述文件；已有 `.env` 时保留它，不要用示例覆盖自己的目录和密码。编辑 `.env`：
 
 ```dotenv
-PERSONCUT_IMAGE=ghcr.io/mengdebiao/personcut-nas:0.0.1
+PERSONCUT_IMAGE=ghcr.io/mengdebiao/personcut-nas:0.0.2
 STORAGE_DIR=/volume1/videos
 DATA_DIR=/volume1/docker/personcut/data
 EXPORTS_DIR=/volume1/docker/personcut/exports
@@ -125,6 +125,8 @@ docker compose up -d --no-build --force-recreate personcut
 默认每 30 秒扫描，文件连续 60 秒保持大小和修改时间不变，且两次观察间没有变化才会入队。临时扩展名、空文件和未知格式不入队。摄像头中途可能长时间暂停写入时，增大稳定等待时间；严格完成判定应依赖写完改名或完成信号。处理开始、导出前和发布前还会核对原片。
 
 单活动任务，浏览器退出不影响处理。暂停中断当前处理并重新排队，继续从该文件重新开始；取消的任务不会自动再次入队，可人工重试。失败有限退避重试，重启恢复中断任务，已完成文件去重。文件大小或修改时间变化后作为新版本重新等待稳定。
+
+工作台保留原片大小，并显示当前在线录像的总时长。没有完整统计时显示已知时长和待统计数量。检测任务读取的时长直接复用，其余稳定录像由后台逐个读取元数据，一次处理一个，尝试之间等待 1 秒；读取上限 10 秒，失败后至少 5 分钟再试，不阻塞其他文件。页面刷新仅查询 SQLite 缓存，暂停处理也会中断补充统计。文件变化后旧时长失效，重新稳定后再统计；缓存随 `DATA_DIR` 持久化，升级时自动迁移有效旧时长。
 
 默认智能筛查使用 Tiny 初检、M 补查与独立抽查，精细筛查使用 M 分析所有采样画面。采样 1 fps、置信度 0.3，补查前后各 5 秒、独立抽查每 10 秒，人物前后各保留 3 秒，保留区间间隔不超过 20 秒时合并。两个档位均可能漏检。修改规则只影响后续入队任务。
 

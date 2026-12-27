@@ -68,6 +68,19 @@ class Store:
                 columns = {row[1] for row in db.execute(f"PRAGMA table_info({table})")}
                 if column not in columns:
                     db.execute(f"ALTER TABLE {table} ADD COLUMN {column} TEXT")
+            columns = {row[1] for row in db.execute("PRAGMA table_info(files)")}
+            migrate_duration = "duration_signature" not in columns
+            for column, kind in (("duration_signature", "TEXT"),
+                                 ("duration_retry_at", "REAL NOT NULL DEFAULT 0"),
+                                 ("duration_error", "TEXT")):
+                if column not in columns:
+                    db.execute(f"ALTER TABLE files ADD COLUMN {column} {kind}")
+            if migrate_duration:
+                db.execute("UPDATE files SET duration_signature=signature "
+                           "WHERE duration>0 AND duration<604800 AND fingerprint IS NOT NULL AND fingerprint<>''")
+                db.execute("UPDATE files SET duration=NULL,clock_kind=NULL WHERE duration_signature IS NULL")
+            db.execute("CREATE INDEX IF NOT EXISTS files_duration_pending "
+                       "ON files(duration_retry_at,stable_since,id) WHERE missing=0 AND duration_signature IS NULL")
             if self.default_output:
                 db.execute("UPDATE sources SET output_path=? WHERE output_path IS NULL", (self.default_output,))
                 for row in db.execute("SELECT id,snapshot FROM tasks").fetchall():
@@ -78,7 +91,7 @@ class Store:
                 db.execute("UPDATE clips SET output_root=COALESCE("
                            "(SELECT json_extract(snapshot,'$.output_path') FROM tasks WHERE id=clips.task_id),?) "
                            "WHERE output_root IS NULL", (self.default_output,))
-            db.execute("UPDATE metadata SET value='2' WHERE key='schema_version'")
+            db.execute("UPDATE metadata SET value='3' WHERE key='schema_version'")
 
     @contextmanager
     def db(self):
@@ -194,6 +207,8 @@ class Store:
                     ),
                 )
                 if changed:
+                    db.execute("UPDATE files SET duration=NULL,duration_signature=NULL,clock_kind=NULL,"
+                               "duration_retry_at=0,duration_error=NULL WHERE id=?", (old["id"],))
                     db.execute(
                         "UPDATE tasks SET cancel_requested=1 WHERE file_id=? AND status IN ('queued','running','retrying')",
                         (old["id"],),
@@ -318,12 +333,46 @@ class Store:
                 (*fields.values(), task_id),
             )
 
-    def update_media(self, file_id, duration, clock_kind, fingerprint):
+    def next_duration_file(self, stable_seconds, now):
         with self.db() as db:
-            db.execute(
-                "UPDATE files SET duration=?,clock_kind=?,fingerprint=? WHERE id=?",
-                (duration, clock_kind, fingerprint, file_id),
+            row = db.execute(
+                """SELECT f.*,s.path AS source_path FROM files f JOIN sources s ON s.id=f.source_id
+                WHERE f.missing=0 AND f.duration_signature IS NULL AND f.duration_retry_at<=?
+                  AND f.stable_since<=? AND f.mtime_ns<=? AND f.seen_at>f.stable_since
+                  AND s.enabled=1 AND s.archived=0
+                  AND NOT EXISTS(SELECT 1 FROM tasks t WHERE t.file_id=f.id
+                    AND t.file_signature=f.signature AND t.status='running')
+                ORDER BY f.duration_retry_at,f.stable_since,f.id LIMIT 1""",
+                (now, now - stable_seconds, int((now - stable_seconds) * 1e9)),
+            ).fetchone()
+        return dict(row) if row else None
+
+    def save_duration(self, file_id, file_signature, duration):
+        if not 0 < duration < 7 * 86400:
+            raise ValueError("录像缺少有效时长")
+        with self.db() as db:
+            result = db.execute(
+                """UPDATE files SET duration=?,duration_signature=?,duration_retry_at=0,duration_error=NULL
+                WHERE id=? AND signature=? AND missing=0 AND duration_signature IS NULL
+                  AND EXISTS(SELECT 1 FROM sources s WHERE s.id=files.source_id AND s.enabled=1 AND s.archived=0)""",
+                (duration, file_signature, file_id, file_signature),
             )
+            return bool(result.rowcount)
+
+    def defer_duration(self, file_id, file_signature, error, now):
+        with self.db() as db:
+            db.execute("UPDATE files SET duration_retry_at=?,duration_error=? "
+                       "WHERE id=? AND signature=? AND duration_signature IS NULL",
+                       (now + 300, str(error)[-500:], file_id, file_signature))
+
+    def update_media(self, file_id, duration, clock_kind, fingerprint, *, file_signature=None):
+        with self.db() as db:
+            result = db.execute(
+                "UPDATE files SET duration=?,duration_signature=signature,clock_kind=?,fingerprint=?,"
+                "duration_retry_at=0,duration_error=NULL WHERE id=? AND (? IS NULL OR signature=?)",
+                (duration, clock_kind, fingerprint, file_id, file_signature, file_signature),
+            )
+            return bool(result.rowcount)
 
     def finish_task(self, task_id, clips, cleanup=None):
         now = time.time()
@@ -628,7 +677,10 @@ class Store:
                 COALESCE(SUM(CASE WHEN status='deleted' THEN retained_bytes ELSE 0 END),0) AS retained_bytes
                 FROM original_cleanup"""
             ).fetchone()
-            files = db.execute("SELECT COUNT(*),COALESCE(SUM(size),0) FROM files WHERE missing=0").fetchone()
+            files = db.execute("""SELECT COUNT(*),COALESCE(SUM(size),0),
+                COALESCE(SUM(CASE WHEN duration_signature=signature THEN duration ELSE 0 END),0),
+                COALESCE(SUM(duration_signature=signature),0)
+                FROM files WHERE missing=0""").fetchone()
             clips = db.execute(
                 "SELECT COUNT(*),COALESCE(SUM(duration),0),COALESCE(SUM(size),0) FROM clips WHERE active=1"
             ).fetchone()
@@ -639,6 +691,9 @@ class Store:
         return dict(
             files=files[0],
             source_bytes=files[1],
+            source_seconds=files[2],
+            source_duration_known=files[3],
+            source_duration_pending=files[0] - files[3],
             clips=clips[0],
             keep_seconds=clips[1],
             export_bytes=clips[2],
