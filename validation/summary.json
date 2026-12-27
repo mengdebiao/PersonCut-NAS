@@ -1,0 +1,118 @@
+{
+  "version": "1.0.0",
+  "verified_at": "2026-12-27T04:14:12.615741+08:00",
+  "platform": "macOS ARM64 Docker",
+  "deployment": {
+    "containers": 1,
+    "image": "sha256:a09a38df043f017e802d69bcbf6275ac4fa7f4b06eccb0fe2a32116faecffbb1",
+    "image_bytes": 451349741,
+    "cpu_limit": 2,
+    "memory_limit_bytes": 2147483648,
+    "memory_peak_bytes": 1613492224,
+    "memory_events": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 0
+    }
+  },
+  "tests": {
+    "unit_host_passed": 24,
+    "unit_docker_passed": 24,
+    "fixture_checks_passed": 10,
+    "source_CRUD_and_draft_preservation": true,
+    "production_UI_passed": true,
+    "visible_clips": 5,
+    "video_played": true,
+    "page_errors": []
+  },
+  "production": {
+    "completed_files": 5,
+    "failed_tasks": 0,
+    "input_bytes": 671088640,
+    "input_seconds": 4296.746434,
+    "all_input_SHA256_unchanged": true,
+    "sampled_frames": 4296,
+    "M_frames": 684,
+    "person_frames": 237,
+    "clip_count": 5,
+    "clip_seconds": 247.4,
+    "clip_bytes": 212259811,
+    "all_clips_4K_h264_aac": true,
+    "all_ranges_and_downloads_verified": true,
+    "all_person_time_sets_match_previous_M": true,
+    "acceptance_seconds": 1382.858010041993,
+    "task_span_seconds": 1366.9484610557556,
+    "defaults_restored": true,
+    "rows": [
+      {
+        "sample": 1,
+        "source_seconds": 907.0618,
+        "sampled_frames": 907,
+        "M_frames": 110,
+        "person_frames": 13,
+        "clips": 1,
+        "analysis_seconds": 198.1990530899493,
+        "other_task_seconds": 17.19935723033268,
+        "task_seconds": 215.39841032028198,
+        "matches_previous_M": true
+      },
+      {
+        "sample": 2,
+        "source_seconds": 936.341789,
+        "sampled_frames": 936,
+        "M_frames": 94,
+        "person_frames": 0,
+        "clips": 0,
+        "analysis_seconds": 187.7343772109598,
+        "other_task_seconds": 0.22792618907988071,
+        "task_seconds": 187.96230340003967,
+        "matches_previous_M": true
+      },
+      {
+        "sample": 3,
+        "source_seconds": 865.958178,
+        "sampled_frames": 866,
+        "M_frames": 87,
+        "person_frames": 0,
+        "clips": 0,
+        "analysis_seconds": 171.77997507801047,
+        "other_task_seconds": 0.2924090410233475,
+        "task_seconds": 172.0723841190338,
+        "matches_previous_M": true
+      },
+      {
+        "sample": 4,
+        "source_seconds": 768.327778,
+        "sampled_frames": 768,
+        "M_frames": 215,
+        "person_frames": 147,
+        "clips": 1,
+        "analysis_seconds": 273.201005541021,
+        "other_task_seconds": 145.1068045271095,
+        "task_seconds": 418.3078100681305,
+        "matches_previous_M": true
+      },
+      {
+        "sample": 5,
+        "source_seconds": 819.056889,
+        "sampled_frames": 819,
+        "M_frames": 178,
+        "person_frames": 77,
+        "clips": 3,
+        "analysis_seconds": 250.47266952996142,
+        "other_task_seconds": 122.69470388884656,
+        "task_seconds": 373.167373418808,
+        "matches_previous_M": true
+      }
+    ]
+  },
+  "limitations": [
+    "This validates sampled output and functionality; there is no new exhaustive per-frame human ground truth.",
+    "NAS hardware performance has not been measured.",
+    "Old Tiny+M timings used a different review rule and stream-copy export; they are not directly comparable."
+  ]
+}

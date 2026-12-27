@@ -1,0 +1,5 @@
+# 保留基准 CSV 的 BOM 和 CRLF，确保 Excel 兼容及档案字节一致。
+docs/benchmark-data/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
+# 保留已校验的压缩证据原始字节。
+*.zip binary

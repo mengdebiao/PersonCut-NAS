@@ -1,0 +1,132 @@
+{
+  "historical": true,
+  "superseded_by": "cleanup-opt-in-summary.json",
+  "version": "0.0.1",
+  "image": "sha256:c79dcb3a3a6ecb5e460b6c9b5c8add0712d559ae7b0a8788b79cdb00bae303f4",
+  "passed": true,
+  "behavior": {
+    "delete_originals_default": true,
+    "cleanup_delay_minutes_default": 60,
+    "applies_to": "New tasks with an explicit cleanup policy in their saved rules. Historical tasks are not retroactively deleted.",
+    "empty_person_result": "Remove the original after successful complete sampling and the observation delay.",
+    "validation": "Recheck completed task, exports and source generation before deletion.",
+    "controls": "Disable cleanup, pause processing or disable/remove/move the source to stop pending deletion."
+  },
+  "tests": {
+    "host": {
+      "run": 56,
+      "passed": 55,
+      "skipped": 1,
+      "reason": "Real ONNX inference was not enabled for this historical host run; the skipped model case has since passed in cleanup-opt-in-summary.json."
+    },
+    "candidate_docker_cleanup": {
+      "passed": 24,
+      "skipped": 0
+    },
+    "mounts": [
+      {
+        "mode": "rw",
+        "passed": true,
+        "cleanup": {
+          "pending": 0,
+          "deleted": 1,
+          "errors": 0,
+          "source_bytes": 18614,
+          "retained_bytes": 10512,
+          "net_bytes": 8102
+        },
+        "original_exists": false,
+        "export_preserved": true
+      },
+      {
+        "mode": "ro",
+        "passed": true,
+        "cleanup": {
+          "pending": 1,
+          "deleted": 0,
+          "errors": 1,
+          "source_bytes": 0,
+          "retained_bytes": 0,
+          "net_bytes": 0
+        },
+        "original_exists": true,
+        "export_preserved": true
+      }
+    ],
+    "candidate_final_browser_suites": [
+      {
+        "browser": "chrome",
+        "script": "ui-flows",
+        "passed": true,
+        "image": "sha256:c79dcb3a3a6ecb5e460b6c9b5c8add0712d559ae7b0a8788b79cdb00bae303f4"
+      },
+      {
+        "browser": "chrome",
+        "script": "ui-original-cleanup",
+        "passed": true,
+        "image": "sha256:c79dcb3a3a6ecb5e460b6c9b5c8add0712d559ae7b0a8788b79cdb00bae303f4"
+      },
+      {
+        "browser": "webkit",
+        "script": "ui-flows",
+        "passed": true,
+        "image": "sha256:c79dcb3a3a6ecb5e460b6c9b5c8add0712d559ae7b0a8788b79cdb00bae303f4"
+      },
+      {
+        "browser": "webkit",
+        "script": "ui-original-cleanup",
+        "passed": true,
+        "image": "sha256:c79dcb3a3a6ecb5e460b6c9b5c8add0712d559ae7b0a8788b79cdb00bae303f4"
+      }
+    ],
+    "related_browser_suites": 18,
+    "related_assets_identical": true,
+    "production": {
+      "browsers": [
+        "Chrome 159",
+        "Playwright WebKit 27.2"
+      ],
+      "read_only_cleanup_cases_per_browser": 3,
+      "route_cases_per_browser": 9,
+      "layout_combinations_per_browser": 6
+    }
+  },
+  "integrity": {
+    "other_containers_unchanged": true,
+    "volumes_unchanged": true,
+    "media_hashes_unchanged": true,
+    "clips_unchanged": true,
+    "settings_unchanged": true,
+    "source_configuration_unchanged": true,
+    "stats_unchanged": true,
+    "mounts_unchanged": true,
+    "ready_and_version": true,
+    "idle_and_unpaused": true,
+    "correct_image": true,
+    "code_matches": true,
+    "cleanup_enabled": true,
+    "historical_cleanup_absent": true
+  },
+  "preserved": {
+    "original_records": 5,
+    "clips": 5,
+    "media_hashes": 20,
+    "other_containers": 41,
+    "volumes": 60
+  },
+  "limits": [
+    "A finite observation window cannot prove that the camera has closed the file. Increase it for longer write pauses, or require camera-side completion signalling.",
+    "Detection can miss people. Originals cannot be restored through the application after deletion.",
+    "Net space is source size minus the videos kept by that task, rather than actual free disk space; historical exports, thumbnails, sidecars, hardlinks and NAS snapshots can affect disk usage.",
+    "No physical NAS hardware acceptance or long recording benchmark was repeated."
+  ],
+  "validation_note": "The initial combined flow suite reused tasks created by other suites and failed fixture task counts. Both browsers passed all 21 flow cases when rerun on fresh isolated databases.",
+  "maintenance": {
+    "temporary_media_and_databases_removed": true,
+    "build_context_removed": true,
+    "screenshots_preserved": 2,
+    "screenshots_removed": 87,
+    "no_model_download_or_ffmpeg_build": true,
+    "no_global_prune": true
+  }
+}

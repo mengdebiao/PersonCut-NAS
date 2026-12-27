@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-27",
+  "timezone": "Asia/Shanghai",
+  "change": "人物片段查询按钮使用primary；重置按钮移除text-button，使用默认描边样式",
+  "url": "http://127.0.0.1:8090/clips",
+  "deployment": {
+    "image": "sha256:7a2ed1f24e2f9232217b821800735e41581f4ca9be41be163c8cf4b71ee03957",
+    "health": "healthy",
+    "app_js_sha256": "6131bd2b7fbaaf2ed02ce55db90c138b481c9d8dec5700c47dbf0d945b05f9b4",
+    "other_containers_unchanged": 41
+  },
+  "passed": true,
+  "runs": [
+    {
+      "mode": "candidate",
+      "browser": "chrome",
+      "version": "159.0.8154.113",
+      "layouts": 4,
+      "checks": [
+        "four width/theme layouts",
+        "matching and empty query",
+        "reset clears camera/day/query and restores 5 clips",
+        "refresh and URL without hash",
+        "settings/sources/stats unchanged",
+        "no script errors or write requests"
+      ]
+    },
+    {
+      "mode": "candidate",
+      "browser": "webkit",
+      "version": "27.2",
+      "layouts": 4,
+      "checks": [
+        "four width/theme layouts",
+        "matching and empty query",
+        "reset clears camera/day/query and restores 5 clips",
+        "refresh and URL without hash",
+        "settings/sources/stats unchanged",
+        "no script errors or write requests"
+      ]
+    },
+    {
+      "mode": "deployed",
+      "browser": "chrome",
+      "version": "159.0.8154.113",
+      "layouts": 4,
+      "checks": [
+        "four width/theme layouts",
+        "matching and empty query",
+        "reset clears camera/day/query and restores 5 clips",
+        "refresh and URL without hash",
+        "settings/sources/stats unchanged",
+        "no script errors or write requests"
+      ]
+    },
+    {
+      "mode": "deployed",
+      "browser": "webkit",
+      "version": "27.2",
+      "layouts": 4,
+      "checks": [
+        "four width/theme layouts",
+        "matching and empty query",
+        "reset clears camera/day/query and restores 5 clips",
+        "refresh and URL without hash",
+        "settings/sources/stats unchanged",
+        "no script errors or write requests"
+      ]
+    }
+  ],
+  "screenshots": [
+    "validation/private/clip-buttons/deployed/chrome/toolbar-1440.png",
+    "validation/private/clip-buttons/deployed/chrome/toolbar-390.png"
+  ],
+  "scope": "仅按钮样式及查询/重置相关验收；未重新执行历史重型模型、长录像或全功能测试"
+}

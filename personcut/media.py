@@ -1,0 +1,242 @@
+"""Bounded subprocesses and validated, atomic exports. Source recordings are read-only."""
+
+import hashlib
+import json
+import os
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+from .logic import clip_identity, safe_component
+
+
+class Interrupted(Exception):
+    def __init__(self, cancelled=False):
+        self.cancelled = cancelled
+
+
+def fingerprint(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as stream:
+        while chunk := stream.read(1024 * 1024):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def run_process(command, check=lambda: None, timeout=600):
+    with tempfile.TemporaryFile() as errors:
+        process = subprocess.Popen(
+            command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=errors
+        )
+        start = time.monotonic()
+        try:
+            while process.poll() is None:
+                check()
+                if time.monotonic() - start > timeout:
+                    raise RuntimeError("媒体处理超时")
+                time.sleep(0.15)
+            if process.returncode:
+                errors.seek(0)
+                raise RuntimeError(errors.read().decode(errors="replace")[-2000:] or "媒体处理失败")
+            check()
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+
+
+def probe(path):
+    result = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_format", "-show_streams", "-of", "json", str(path)],
+        capture_output=True,
+        timeout=30,
+    )
+    if result.returncode:
+        raise RuntimeError("无法读取录像：" + result.stderr.decode(errors="replace")[-1200:])
+    data = json.loads(result.stdout)
+    videos = [
+        s
+        for s in data.get("streams", [])
+        if s["codec_type"] == "video" and not s.get("disposition", {}).get("attached_pic")
+    ]
+    duration = float(
+        data.get("format", {}).get("duration") or (videos[0].get("duration") if videos else 0) or 0
+    )
+    if not videos or not 0 < duration < 7 * 86400:
+        raise RuntimeError("录像缺少有效视频或时长")
+    return dict(
+        duration=duration,
+        audio=any(s["codec_type"] == "audio" for s in data["streams"]),
+        width=videos[0]["width"],
+        height=videos[0]["height"],
+        codec=videos[0]["codec_name"],
+    )
+
+
+def atomic_json(path, value):
+    temp = path.with_suffix(path.suffix + ".part")
+    with open(temp, "w") as stream:
+        json.dump(value, stream, ensure_ascii=False, indent=2)
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(temp, path)
+
+
+class Exporter:
+    def __init__(self, root):
+        self.root = Path(root).resolve()
+        self.root.mkdir(parents=True, exist_ok=True)
+
+    def export(self, source, camera, clock, interval, identity, check):
+        start, end = interval
+        start_at, end_at, name, day = clip_identity(camera, clock, start, end)
+        clip_id = hashlib.sha256(f"{identity}:{start:.6f}:{end:.6f}".encode()).hexdigest()[:32]
+        directory = (self.root / safe_component(camera) / day).resolve()
+        if self.root not in directory.parents:
+            raise ValueError("导出目录不能通过软链接指向映射范围以外")
+        directory.mkdir(parents=True, exist_ok=True)
+        # Reserve ownership before creating video: a crash after rename can safely reuse it.
+        path = directory / name
+        for collision in range(1000):
+            manifest = path.with_suffix(".personcut.json")
+            owner = None
+            if manifest.exists():
+                try:
+                    owner = json.loads(manifest.read_text()).get("id")
+                except (ValueError, OSError):
+                    pass
+            if owner == clip_id or (not path.exists() and not manifest.exists()):
+                break
+            suffix = "-" + clip_id[:8] + ("" if collision == 0 else f"-{collision}")
+            path = directory / (Path(name).stem + suffix + ".mp4")
+        else:
+            raise RuntimeError("无法分配导出文件名")
+        if owner != clip_id:
+            atomic_json(manifest, dict(id=clip_id, state="reserved"))
+        thumb = path.with_suffix(".jpg")
+        temp = path.with_suffix(".mp4.part")
+        thumbnail_temp = thumb.with_suffix(".jpg.part")
+        metadata = None
+        if path.exists():
+            try:
+                metadata = probe(path)
+                old = json.loads(manifest.read_text())
+                if old.get("sha256") and fingerprint(path) != old["sha256"]:
+                    metadata = None
+                if metadata and abs(metadata["duration"] - (end - start)) > 0.25:
+                    metadata = None
+            except (OSError, ValueError, RuntimeError):
+                metadata = None
+        try:
+            if metadata is None:
+                run_process(
+                    [
+                        "ffmpeg",
+                        "-hide_banner",
+                        "-v",
+                        "error",
+                        "-nostdin",
+                        "-y",
+                        "-threads",
+                        "1",
+                        "-ss",
+                        f"{start:.6f}",
+                        "-i",
+                        str(source),
+                        "-t",
+                        f"{end - start:.6f}",
+                        "-map",
+                        "0:v:0",
+                        "-map",
+                        "0:a:0?",
+                        "-sn",
+                        "-dn",
+                        "-map_metadata",
+                        "-1",
+                        "-c:v",
+                        "libx264",
+                        "-preset",
+                        "veryfast",
+                        "-crf",
+                        "23",
+                        "-pix_fmt",
+                        "yuv420p",
+                        "-vf",
+                        "scale=trunc(iw/2)*2:trunc(ih/2)*2",
+                        "-filter_threads",
+                        "1",
+                        "-threads",
+                        "1",
+                        "-c:a",
+                        "aac",
+                        "-b:a",
+                        "128k",
+                        "-movflags",
+                        "+faststart",
+                        "-f",
+                        "mp4",
+                        str(temp),
+                    ],
+                    check,
+                    timeout=max(600, (end - start) * 30),
+                )
+                metadata = probe(temp)
+                if abs(metadata["duration"] - (end - start)) > 0.25:
+                    raise RuntimeError("导出时长与区间不一致")
+                if probe(source)["audio"] and not metadata["audio"]:
+                    raise RuntimeError("导出丢失音轨")
+                with open(temp, "rb") as stream:
+                    os.fsync(stream.fileno())
+                check()
+                os.replace(temp, path)
+            if not thumb.exists():
+                run_process(
+                    [
+                        "ffmpeg",
+                        "-v",
+                        "error",
+                        "-nostdin",
+                        "-y",
+                        "-threads",
+                        "1",
+                        "-i",
+                        str(path),
+                        "-frames:v",
+                        "1",
+                        "-vf",
+                        "scale=480:-2",
+                        "-filter_threads",
+                        "1",
+                        "-threads",
+                        "1",
+                        "-f",
+                        "image2",
+                        str(thumbnail_temp),
+                    ],
+                    check,
+                )
+                os.replace(thumbnail_temp, thumb)
+            clip = dict(
+                id=clip_id,
+                name=path.name,
+                path=str(path.relative_to(self.root)),
+                thumbnail=str(thumb.relative_to(self.root)),
+                camera=camera,
+                start_at=start_at,
+                end_at=end_at,
+                start=start,
+                end=end,
+                duration=metadata["duration"],
+                size=path.stat().st_size,
+                audio=metadata["audio"],
+            )
+            atomic_json(manifest, clip | dict(state="complete", sha256=fingerprint(path)))
+            return clip
+        finally:
+            temp.unlink(missing_ok=True)
+            thumbnail_temp.unlink(missing_ok=True)

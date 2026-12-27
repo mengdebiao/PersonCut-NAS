@@ -1,0 +1,102 @@
+[
+  {
+    "id": "S00",
+    "title": "合成素材预检",
+    "source_report": "benchmarks/results/20261226-170509/report.json",
+    "aggregate_not_new_measurements": false,
+    "model_profile_groups": 1,
+    "saved_runs": 1,
+    "repeats_per_group": 1,
+    "scope": "synthetic resource and pipeline validation; not NAS performance or detection accuracy"
+  },
+  {
+    "id": "S01",
+    "title": "合成素材正式资源验证",
+    "source_report": "benchmarks/results/20261226-170810/report.json",
+    "aggregate_not_new_measurements": false,
+    "model_profile_groups": 6,
+    "saved_runs": 18,
+    "repeats_per_group": 3,
+    "scope": "synthetic resource and pipeline validation; not NAS performance or detection accuracy"
+  },
+  {
+    "id": "P01",
+    "title": "真实素材 Nano 短片预检",
+    "source_report": "benchmarks/results/real-pilot/report.json",
+    "aggregate_not_new_measurements": false,
+    "model_profile_groups": 1,
+    "saved_runs": 1,
+    "repeats_per_group": 1,
+    "scope": "real footage resource, detection and export benchmark; Mac ARM64, not NAS x86 performance"
+  },
+  {
+    "id": "P02",
+    "title": "真实素材 M 短片预检",
+    "source_report": "benchmarks/results/real-m-pilot/report.json",
+    "aggregate_not_new_measurements": false,
+    "model_profile_groups": 2,
+    "saved_runs": 2,
+    "repeats_per_group": 1,
+    "scope": "real footage resource, detection and export benchmark; Mac ARM64, not NAS x86 performance"
+  },
+  {
+    "id": "R01A",
+    "title": "真实素材四模型 1 CPU 全量",
+    "source_report": "benchmarks/results/real-full-others-1cpu/report.json",
+    "aggregate_not_new_measurements": false,
+    "model_profile_groups": 4,
+    "saved_runs": 4,
+    "repeats_per_group": 1,
+    "scope": "real footage resource, detection and export benchmark; Mac ARM64, not NAS x86 performance"
+  },
+  {
+    "id": "R01B",
+    "title": "真实素材 M 1 CPU 全量",
+    "source_report": "benchmarks/results/real-full-m-1cpu/report.json",
+    "aggregate_not_new_measurements": false,
+    "model_profile_groups": 1,
+    "saved_runs": 1,
+    "repeats_per_group": 1,
+    "scope": "real footage resource, detection and export benchmark; Mac ARM64, not NAS x86 performance"
+  },
+  {
+    "id": "R01C",
+    "title": "真实素材五模型 2 CPU 全量",
+    "source_report": "benchmarks/results/real-full-2cpu/report.json",
+    "aggregate_not_new_measurements": false,
+    "model_profile_groups": 5,
+    "saved_runs": 5,
+    "repeats_per_group": 1,
+    "scope": "real footage resource, detection and export benchmark; Mac ARM64, not NAS x86 performance"
+  },
+  {
+    "id": "R01",
+    "title": "真实素材单模型汇总；复用上述十组",
+    "source_report": "benchmarks/results/real-comparison-20261226/report.json",
+    "aggregate_not_new_measurements": true,
+    "model_profile_groups": 10,
+    "saved_runs": 10,
+    "repeats_per_group": 1,
+    "scope": "real footage resource, detection and export benchmark; Mac ARM64, not NAS x86 performance"
+  },
+  {
+    "id": "C01",
+    "title": "Tiny＋S 重新推理双模型实测",
+    "source_report": "benchmarks/results/real-cascade-20261227/report.json",
+    "aggregate_not_new_measurements": false,
+    "model_profile_groups": 1,
+    "saved_runs": 1,
+    "repeats_per_group": 1,
+    "scope": "Fresh inference on five real videos; Mac Docker, not NAS hardware performance"
+  },
+  {
+    "id": "C02",
+    "title": "Tiny＋M 重新推理双模型实测",
+    "source_report": "benchmarks/results/real-cascade-m-20261227/report.json",
+    "aggregate_not_new_measurements": false,
+    "model_profile_groups": 1,
+    "saved_runs": 1,
+    "repeats_per_group": 1,
+    "scope": "Fresh inference on five real videos; Mac Docker, not NAS hardware performance"
+  }
+]

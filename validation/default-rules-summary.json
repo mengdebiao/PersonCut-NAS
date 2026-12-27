@@ -1,0 +1,352 @@
+{
+  "date": "2026-12-27",
+  "timeZone": "Asia/Shanghai",
+  "passed": true,
+  "version": "0.0.1",
+  "deployedImage": "sha256:f16f8939899af20e4a7ece12ab205e5649868a17dd10353c06a70b28d8e40a6a",
+  "url": "http://127.0.0.1:8090/settings",
+  "defaults": {
+    "mode": "smart",
+    "sample_fps": 1.0,
+    "confidence": 0.3,
+    "nms_iou": 0.45,
+    "review_seconds": 5.0,
+    "probe_seconds": 10.0,
+    "before_seconds": 3.0,
+    "after_seconds": 3.0,
+    "merge_seconds": 20.0,
+    "scan_seconds": 30,
+    "stable_seconds": 60,
+    "auto_scan": true
+  },
+  "evaluation": {
+    "method": "recompute from 5 existing production detection results; no repeated inference or changed exports",
+    "review_seconds": 5,
+    "probe_seconds": 10,
+    "rows": [
+      {
+        "recording": 1,
+        "person_frames": 13,
+        "m_frames_unchanged": 110,
+        "old_segments": [
+          [
+            762.0,
+            777.0
+          ]
+        ],
+        "new_segments": [
+          [
+            760.0,
+            778.0
+          ]
+        ],
+        "old_keep_seconds": 15.0,
+        "new_keep_seconds": 18.0
+      },
+      {
+        "recording": 2,
+        "person_frames": 0,
+        "m_frames_unchanged": 94,
+        "old_segments": [],
+        "new_segments": [],
+        "old_keep_seconds": 0,
+        "new_keep_seconds": 0
+      },
+      {
+        "recording": 3,
+        "person_frames": 0,
+        "m_frames_unchanged": 87,
+        "old_segments": [],
+        "new_segments": [],
+        "old_keep_seconds": 0,
+        "new_keep_seconds": 0
+      },
+      {
+        "recording": 4,
+        "person_frames": 147,
+        "m_frames_unchanged": 215,
+        "old_segments": [
+          [
+            619.0,
+            768.327778
+          ]
+        ],
+        "new_segments": [
+          [
+            617.0,
+            768.327778
+          ]
+        ],
+        "old_keep_seconds": 149.328,
+        "new_keep_seconds": 151.328
+      },
+      {
+        "recording": 5,
+        "person_frames": 77,
+        "m_frames_unchanged": 178,
+        "old_segments": [
+          [
+            125.0,
+            133.0
+          ],
+          [
+            461.0,
+            524.0
+          ],
+          [
+            681.0,
+            693.0
+          ]
+        ],
+        "new_segments": [
+          [
+            123.0,
+            134.0
+          ],
+          [
+            459.0,
+            525.0
+          ],
+          [
+            679.0,
+            694.0
+          ]
+        ],
+        "old_keep_seconds": 83.0,
+        "new_keep_seconds": 92.0
+      }
+    ],
+    "totals": {
+      "old_clips": 5,
+      "new_clips": 5,
+      "old_keep_seconds": 247.328,
+      "new_keep_seconds": 261.328,
+      "m_frames_unchanged": 684
+    }
+  },
+  "hostTests": {
+    "passed": true,
+    "tests": 28,
+    "subtests": 8,
+    "seconds": 9.87,
+    "command": "PYTHONDONTWRITEBYTECODE=1 RUN_MODEL_TESTS=1 MODEL_DIR=\"$PWD/models\" .venv/bin/python -B -m pytest tests -q -p no:cacheprovider",
+    "lint_passed": true,
+    "javascript_syntax_passed": true
+  },
+  "browserRuns": [
+    {
+      "browser": "chrome",
+      "version": "159.0.8154.113",
+      "mode": "candidate",
+      "layouts": 4,
+      "passed": true,
+      "checks": [
+        "version 0.0.1",
+        "canonical defaults and all 12 UI fields",
+        "restore defaults is a draft until saved",
+        "saved defaults survive reload",
+        "desktop/mobile light/dark",
+        "clean paths and previous clip button styles",
+        "no script errors or HTTP 5xx"
+      ]
+    },
+    {
+      "browser": "webkit",
+      "version": "27.2",
+      "mode": "candidate",
+      "layouts": 4,
+      "passed": true,
+      "checks": [
+        "version 0.0.1",
+        "canonical defaults and all 12 UI fields",
+        "restore defaults is a draft until saved",
+        "saved defaults survive reload",
+        "desktop/mobile light/dark",
+        "clean paths and previous clip button styles",
+        "no script errors or HTTP 5xx"
+      ]
+    },
+    {
+      "browser": "chrome",
+      "version": "159.0.8154.113",
+      "mode": "deployed",
+      "layouts": 4,
+      "passed": true,
+      "checks": [
+        "version 0.0.1",
+        "canonical defaults and all 12 UI fields",
+        "restore defaults is a draft until saved",
+        "saved defaults survive reload",
+        "desktop/mobile light/dark",
+        "clean paths and previous clip button styles",
+        "no script errors or HTTP 5xx"
+      ]
+    },
+    {
+      "browser": "webkit",
+      "version": "27.2",
+      "mode": "deployed",
+      "layouts": 4,
+      "passed": true,
+      "checks": [
+        "version 0.0.1",
+        "canonical defaults and all 12 UI fields",
+        "restore defaults is a draft until saved",
+        "saved defaults survive reload",
+        "desktop/mobile light/dark",
+        "clean paths and previous clip button styles",
+        "no script errors or HTTP 5xx"
+      ]
+    }
+  ],
+  "shortFixtures": {
+    "passed": true,
+    "image": "sha256:f16f8939899af20e4a7ece12ab205e5649868a17dd10353c06a70b28d8e40a6a",
+    "checks": [
+      {
+        "kind": "positive",
+        "frames": 25,
+        "person_frames": 13,
+        "reviewed_frames": 23,
+        "expected_segments": [
+          [
+            2.0,
+            20.0
+          ]
+        ],
+        "clips": 1,
+        "rules": {
+          "mode": "smart",
+          "sample_fps": 1.0,
+          "confidence": 0.3,
+          "nms_iou": 0.45,
+          "review_seconds": 5.0,
+          "probe_seconds": 10.0,
+          "before_seconds": 3.0,
+          "after_seconds": 3.0,
+          "merge_seconds": 20.0,
+          "scan_seconds": 30,
+          "stable_seconds": 60,
+          "auto_scan": true
+        }
+      },
+      {
+        "kind": "negative",
+        "frames": 10,
+        "person_frames": 0,
+        "reviewed_frames": 1,
+        "expected_segments": [],
+        "clips": 0,
+        "rules": {
+          "mode": "smart",
+          "sample_fps": 1.0,
+          "confidence": 0.3,
+          "nms_iou": 0.45,
+          "review_seconds": 5.0,
+          "probe_seconds": 10.0,
+          "before_seconds": 3.0,
+          "after_seconds": 3.0,
+          "merge_seconds": 20.0,
+          "scan_seconds": 30,
+          "stable_seconds": 60,
+          "auto_scan": true
+        }
+      }
+    ],
+    "total_clips": 1,
+    "queued_snapshot_preserved": true,
+    "export_range_playback": true,
+    "default_rules": {
+      "mode": "smart",
+      "sample_fps": 1.0,
+      "confidence": 0.3,
+      "nms_iou": 0.45,
+      "review_seconds": 5.0,
+      "probe_seconds": 10.0,
+      "before_seconds": 3.0,
+      "after_seconds": 3.0,
+      "merge_seconds": 20.0,
+      "scan_seconds": 30,
+      "stable_seconds": 60,
+      "auto_scan": true
+    }
+  },
+  "playback": [
+    {
+      "browser": "chrome",
+      "passed": true,
+      "media": {
+        "duration": 18,
+        "currentTime": 0.330946,
+        "paused": false,
+        "error": null,
+        "videoWidth": 3840
+      },
+      "errors": []
+    },
+    {
+      "browser": "webkit",
+      "passed": true,
+      "preload": {
+        "preload": "metadata",
+        "readyState": 1
+      },
+      "media": {
+        "duration": 18,
+        "currentTime": 0.30812358293397296,
+        "paused": false,
+        "error": null,
+        "videoWidth": 3840
+      },
+      "errors": []
+    }
+  ],
+  "apiDefaults": {
+    "passed": true,
+    "empty_api_body_applies_defaults": true,
+    "source_partial_rules_remain_partial": true
+  },
+  "deployment": {
+    "passed": true,
+    "image": "sha256:f16f8939899af20e4a7ece12ab205e5649868a17dd10353c06a70b28d8e40a6a",
+    "version": "0.0.1",
+    "settings": {
+      "mode": "smart",
+      "sample_fps": 1.0,
+      "confidence": 0.3,
+      "nms_iou": 0.45,
+      "review_seconds": 5.0,
+      "probe_seconds": 10.0,
+      "before_seconds": 3.0,
+      "after_seconds": 3.0,
+      "merge_seconds": 20.0,
+      "scan_seconds": 30,
+      "stable_seconds": 60,
+      "auto_scan": true
+    },
+    "stats": {
+      "files": 5,
+      "source_bytes": 671088640,
+      "clips": 5,
+      "keep_seconds": 247.4,
+      "export_bytes": 212259811,
+      "processed_files": 5,
+      "analyzed_seconds": 4296.746434,
+      "tasks": {
+        "completed": 5
+      }
+    },
+    "old_tasks_preserved": 5,
+    "sources_preserved": true,
+    "health_endpoint_ready": true,
+    "health": "healthy"
+  },
+  "cleanup": {
+    "passed": true,
+    "temporary_container_removed": true,
+    "temporary_database_and_export_removed_with_tmpfs": true,
+    "original_fixtures_read_only": true,
+    "other_containers_unchanged": 41
+  },
+  "scope": "默认规则、恢复默认/保存、版本、区间边界与短片实际导出；没有重复历史长录像/选型或完整界面测试"
+}

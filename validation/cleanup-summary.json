@@ -1,0 +1,70 @@
+{
+  "verified_at": "2026-12-27T09:09:21.950639+08:00",
+  "scope": "PersonCut NAS project development artifacts only",
+  "disk": {
+    "free_bytes_before": 9704017920,
+    "free_bytes_after": 12935634944,
+    "free_bytes_increase": 3231617024,
+    "docker_raw_allocated_bytes_before": 35740844032,
+    "docker_raw_allocated_bytes_after": 32723972096,
+    "docker_raw_allocated_bytes_decrease": 3016871936,
+    "measurement_note": "Actual filesystem free space and allocated Docker.raw blocks; shared layers and hardlink removals are not added as independent reclaimed bytes. Other processes may affect filesystem free space."
+  },
+  "removed": {
+    "unused_project_images": 12,
+    "project_build_cache_records": 125,
+    "files": 295,
+    "directory_entries": 236,
+    "duplicate_benchmark_media_links": 276,
+    "project_recording_hardlinks": 5,
+    "maintenance_temporary_files": 4,
+    "remaining_target_cache_records": 0
+  },
+  "preserved": {
+    "production_image": "sha256:8e2f60ef5f062cfd409f49f1eed4f4d4b27b5df2ba7e1b0a80f4be63d268d572",
+    "production_recordings": 5,
+    "production_exports": 5,
+    "unique_benchmark_media": 18,
+    "models": [
+      "yolox-tiny",
+      "yolox-m"
+    ],
+    "test_dependencies": [
+      ".venv",
+      "node_modules",
+      "WebKit"
+    ],
+    "test_fixtures_and_human_review_frames": true,
+    "original_numeric_reports": true,
+    "final_screenshot_directories": [
+      "screenshots-polish-assets-final",
+      "screenshots-assets-final",
+      "screenshots-polish-source"
+    ],
+    "old_screenshot_results_archived": true
+  },
+  "verification": {
+    "health": {
+      "ready": true,
+      "version": "1.0.0"
+    },
+    "production_container_healthy": true,
+    "homepage_and_versioned_assets": true,
+    "source_mount_read_only": true,
+    "sources_settings_stats_preserved": true,
+    "all_container_identities_and_states_preserved": 42,
+    "other_containers_preserved": 41,
+    "all_volume_names_preserved": true,
+    "untargeted_images_and_cache_preserved": true,
+    "preserved_files_sha256_verified_before_documentation_update": 363,
+    "unchanged_preserved_files_sha256_verified_again": 362,
+    "intentional_documentation_update": "docs/acceptance.md now points to retained screenshot evidence and records cleanup",
+    "functional_tests": "Existing test evidence retained; this maintenance task verified integrity and health."
+  },
+  "audit_directory": "validation/private/maintenance/20261227-cache-cleanup",
+  "historical_media_path_map": "benchmarks/maintenance/20261227/cleanup-plan.json",
+  "limitations": [
+    "The available space has not returned to the recalled 20+ GB; this cleanup cannot establish that the entire historical decrease came from this project.",
+    "Other projects and shared global caches were excluded."
+  ]
+}

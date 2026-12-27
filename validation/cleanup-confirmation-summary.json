@@ -1,0 +1,175 @@
+{
+  "date": "2026-12-27",
+  "version": "0.0.1",
+  "image": "sha256:0de142c78d47f265968a53d0e29e7dfa8fcd5d34dfa8a1f1fd569c6899118dd5",
+  "passed": true,
+  "supersedes": "cleanup-opt-in-summary.json",
+  "behavior": {
+    "delete_originals_default": false,
+    "production_delete_originals": false,
+    "enable": "打开开关 → 阅读风险提示 → 勾选我已了解 → 确认开启 → 保存规则。",
+    "warnings": [
+      "永久删除完整原片，只保留检测到的人物片段。",
+      "无人录像整段删除。",
+      "检测可能漏检，可能丢失需要保留的画面。",
+      "删除后无法在应用内恢复，应先确认备份或其他保留措施。"
+    ],
+    "dismiss": "默认聚焦取消，取消、Esc、关闭、遮罩和默认回车均保持关闭。每次重新开启重新确认。",
+    "drafts": "确认只形成未保存草稿。待确认时阻止表单提交；登录失效撤销确认资格，取消重新确认清除旧开启草稿。",
+    "api_gate": "从关闭到开启必须提交严格布尔值 confirm_delete_originals=true；标记不持久化。旧客户端未确认的请求被拒绝。",
+    "disable": "关闭无需确认。已开启时修改其他规则无需再次确认。",
+    "cleanup": "明确开启并保存后的新任务成功处理、经过默认60分钟观察并通过完整校验后才清理；历史任务不追溯删除。"
+  },
+  "tests": {
+    "host": {
+      "passed": 62,
+      "skipped": 0,
+      "includes_api_confirmation_cases": 4,
+      "includes_original_cleanup_cases": 26,
+      "real_short_model_test": true
+    },
+    "runtime_container_cleanup": {
+      "passed": 26,
+      "skipped": 0,
+      "uid": 501
+    },
+    "candidate_browser_suites": [
+      {
+        "browser": "chrome",
+        "script": "ui-original-cleanup",
+        "passed": true,
+        "image": "sha256:0de142c78d47f265968a53d0e29e7dfa8fcd5d34dfa8a1f1fd569c6899118dd5"
+      },
+      {
+        "browser": "chrome",
+        "script": "ui-confirm-dialog",
+        "passed": true,
+        "image": "sha256:0de142c78d47f265968a53d0e29e7dfa8fcd5d34dfa8a1f1fd569c6899118dd5"
+      },
+      {
+        "browser": "chrome",
+        "script": "ui-draft-save",
+        "passed": true,
+        "image": "sha256:0de142c78d47f265968a53d0e29e7dfa8fcd5d34dfa8a1f1fd569c6899118dd5"
+      },
+      {
+        "browser": "chrome",
+        "script": "ui-routes",
+        "passed": true,
+        "image": "sha256:0de142c78d47f265968a53d0e29e7dfa8fcd5d34dfa8a1f1fd569c6899118dd5"
+      },
+      {
+        "browser": "webkit",
+        "script": "ui-original-cleanup",
+        "passed": true,
+        "image": "sha256:0de142c78d47f265968a53d0e29e7dfa8fcd5d34dfa8a1f1fd569c6899118dd5"
+      },
+      {
+        "browser": "webkit",
+        "script": "ui-confirm-dialog",
+        "passed": true,
+        "image": "sha256:0de142c78d47f265968a53d0e29e7dfa8fcd5d34dfa8a1f1fd569c6899118dd5"
+      },
+      {
+        "browser": "webkit",
+        "script": "ui-draft-save",
+        "passed": true,
+        "image": "sha256:0de142c78d47f265968a53d0e29e7dfa8fcd5d34dfa8a1f1fd569c6899118dd5"
+      },
+      {
+        "browser": "webkit",
+        "script": "ui-routes",
+        "passed": true,
+        "image": "sha256:0de142c78d47f265968a53d0e29e7dfa8fcd5d34dfa8a1f1fd569c6899118dd5"
+      },
+      {
+        "browser": "chrome",
+        "script": "ui-cleanup-confirmation",
+        "passed": true,
+        "image": "sha256:0de142c78d47f265968a53d0e29e7dfa8fcd5d34dfa8a1f1fd569c6899118dd5"
+      },
+      {
+        "browser": "webkit",
+        "script": "ui-cleanup-confirmation",
+        "passed": true,
+        "image": "sha256:0de142c78d47f265968a53d0e29e7dfa8fcd5d34dfa8a1f1fd569c6899118dd5"
+      }
+    ],
+    "confirmation_cases_per_browser": 11,
+    "confirmation_layouts_per_browser": 8,
+    "touch_sizes_per_browser": 2,
+    "related_cases_per_browser": {
+      "original_cleanup": 6,
+      "source_confirmation": 10,
+      "routes": 10,
+      "draft_save": "passed"
+    },
+    "production": [
+      {
+        "browser": "chrome",
+        "version": "159.0.8154.113",
+        "passed": true,
+        "read_only_cases": 6,
+        "layout_combinations": 8,
+        "touch_sizes": 2,
+        "settings_writes": 0
+      },
+      {
+        "browser": "webkit",
+        "version": "27.2",
+        "passed": true,
+        "read_only_cases": 6,
+        "layout_combinations": 8,
+        "touch_sizes": 2,
+        "settings_writes": 0
+      }
+    ],
+    "runtime_full_unit_attempt": {
+      "passed": false,
+      "reason": "Runtime image intentionally lacks the httpx2 development dependency required by TestClient. API confirmation was instead verified against the actual isolated HTTP server in both browsers."
+    }
+  },
+  "integrity": {
+    "other_containers_unchanged": true,
+    "volumes_unchanged": true,
+    "media_hashes_unchanged": true,
+    "clips_unchanged": true,
+    "settings_unchanged": true,
+    "source_configuration_unchanged": true,
+    "stats_unchanged": true,
+    "mounts_unchanged": true,
+    "ready_and_version": true,
+    "idle_and_unpaused": true,
+    "correct_image": true,
+    "code_matches": true,
+    "default_cleanup_disabled": true,
+    "cleanup_disabled": true,
+    "historical_cleanup_absent": true
+  },
+  "preserved": {
+    "original_records": 5,
+    "clips": 5,
+    "media_hashes": 20,
+    "other_containers": 41,
+    "volumes": 60
+  },
+  "maintenance": {
+    "temporary_fixtures_removed": true,
+    "build_context_removed": true,
+    "screenshots_preserved": 2,
+    "screenshots_removed": 26,
+    "screenshot_bytes_removed": 2576437,
+    "intermediate_images_removed": [
+      "sha256:1d3627a259b307cd7fd6960132fe66614713b23eed5b18d507172194843635b4",
+      "sha256:53d0c47b10a71b38c9800a8f4fe0222363f0e8b4b333f001b4c4008ede8ba2b4",
+      "sha256:cef89fd4645d5e5c44285fa01a77cb047cc3d035ea186f5567f2086dde09824b"
+    ],
+    "no_global_prune": true,
+    "no_model_download_or_ffmpeg_build": true
+  },
+  "validation_note": "Old UI without a warning failed the new test. An expired enabling draft that returned after cancellation and polling was reproduced and fixed. All final UI and live HTTP suites passed.",
+  "limits": [
+    "No physical NAS hardware or long recording benchmark was repeated.",
+    "A finite observation window cannot prove camera-side completion; detection can miss people."
+  ]
+}

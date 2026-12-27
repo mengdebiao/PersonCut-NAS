@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-27",
+  "version": "0.0.1",
+  "image": "sha256:9c251cba41ba6c66a49a766328caf9d8d85876f7ea4f713455f3f98209d47e0d",
+  "passed": true,
+  "authentication": {
+    "required": true,
+    "password_location": ".env (Git ignored, owner-only permissions)",
+    "password_committed": false,
+    "binding": "0.0.0.0:8090",
+    "login": "Open the application, enter the access password; logout is visible in the sidebar."
+  },
+  "resources": {
+    "cpu_quota_cores": 2,
+    "cpu_max": "200000 100000",
+    "memory_limit_bytes": 2147483648,
+    "additional_swap_limit_bytes": 0,
+    "verified_in_cgroup": true,
+    "observed_peak_bytes": 638799872,
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+  },
+  "fix": {
+    "login_grid_overflow": "On 390px screens the 380px intrinsic grid column overflowed by 10px; constrain the column to the available width.",
+    "red_regression_observed": true,
+    "mobile_toolbar": "Measured visible brand content; no actual overlap, no toolbar code change."
+  },
+  "tests": {
+    "candidate_login_layouts_per_browser": 8,
+    "production": [
+      {
+        "browser": "chrome",
+        "version": "159.0.8154.113",
+        "passed": true,
+        "login_and_media_cases": 10,
+        "route_cases": 10,
+        "cleanup_confirmation_cases": 6,
+        "authenticated_page_layouts": 18,
+        "login_layouts": 8,
+        "cleanup_layouts": 8,
+        "cleanup_touch_sizes": 2,
+        "business_writes": 0,
+        "native_dialogs": 0,
+        "script_errors": 0
+      },
+      {
+        "browser": "webkit",
+        "version": "27.2",
+        "passed": true,
+        "login_and_media_cases": 10,
+        "route_cases": 10,
+        "cleanup_confirmation_cases": 6,
+        "authenticated_page_layouts": 18,
+        "login_layouts": 8,
+        "cleanup_layouts": 8,
+        "cleanup_touch_sizes": 2,
+        "business_writes": 0,
+        "native_dialogs": 0,
+        "script_errors": 0
+      }
+    ],
+    "static_checks": {
+      "javascript_syntax": true,
+      "git_diff_check": true
+    }
+  },
+  "integrity": {
+    "restart_checks": {
+      "settings": true,
+      "files": true,
+      "clips": true,
+      "cleanup": true,
+      "media": true,
+      "image": true,
+      "mounts": true,
+      "sources": true,
+      "no_active_tasks": true
+    },
+    "runtime_code_matches": true,
+    "original_media_stat_unchanged": true,
+    "settings_snapshot_equal": true,
+    "source_configuration_equal": true,
+    "cleanup_enabled": false,
+    "background_active_or_queued_tasks_at_snapshot": 4,
+    "exports_snapshot_equal": false,
+    "note": "Backend processing continued during interactive use. Automated checks did not save rules, change sources or enqueue tasks; final exports are a live dataset and were not rolled back."
+  },
+  "limits": [
+    "Mac ARM64 Docker verifies the deployment configuration; physical NAS CPU performance and camera uploads over SMB still require NAS verification.",
+    "This round checked login and related page/media regressions; it did not repeat the entire historical model/cleanup unit and long-recording benchmark suites."
+  ],
+  "maintenance": {
+    "temporary_container_removed": true,
+    "temporary_database_removed": true,
+    "build_context_removed": true,
+    "screenshots_preserved": 2,
+    "screenshots_removed": 15,
+    "screenshot_bytes_removed": 706201,
+    "global_prune_used": false,
+    "models_downloaded": false,
+    "ffmpeg_recompiled": false
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "video_paths_preserved": 294,
+  "distinct_video_inodes": 18,
+  "duplicate_content_bytes_removed": 908326854,
+  "images_removed": 13,
+  "cache_records_removed": 36,
+  "cache_records_remaining_targets": [],
+  "untargeted_images_preserved": true,
+  "all_container_identities_and_statuses_preserved": true,
+  "all_volume_names_preserved": true,
+  "untargeted_cache_records_preserved": true,
+  "all_original_evidence_hashes_preserved": true,
+  "all_video_hashes_preserved": true,
+  "scope": "Project-local duplicate video data, bytecode, and explicitly identified Docker artifacts."
+}

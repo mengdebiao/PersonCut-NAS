@@ -1,0 +1,380 @@
+{
+  "date": "2026-12-27",
+  "timeZone": "Asia/Shanghai",
+  "passed": true,
+  "environment": "Mac ARM64 Docker; Google Chrome and Playwright WebKit",
+  "deployedImage": "sha256:2eb5bc7103ced122ff865abc64f9dfbccd1ba15c14ca93bfedd8325eb4c58505",
+  "hostTests": {
+    "passed": true,
+    "tests": 26,
+    "subtests": 5,
+    "seconds": 8.88
+  },
+  "runtimeImageTests": {
+    "passed": true,
+    "tests": 26,
+    "subtests": 5,
+    "seconds": 10.25
+  },
+  "browserSuites": 10,
+  "completeFlowCases": 42,
+  "pageLayouts": 36,
+  "sourceDialogLayouts": 12,
+  "assetCacheLayouts": 48,
+  "browsers": [
+    {
+      "browser": "chrome",
+      "version": "159.0.8154.113",
+      "passed": true,
+      "completeFlowCases": [
+        {
+          "name": "browser login, wrong password, cookie protection, reload and logout",
+          "passed": true,
+          "seconds": 0.701
+        },
+        {
+          "name": "recording pagination visits four pages without duplicates",
+          "passed": true,
+          "seconds": 0.512
+        },
+        {
+          "name": "recording text search, Enter, filtered pagination and empty results",
+          "passed": true,
+          "seconds": 0.366
+        },
+        {
+          "name": "search treats underscore and percent as literal filename characters",
+          "passed": true,
+          "seconds": 0.55
+        },
+        {
+          "name": "clip pagination visits all 54 entries across three pages",
+          "passed": true,
+          "seconds": 0.438
+        },
+        {
+          "name": "camera/date/text combinations, midnight intersection and reset",
+          "passed": true,
+          "seconds": 1.925
+        },
+        {
+          "name": "Chrome video playback, seeking, Escape and named download",
+          "passed": true,
+          "seconds": 1.394
+        },
+        {
+          "name": "task pagination and all seeded status filters",
+          "passed": true,
+          "seconds": 0.937
+        },
+        {
+          "name": "task details show the original file and persisted rule snapshot",
+          "passed": true,
+          "seconds": 0.235
+        },
+        {
+          "name": "selected processing mode survives a background refresh",
+          "passed": true,
+          "seconds": 3.64
+        },
+        {
+          "name": "failed-task retry in the browser resets attempts and preserves its rule snapshot",
+          "passed": true,
+          "seconds": 0.467
+        },
+        {
+          "name": "select-all skips offline files and supports clearing a page",
+          "passed": true,
+          "seconds": 0.254
+        },
+        {
+          "name": "cross-page bulk queue preserves selected IDs and explicit mode; duplicate queue is suppressed",
+          "passed": true,
+          "seconds": 0.65
+        },
+        {
+          "name": "cancel and retry through the task UI persist after reload",
+          "passed": true,
+          "seconds": 0.964
+        },
+        {
+          "name": "expired signed session requires login and denies API and video access",
+          "passed": true,
+          "seconds": 0.227
+        },
+        {
+          "name": "session expiry dismisses an open modal so the login form remains usable",
+          "passed": true,
+          "seconds": 2.636
+        },
+        {
+          "name": "server restart preserves the signed browser session and reconnects",
+          "passed": true,
+          "seconds": 1.64
+        },
+        {
+          "name": "logout in a second tab invalidates the first tab and its open player",
+          "passed": true,
+          "seconds": 2.952
+        },
+        {
+          "name": "network interruption reports disconnection and recovers without reload",
+          "passed": true,
+          "seconds": 2.978
+        },
+        {
+          "name": "Chrome source directory browsing, create, edit and remove",
+          "passed": true,
+          "seconds": 0.976
+        },
+        {
+          "name": "manual scan and live processing controls; no processing is owned by the browser",
+          "passed": true,
+          "seconds": 71.101
+        }
+      ],
+      "pageLayouts": 18,
+      "sourceDialogLayouts": 6,
+      "assetCacheLayouts": 24,
+      "draftDuringSavePassed": true,
+      "pageErrors": [],
+      "serverErrors": [],
+      "fixtureCounts": {
+        "files": 64,
+        "clips": 54,
+        "tasks": 60,
+        "sources": 3
+      }
+    },
+    {
+      "browser": "webkit",
+      "version": "27.2",
+      "passed": true,
+      "completeFlowCases": [
+        {
+          "name": "browser login, wrong password, cookie protection, reload and logout",
+          "passed": true,
+          "seconds": 2.32
+        },
+        {
+          "name": "recording pagination visits four pages without duplicates",
+          "passed": true,
+          "seconds": 0.618
+        },
+        {
+          "name": "recording text search, Enter, filtered pagination and empty results",
+          "passed": true,
+          "seconds": 0.559
+        },
+        {
+          "name": "search treats underscore and percent as literal filename characters",
+          "passed": true,
+          "seconds": 0.698
+        },
+        {
+          "name": "clip pagination visits all 54 entries across three pages",
+          "passed": true,
+          "seconds": 0.56
+        },
+        {
+          "name": "camera/date/text combinations, midnight intersection and reset",
+          "passed": true,
+          "seconds": 1.73
+        },
+        {
+          "name": "Chrome video playback, seeking, Escape and named download",
+          "passed": true,
+          "seconds": 1.198
+        },
+        {
+          "name": "task pagination and all seeded status filters",
+          "passed": true,
+          "seconds": 1.006
+        },
+        {
+          "name": "task details show the original file and persisted rule snapshot",
+          "passed": true,
+          "seconds": 0.276
+        },
+        {
+          "name": "selected processing mode survives a background refresh",
+          "passed": true,
+          "seconds": 3.701
+        },
+        {
+          "name": "failed-task retry in the browser resets attempts and preserves its rule snapshot",
+          "passed": true,
+          "seconds": 0.612
+        },
+        {
+          "name": "select-all skips offline files and supports clearing a page",
+          "passed": true,
+          "seconds": 0.318
+        },
+        {
+          "name": "cross-page bulk queue preserves selected IDs and explicit mode; duplicate queue is suppressed",
+          "passed": true,
+          "seconds": 0.82
+        },
+        {
+          "name": "cancel and retry through the task UI persist after reload",
+          "passed": true,
+          "seconds": 1.142
+        },
+        {
+          "name": "expired signed session requires login and denies API and video access",
+          "passed": true,
+          "seconds": 0.296
+        },
+        {
+          "name": "session expiry dismisses an open modal so the login form remains usable",
+          "passed": true,
+          "seconds": 2.687
+        },
+        {
+          "name": "server restart preserves the signed browser session and reconnects",
+          "passed": true,
+          "seconds": 1.834
+        },
+        {
+          "name": "logout in a second tab invalidates the first tab and its open player",
+          "passed": true,
+          "seconds": 2.726
+        },
+        {
+          "name": "network interruption reports disconnection and recovers without reload",
+          "passed": true,
+          "seconds": 3.019
+        },
+        {
+          "name": "Chrome source directory browsing, create, edit and remove",
+          "passed": true,
+          "seconds": 0.826
+        },
+        {
+          "name": "manual scan and live processing controls; no processing is owned by the browser",
+          "passed": true,
+          "seconds": 72.608
+        }
+      ],
+      "pageLayouts": 18,
+      "sourceDialogLayouts": 6,
+      "assetCacheLayouts": 24,
+      "draftDuringSavePassed": true,
+      "pageErrors": [],
+      "serverErrors": [],
+      "fixtureCounts": {
+        "files": 64,
+        "clips": 54,
+        "tasks": 60,
+        "sources": 3
+      }
+    }
+  ],
+  "closedCoverageGaps": [
+    "组合搜索、真实跨页分页、跨页批量入队与任务管理",
+    "Chrome主要功能、浏览器登录、会话过期与重新登录、重启与短时断网恢复"
+  ],
+  "confirmedApplicationFixes": [
+    "文件名搜索转义下划线、百分号和反斜线",
+    "后台刷新后保留入队档位选择",
+    "会话失效时停止播放器、关闭弹窗并聚焦登录"
+  ],
+  "realProcessing": {
+    "shortPositiveAndNegativeFixtures": true,
+    "realOnnxAndFfmpeg": true,
+    "runningSmartTaskPausedAndResumed": true,
+    "runningFineTaskCancelled": true,
+    "cancelledTaskPublishedNoReplacement": true,
+    "fineTaskCompletedAfterEntireBrowserClosed": true,
+    "historicalModelBenchmarksRepeated": false
+  },
+  "productionVerification": {
+    "passed": true,
+    "healthy": true,
+    "productionDataUnchanged": true,
+    "recordingMountReadOnly": true,
+    "files": 5,
+    "clips": 5,
+    "preservedHashes": 20,
+    "otherContainersUnchanged": 41,
+    "volumesUnchanged": 60,
+    "resourcesUnchanged": true,
+    "versionedAssetsMatchSource": true,
+    "rangeAndThumbnailChecks": 5
+  },
+  "productionBrowsers": [
+    {
+      "browser": "chrome",
+      "version": "159.0.8154.113",
+      "pages": [
+        "workbench",
+        "clips",
+        "settings"
+      ],
+      "playedClips": 5,
+      "errors": [],
+      "writes": [],
+      "radioSizes": [
+        {
+          "width": 18,
+          "height": 18
+        },
+        {
+          "width": 18,
+          "height": 18
+        }
+      ],
+      "passed": true
+    },
+    {
+      "browser": "webkit",
+      "version": "27.2",
+      "pages": [
+        "workbench",
+        "clips",
+        "settings"
+      ],
+      "playedClips": 5,
+      "errors": [],
+      "writes": [],
+      "radioSizes": [
+        {
+          "width": 18,
+          "height": 18
+        },
+        {
+          "width": 18,
+          "height": 18
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "cleanup": {
+    "passed": true,
+    "removedDuplicateScreenshots": 77,
+    "removedScreenshotBytes": 38342002,
+    "retainedScreenshots": 24,
+    "removedOrphanProfileBytes": 5706540,
+    "removedCacheRecords": 3,
+    "retainedSharedImageRecords": 18,
+    "unrelatedCacheRecordsPreserved": true,
+    "temporaryContainersRemoved": true,
+    "temporaryDatabaseAndExportsRemoved": true
+  },
+  "retainedEvidenceMiB": 7.7,
+  "remainingLimitations": [
+    "NAS i5-3210M、AMD64真机部署与性能未实测",
+    "大规模目录和持续多日运行未实测",
+    "磁盘写满、权限变化、挂载掉线、数据库异常未进行系统性故障注入",
+    "没有完整逐帧人工真值，不能保证人物检测零漏检"
+  ],
+  "testInfrastructureNotes": [
+    "旧保存草稿测试曾600秒超时；加入明确等待期限和响应释放后两个浏览器通过",
+    "运行镜像内首次临时依赖导入失败，尚未运行测试；补充导入路径后全套通过",
+    "早期浏览器等待和依赖失败未计为应用缺陷"
+  ],
+  "gitRepositoryPresent": false,
+  "gitCommitCreated": false
+}

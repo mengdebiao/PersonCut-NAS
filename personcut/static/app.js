@@ -1,0 +1,334 @@
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iconPaths={
+  spark:'<path d="m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4Z"/>',
+  scan:'<path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/><circle cx="12" cy="12" r="4"/>',
+  folder:'<path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  minus:'<path d="M5 12h14"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/>',
+  moon:'<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>',
+  monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+  check:'<path d="m5 12 4 4L19 6"/>',
+  save:'<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/>',
+  chevron:'<path d="m6 9 6 6 6-6"/>',
+  download:'<path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/>',
+  play:'<path d="m8 5 11 7-11 7Z" fill="currentColor" stroke="none"/>',
+  film:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4m10-8h4m-4 8h4"/>'
+};
+const icon=name=>`<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name]||iconPaths.film}</svg>`;
+const bytes=n=>{if(!n)return '0 B';const i=Math.min(3,Math.floor(Math.log(n)/Math.log(1024)));return `${(n/1024**i).toFixed(i?1:0)} ${['B','KiB','MiB','GiB'][i]}`};
+const duration=n=>{n=Math.round(n||0);return n>=3600?`${Math.floor(n/3600)} 小时 ${Math.floor(n%3600/60)} 分钟`:n>=60?`${Math.floor(n/60)} 分 ${n%60} 秒`:`${n} 秒`};
+const clock=s=>(s||'').replace('T',' ').slice(0,19);
+const stamp=s=>s?new Date(s*1000).toLocaleString('zh-CN',{hour12:false}):'—';
+const labels={queued:'排队中',running:'处理中',completed:'已完成',retrying:'等待重试',failed:'处理失败',cancelled:'已取消'};
+const stage={waiting:'等待处理',loading:'加载模型',analyzing:'检测人物',exporting:'导出片段',done:'已完成',error:'处理失败',cancelled:'已取消'};
+let state={page:'workbench',status:null,files:null,tasks:null,clips:null,events:[],fileOffset:0,taskOffset:0,clipOffset:0,fileQuery:'',clipQuery:'',clipOrder:'desc',player:null,camera:'',day:'',taskStatus:'',queueMode:'',selected:new Set(),online:true,auth:false,polling:false,refreshAgain:false,settingsDraft:null};
+let toastTimer;
+let sourceRemoval=null;
+let cleanupConfirmation=false,cleanupConfirmed=false;
+function toast(message){$('#toast').textContent=message;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,4500)}
+async function api(path,method='GET',body){const r=await fetch('/api'+path,{method,headers:body!==undefined?{'Content-Type':'application/json'}:{},body:body===undefined?undefined:JSON.stringify(body)});if(r.status===401&&path!='/login'){showLogin();throw Error('请登录后继续')}let data=await r.json();if(!r.ok){let message=Array.isArray(data.detail)?data.detail.map(x=>`${x.loc.slice(1).join('.')}：${x.msg}`).join('；'):data.detail||'请求失败';throw Error(message)}return data}
+async function action(fn){try{await fn()}catch(e){toast(e.message)}}
+function showLogin(){cleanupConfirmed=false;closeCleanupConfirmation();closePlayer();$$('dialog[open]').forEach(d=>d.close());$('#login').hidden=false;$('#app-shell').hidden=true;state.auth=false;$('#login [name=password]').focus()}
+async function start(){setPage(currentPage(),true);const auth=await api('/auth');$('#logout').hidden=!auth.required;if(!auth.authenticated){showLogin();return}state.auth=true;$('#login').hidden=true;$('#app-shell').hidden=false;await refresh(true)}
+$('#login-form').addEventListener('submit',e=>{e.preventDefault();action(async()=>{try{await api('/login','POST',{password:new FormData(e.target).get('password')});e.target.reset();$('#login-error').textContent='';await start()}catch(err){$('#login-error').textContent=err.message}})});
+$('#logout').addEventListener('click',()=>action(async()=>{await api('/logout','POST');showLogin()}));
+const descriptions={workbench:['工作台','让人物片段自动归档，让长录像更好查找。'],clips:['人物片段','按摄像头和日期，找到值得保留的时刻。'],settings:['录像设置','一次设置，持续整理新录像。']};
+const pagePaths={workbench:'/',clips:'/clips',settings:'/settings'};
+function currentPage(){const legacy=location.hash.slice(1);return Object.hasOwn(descriptions,legacy)?legacy:Object.keys(pagePaths).find(page=>pagePaths[page]===location.pathname)||'workbench'}
+function setPage(page,replace=false){if(!Object.hasOwn(descriptions,page))page='workbench';if(page!=='settings')closeCleanupConfirmation();state.page=page;const path=pagePaths[page];if(location.pathname!==path||location.hash)history[replace?'replaceState':'pushState'](null,'',path+location.search);$$('.page').forEach(x=>x.hidden=x.id!==page);$$('[data-page]').forEach(x=>{x.classList.toggle('active',x.dataset.page===page);if(x.dataset.page===page)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});[$('#page-title').textContent,$('#page-description').textContent]=descriptions[page];if(state.status)render();}
+$$('[data-page]').forEach(b=>b.addEventListener('click',()=>{setPage(b.dataset.page);action(()=>refresh(true))}));
+function syncPage(){setPage(currentPage(),true);action(()=>refresh(true))}
+window.addEventListener('popstate',syncPage);
+window.addEventListener('hashchange',syncPage);
+const media=matchMedia('(prefers-color-scheme: dark)');
+const themeOptions=[{value:'light',label:'明亮模式',icon:'sun'},{value:'dark',label:'暗黑模式',icon:'moon'},{value:'system',label:'跟随系统',icon:'monitor'}];
+const themePicker=$('.theme-picker'),themeTrigger=$('#theme'),themeMenu=$('#theme-menu');
+let themePinned=false,themeCloseTimer;
+themeMenu.innerHTML=themeOptions.map(option=>`<button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-theme="${option.value}">${icon(option.icon)}<span>${option.label}</span><span class="theme-check">${icon('check')}</span></button>`).join('');
+const themeItems=$$('#theme-menu [data-theme]');
+function themeChoice(){const choice=localStorage.getItem('personcut-theme');return themeOptions.some(option=>option.value===choice)?choice:'system'}
+function theme(){
+  const choice=themeChoice(),selected=themeOptions.find(option=>option.value===choice),dark=choice==='dark'||choice==='system'&&media.matches;
+  document.documentElement.classList.toggle('dark',dark);
+  const description=`外观：${selected.label}${choice==='system'?`（当前${dark?'暗黑':'明亮'}）`:''}`;
+  themeTrigger.innerHTML=icon(selected.icon);themeTrigger.setAttribute('aria-label',description);themeTrigger.title=description;
+  themeItems.forEach(item=>item.setAttribute('aria-checked',String(item.dataset.theme===choice)));
+}
+function focusThemeItem(index){themeItems.forEach((item,i)=>item.tabIndex=i===index?0:-1);themeItems[index].focus()}
+function openThemeMenu(pinned=false,index){
+  clearTimeout(themeCloseTimer);themePinned=pinned;themeMenu.hidden=false;themeTrigger.setAttribute('aria-expanded','true');
+  if(pinned)focusThemeItem(index??themeItems.findIndex(item=>item.dataset.theme===themeChoice()));
+}
+function closeThemeMenu(returnFocus=false){
+  clearTimeout(themeCloseTimer);themePinned=false;themeMenu.hidden=true;themeTrigger.setAttribute('aria-expanded','false');
+  themeItems.forEach(item=>item.tabIndex=-1);if(returnFocus)themeTrigger.focus();
+}
+theme();media.addEventListener('change',theme);
+window.addEventListener('storage',event=>{if(event.key==='personcut-theme'||event.key===null)theme()});
+// Re-entering the trigger from a hidden menu does not re-enter its parent in WebKit.
+function hoverThemeMenu(){clearTimeout(themeCloseTimer);if(matchMedia('(hover: hover)').matches&&themeMenu.hidden)openThemeMenu()}
+themePicker.addEventListener('mouseenter',hoverThemeMenu);themeTrigger.addEventListener('mouseenter',hoverThemeMenu);
+themePicker.addEventListener('mouseleave',()=>{if(!themePinned)themeCloseTimer=setTimeout(()=>closeThemeMenu(),160)});
+// Prevent Safari's default pointer blur from dismissing the menu before the click.
+themeTrigger.addEventListener('pointerdown',event=>{if(event.button===0){event.preventDefault();themeTrigger.focus()}});
+themeTrigger.addEventListener('click',()=>{if(themePinned&&!themeMenu.hidden)closeThemeMenu(true);else openThemeMenu(true)});
+themeItems.forEach(item=>item.addEventListener('click',()=>{localStorage.setItem('personcut-theme',item.dataset.theme);theme();closeThemeMenu(true)}));
+document.addEventListener('pointerdown',event=>{if(!themePicker.contains(event.target))closeThemeMenu()});
+themePicker.addEventListener('focusout',event=>{
+  if(event.relatedTarget){if(!themePicker.contains(event.relatedTarget))closeThemeMenu()}
+  else setTimeout(()=>{if(!themePicker.contains(document.activeElement))closeThemeMenu()},0);
+});
+themePicker.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!themeMenu.hidden){event.preventDefault();event.stopPropagation();closeThemeMenu(true);return}
+  if(event.key==='Tab'){setTimeout(()=>closeThemeMenu(),0);return}
+  if(event.target===themeTrigger){
+    if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();openThemeMenu(true,event.key==='ArrowDown'?0:themeItems.length-1)}
+    return;
+  }
+  const index=themeItems.indexOf(event.target);if(index<0)return;
+  const next={ArrowDown:(index+1)%themeItems.length,ArrowUp:(index+themeItems.length-1)%themeItems.length,Home:0,End:themeItems.length-1}[event.key];
+  if(next!==undefined){event.preventDefault();focusThemeItem(next)}
+});
+function pill(status){return `<span class="status-pill ${esc(status)}">${esc(labels[status]||'稳定等待')}</span>`}
+function progress(value){return `<div class="progress"><span style="width:${Math.min(100,Math.max(0,(value||0)*100)).toFixed(1)}%"></span></div>`}
+function empty(title,message,button=''){return `<div class="empty"><span class="empty-symbol">${icon("folder")}</span><strong>${title}</strong><p>${message}</p>${button}</div>`}
+function pagination(data,offset,limit,kind){return `<div class="pagination"><span>共 ${data?.total||0} 项${data?.total?` · ${offset+1}–${Math.min(offset+limit,data.total)}`:''}</span><div class="actions"><button data-pager="${kind}" data-delta="-1" ${offset===0?'disabled':''}>上一页</button><button data-pager="${kind}" data-delta="1" ${offset+limit>=(data?.total||0)?'disabled':''}>下一页</button></div></div>`}
+async function refresh(force=false){
+  if(!state.auth)return;
+  if(state.polling){if(force)state.refreshAgain=true;return}
+  state.polling=true;
+  const page=state.page;
+  try{
+    state.status=await api('/status');
+    state.events=await api('/events?limit=12');
+    if(state.camera&&!state.status.cameras.includes(state.camera)){state.camera='';state.clipOffset=0}
+    if(page==='workbench'){
+      [state.files,state.tasks]=await Promise.all([
+        api(`/files?limit=20&offset=${state.fileOffset}&q=${encodeURIComponent(state.fileQuery)}`),
+        api(`/tasks?limit=15&offset=${state.taskOffset}&status=${state.taskStatus}`)
+      ]);
+    }else if(page==='clips'){
+      state.clips=await api(`/clips?limit=24&offset=${state.clipOffset}&${clipParams(clipFilters())}`);
+    }
+    state.online=true;
+    $('#connection-text').textContent='服务已连接';$('#connection-dot').className='dot green';
+    if(state.page===page)render(force);else state.refreshAgain=true;
+  }catch(e){
+    state.online=false;$('#connection-text').textContent='连接已中断';$('#connection-dot').className='dot red';if(force)toast(e.message);
+  }finally{
+    state.polling=false;
+    if(state.refreshAgain){state.refreshAgain=false;void refresh(true)}
+  }
+}
+setInterval(()=>refresh(),2500);
+function render(force=false){const s=state.status,stats=s.stats;$('#clip-count').textContent=stats.clips||'';$('#version').textContent=`版本 ${s.version}`;$('#watch-state').innerHTML=`<i class="dot ${s.settings.auto_scan?'green':''}"></i>${s.paused?'处理已暂停':s.settings.auto_scan?'自动扫描已开启':'手动扫描模式'}`;const issues=[];if(Object.values(s.models).some(v=>!v))issues.push('检测模型尚未准备好，请检查模型文件。');if(s.worker_error)issues.push(`后台异常：${esc(s.worker_error)}`);if(s.sources.some(x=>x.error))issues.push('部分录像来源离线或不可读，请在“录像设置”中查看。');if(stats.cleanup?.errors)issues.push('部分原片清理未完成，请在工作台查看原因。');$('main footer').textContent=`PersonCut NAS · ${s.settings.delete_originals?'成功处理后自动清理原片':'原片保留'}，后台处理独立于浏览器`;if(s.disk.free<1024**3)issues.push(`导出目录剩余 ${bytes(s.disk.free)}，请及时腾出存储空间。`);$('#global-banner').hidden=!issues.length;$('#global-banner').className='banner';$('#global-banner').innerHTML=issues.join('<br>');
+// Keep active edits intact while progress and buttons continue updating.
+const editing=document.activeElement?.matches('input:not([type=checkbox]):not([type=radio]),select,textarea');
+if(editing&&document.activeElement.closest('.page')&&!force)return;
+if(state.page==='workbench')renderWorkbench();else if(state.page==='clips')renderClips();else if(force||!$('#settings-form'))renderSettings();else return;
+bindPage();if(state.page==='workbench')updateSelection();}
+function renderWorkbench(){const s=state.status,t=s.active,stats=s.stats;const cleanup=stats.cleanup||{net_bytes:0,deleted:0,pending:0};$('#workbench').innerHTML=`
+<div class="overview"><div class="stat"><div class="stat-label">录像文件</div><div class="stat-value">${stats.files}<span>个</span></div><small>原片合计 ${bytes(stats.source_bytes)}</small></div><div class="stat"><div class="stat-label">人物片段</div><div class="stat-value">${stats.clips}<span>个</span></div><small>保留时长 ${duration(stats.keep_seconds)}</small></div><div class="stat"><div class="stat-label">${cleanup.net_bytes<0?'净增加占用':'净节省空间'}</div><div class="stat-value">${bytes(Math.abs(cleanup.net_bytes))}</div><small>已清理 ${cleanup.deleted} 个原片 · ${cleanup.pending} 个等待清理</small></div><div class="stat"><div class="stat-label">当前任务</div><div class="task-title" title="${esc(t?.snapshot.relative_path)}">${s.paused?'处理已暂停':t?`${stage[t.stage]} · ${esc(t.snapshot.relative_path)}`:'等待新录像'}</div>${progress(t?.progress)}<small>${t?`${(t.progress*100).toFixed(0)}% · ${t.frames} 个采样帧`:`${stats.tasks.queued||0} 个任务等待处理`}</small></div></div>
+<div class="card"><div class="card-heading"><div><h2>录像队列</h2><p>${s.settings.delete_originals?'处理成功并观察稳定后，自动清理原片。':'自动处理写入完成的录像，原片保留。'}</p></div><div class="actions"><button id="scan-now">${s.scanning?'正在扫描…':'立即扫描'}</button><button id="toggle-pause">${s.paused?'继续处理':'暂停处理'}</button></div></div><div class="toolbar"><input id="file-query" placeholder="搜索录像文件" aria-label="搜索录像" value="${esc(state.fileQuery)}"><button id="search-files">搜索</button><span class="spacer"></span><select id="queue-mode" aria-label="入队档位"><option value="" ${state.queueMode===''?'selected':''}>跟随来源规则</option><option value="smart" ${state.queueMode==='smart'?'selected':''}>智能筛查</option><option value="fine" ${state.queueMode==='fine'?'selected':''}>精细筛查</option></select><button id="queue-selected" class="primary" ${state.selected.size?'':'disabled'}>处理所选${state.selected.size?` (${state.selected.size})`:''}</button></div>${state.files?.items.length?`<div class="table-wrap"><table><thead><tr><th><input id="select-all" type="checkbox" aria-label="选择本页录像"></th><th>录像文件</th><th>摄像头</th><th>大小 / 时长</th><th>状态</th><th>操作</th></tr></thead><tbody>${state.files.items.map(f=>`<tr><td><input type="checkbox" data-select="${f.id}" aria-label="选择 ${esc(f.relative_path)}" ${state.selected.has(f.id)?'checked':''} ${f.missing?'disabled':''}></td><td class="file-cell"><div class="file-name" title="${esc(f.relative_path)}">${esc(f.relative_path)}</div><small>${esc(f.source_name)} · ${f.cleanup_status==='deleted'?'原片已清理 · 记录保留':f.missing?'原片离线':stamp(f.mtime_ns/1e9)}</small>${f.error?`<small class="error-text" title="${esc(f.error)}">${esc(f.error.slice(0,110))}</small>`:''}</td><td>${esc(f.camera)}</td><td>${bytes(f.size)}<small style="display:block">${f.duration?duration(f.duration):'等待分析'}</small></td><td>${pill(f.status)}${f.cleanup_status==='pending'||f.cleanup_status==='removing'?`<small style="display:block">等待原片清理 · ${stamp(f.cleanup_at)}</small>`:''}${f.cleanup_error?`<small class="error-text" style="display:block">${esc(f.cleanup_error)}</small>`:''}${f.status==='running'?`<div class="tiny-progress">${progress(f.progress)}</div>`:''}</td><td><button class="table-button" data-queue="${f.id}" ${f.missing||['running','queued','retrying'].includes(f.status)?'disabled':''}>${f.status==='completed'?'重新筛查':'开始处理'}</button></td></tr>`).join('')}</tbody></table></div>`:empty('还没有录像文件',s.sources.length?'等待文件写入稳定，或点击“立即扫描”查看新录像。':'添加摄像头录像目录，之后的新录像会自动进入队列。','<button class="primary" data-goto="settings">添加录像来源</button>')}${pagination(state.files,state.fileOffset,20,'file')}</div>
+<div class="card"><div class="card-heading"><div><h2>处理任务</h2><p>关闭浏览器后继续处理，服务重启后恢复队列。</p></div><select id="task-filter" aria-label="任务状态筛选"><option value="">全部状态</option>${Object.entries(labels).map(([k,v])=>`<option value="${k}" ${state.taskStatus===k?'selected':''}>${v}</option>`).join('')}</select></div>${state.tasks?.items.length?`<div class="table-wrap"><table><thead><tr><th>录像 / 档位</th><th>处理状态</th><th>采样 / M 分析</th><th>创建时间</th><th>操作</th></tr></thead><tbody>${state.tasks.items.map(t=>`<tr><td class="file-cell"><div class="file-name">${esc(t.relative_path)}</div><small>${t.rules.mode==='smart'?'智能筛查':'精细筛查'} · 第 ${t.attempts} 次尝试</small></td><td>${pill(t.status)} <small>${stage[t.stage]||''}</small>${t.error?`<small class="error-text" style="display:block" title="${esc(t.error)}">${esc(t.error.slice(0,100))}</small>`:''}</td><td>${t.frames} / ${t.reviewed_frames}</td><td>${stamp(t.created_at)}</td><td><div class="actions">${['queued','running','retrying'].includes(t.status)?`<button class="table-button" data-cancel="${t.id}">取消</button>`:''}${['failed','cancelled'].includes(t.status)?`<button class="table-button" data-retry="${t.id}">重试</button>`:''}<button class="table-button" data-task="${t.id}">详情</button></div></td></tr>`).join('')}</tbody></table></div>`:empty('暂无处理任务','录像稳定后自动入队，也可以手动选择处理档位。')}${pagination(state.tasks,state.taskOffset,15,'task')}</div>
+<div class="split-grid"><div class="card"><div class="card-heading"><h2>最近活动</h2></div><div class="card-body">${state.events.length?state.events.map(e=>`<div class="event ${e.level}"><time>${new Date(e.at*1000).toLocaleTimeString('zh-CN',{hour12:false})}</time><p>${esc(e.message)}</p></div>`).join(''):'<p class="muted">尚无活动记录</p>'}</div></div><div class="card"><div class="card-heading"><h2>运行概况</h2></div><div class="card-body"><div class="help-item"><span>当前全局档位</span><span>${s.settings.mode==='smart'?'智能筛查':'精细筛查'}</span></div><div class="help-item"><span>采样与置信度</span><span>${s.settings.sample_fps} fps · ${s.settings.confidence}</span></div><div class="help-item"><span>来源 / 自动扫描</span><span>${s.sources.filter(x=>x.enabled).length} 个启用 · ${s.settings.scan_seconds} 秒</span></div><div class="help-item"><span>导出目录剩余</span><span>${bytes(s.disk.free)}</span></div><div class="help-item"><span>运行方式</span><span>单容器 · 单活动任务</span></div><p class="settings-note">智能筛查由 Tiny 初检和 M 补充检测共同决定。短暂、遮挡或远处的人物仍可能漏检。</p></div></div></div>`;}
+function clipFilters(){return {camera:state.camera,day:state.day,query:state.clipQuery,order:state.clipOrder}}
+function clipParams(filters){const params=new URLSearchParams({camera:filters.camera,q:filters.query,order:filters.order});if(filters.day)params.set('day',filters.day);return params}
+function readClipFilters(){state.camera=$('#clip-camera').value;state.day=$('#clip-day').value;state.clipQuery=$('#clip-query').value;state.clipOffset=0}
+function renderClips(){const data=state.clips||{items:[],total:0};const cameras=state.status.cameras;$('#clips').innerHTML=`<div class="card"><div class="card-heading"><div><h2>人物片段库</h2><p>跨天片段保存一份，在涉及日期均可找到。</p></div><span class="muted">${data.total} 个片段</span></div><div class="toolbar"><select id="clip-camera" aria-label="筛选摄像头"><option value="">所有摄像头</option>${cameras.map(c=>`<option value="${esc(c)}" ${c===state.camera?'selected':''}>${esc(c)}</option>`).join('')}</select><input id="clip-day" type="date" aria-label="筛选日期" value="${state.day}"><input id="clip-query" placeholder="搜索片段或原片" aria-label="搜索片段" value="${esc(state.clipQuery)}"><button id="search-clips" class="primary">查询</button><button id="clear-clips">重置</button><span class="spacer"></span><button id="toggle-clip-order" aria-label="排序：${state.clipOrder==='asc'?'最旧在前':'最新在前'}" title="切换为${state.clipOrder==='asc'?'最新在前':'最旧在前'}">⇅ ${state.clipOrder==='asc'?'最旧在前':'最新在前'}</button></div>${data.items.length?`<div class="clips-grid">${data.items.map(c=>`<article class="clip-card"><button class="clip-preview" data-play="${c.id}" aria-label="播放 ${esc(c.name)}"><img src="/api/clips/${c.id}/thumbnail" alt="${esc(c.camera)} 人物片段预览" loading="lazy"><span class="play-mark">${icon("play")}</span><span class="clip-duration">${duration(c.duration)}</span></button><div class="clip-info"><div class="file-name" title="${esc(c.name)}">${esc(c.name)}</div><div class="clip-meta"><span>${esc(c.camera)} · ${clock(c.start_at).slice(5)}</span><span>${bytes(c.size)}</span></div><div class="actions"><span class="tag">${c.rules.mode==='smart'?'智能筛查':'精细筛查'}${c.audio?' · 含音轨':''}</span><a href="/api/clips/${c.id}/download">${icon("download")}下载片段</a></div></div></article>`).join('')}</div>`:empty('暂无人物片段',state.day||state.camera||state.clipQuery?'当前筛选条件没有匹配片段，可以更换日期或摄像头。':'完成录像检测后，导出片段会自动出现在这里。')}${pagination(data,state.clipOffset,24,'clip')}</div>`;}
+function renderSettings(){
+  const s={...state.status.settings,...state.settingsDraft};
+  const field=(key,title,min,max,step,unit,hint)=>`<div class="number-field"><label for="rule-${key}">${title}</label><div class="number-control"><button type="button" class="number-step" data-number-step="-1" aria-label="减少${title}" aria-controls="rule-${key}">${icon('minus')}</button><span class="number-entry"><input id="rule-${key}" type="number" name="${key}" aria-label="${title}" aria-describedby="hint-${key}" value="${s[key]}" min="${min}" max="${max}" step="${step}" required><span class="number-unit" aria-hidden="true">${unit}</span></span><button type="button" class="number-step" data-number-step="1" aria-label="增加${title}" aria-controls="rule-${key}">${icon('plus')}</button></div><small id="hint-${key}">${hint}</small></div>`;
+  const section=(title,content)=>`<fieldset class="rule-section"><legend>${title}</legend>${content}</fieldset>`;
+  const runtimeLabels={python:'Python',fastapi:'FastAPI',onnxruntime:'ONNX Runtime',numpy:'NumPy',pydantic:'Pydantic',uvicorn:'Uvicorn',ffmpeg:'FFmpeg'};
+  $('#settings').innerHTML=`
+    <div class="card"><div class="card-heading"><div><h2>录像来源</h2><p>添加摄像头的录像目录，持续整理新录像。</p>${state.status.storage?.relative?`<p class="mount-summary">挂载根目录：<code>${esc(state.status.storage.host_path)}</code> · 页面中的 / 表示此目录</p>`:''}</div><button class="primary" id="add-source">${icon('plus')}添加来源</button></div>
+    ${state.status.sources.length?state.status.sources.map(x=>`<div class="source-item"><div class="source-item-head"><div><strong>${esc(x.name)}</strong><span class="tag">${esc(x.camera)}</span><span class="status-pill ${x.enabled?'completed':''}">${x.enabled?'已启用':'已停用'}</span></div><div class="actions"><button class="table-button" data-edit-source="${x.id}">编辑</button><button class="table-button danger" data-remove-source="${x.id}">移除</button></div></div><p class="source-path">${icon('folder')}<span>原片：${esc(x.path)}</span></p>${state.status.storage?.relative?`<p class="source-path">${icon('download')}<span>生成：${esc(x.output_path)}</span></p>`:''}<small>${x.recursive?'包含子目录':'仅当前目录'} · ${x.rules?.mode?x.rules.mode==='smart'?'智能筛查':'精细筛查':'跟随全局规则'} · 最近扫描 ${stamp(x.last_scan)}</small>${x.error?`<p class="source-error">${esc(x.error)}</p>`:''}</div>`).join(''):empty('添加第一个录像来源','人物片段保存到独立目录，成功后可自动清理原片。')}</div>
+    <div class="settings-grid"><div class="card"><div class="card-heading"><div><h2>处理规则</h2><p>保存后用于新任务，已入队任务保留原规则。</p></div></div><form id="settings-form" class="rules-form">
+    ${section('筛查档位',`<div class="mode-options"><label class="mode-option"><input type="radio" name="mode" value="smart" ${s.mode==='smart'?'checked':''}><span class="mode-heading">${icon('spark')}<strong>智能筛查</strong></span><small>快速初检，补充人物前后画面，并定期独立抽查。</small><span class="mode-recommend">日常推荐</span></label><label class="mode-option"><input type="radio" name="mode" value="fine" ${s.mode==='fine'?'checked':''}><span class="mode-heading">${icon('scan')}<strong>精细筛查</strong></span><small>逐个分析采样画面，适合需要更细致检查的录像。</small><span class="mode-recommend">覆盖优先</span></label></div>`)}
+    ${section('人物检测',`<div class="number-grid">${field('sample_fps','采样帧率',.2,2,.2,'fps','每秒分析的画面数，越高耗时越长。')}${field('confidence','人物置信度',.05,.95,.05,'0–1','调低可保留更多可能有人出现的画面。')}${field('review_seconds','补充检查窗口',0,15,1,'秒','人物出现前后，额外检查的范围。')}${field('probe_seconds','独立抽查间隔',0,120,1,'秒','默认 10 秒；设为 0 关闭独立抽查。')}</div>`)}
+    ${section('片段保留',`<div class="number-grid">${field('before_seconds','人物出现前保留',0,30,.5,'秒','保留人物进入画面前的上下文。')}${field('after_seconds','人物离开后保留',.1,30,.1,'秒','保留最后一次检测到人后的画面。')}${field('merge_seconds','片段合并间隔',0,60,.5,'秒','保留区间的间隔不超过此值时合并。')}</div>`)}
+    ${section('新录像自动处理',`<label class="toggle-field"><span><strong>自动扫描新录像</strong><small>发现写入完成的新文件后，自动加入处理队列。</small></span><input type="checkbox" name="auto_scan" aria-label="自动扫描新录像" ${s.auto_scan?'checked':''}></label><div class="number-grid">${field('scan_seconds','自动扫描间隔',5,3600,1,'秒','检查来源目录的频率，默认 30 秒。')}${field('stable_seconds','文件稳定等待',5,3600,1,'秒','等待写入稳定后再处理，默认 60 秒。')}</div>`)}
+    ${section('原片清理',`<label class="toggle-field"><span><strong>成功处理后清理原片</strong><small>默认关闭，保留原片。开启前须确认删除风险，确认并保存后，新任务完整分析和片段校验成功后删除原片，无人录像也会清理；历史任务不追溯清理，失败或文件变化时保留。人物检测可能漏检，删除后无法在应用中恢复原片。</small></span><input type="checkbox" name="delete_originals" aria-label="成功处理后清理原片" ${s.delete_originals?'checked':''}></label><div class="number-grid">${field('cleanup_delay_minutes','原片清理等待',1,10080,1,'分钟','处理完成后再观察，默认 60 分钟；继续写入则取消清理。')}</div>`)}
+    <details class="advanced-rule"><summary>高级检测设置${icon('chevron')}</summary><div class="number-grid">${field('nms_iou','检测框合并阈值',.1,.9,.05,'0–1','用于合并重叠的人物检测框，通常保持默认值。')}</div></details>
+    <div class="form-actions"><small id="settings-save-state" class="${state.settingsDraft?'dirty':''}">${state.settingsDraft?'有未保存的更改':'规则已保存'}</small><button type="button" id="reset-rules">恢复默认</button><button type="submit" class="primary">${icon('save')}保存规则</button></div>
+    </form></div><aside class="settings-aside">
+    <div class="card"><div class="card-heading"><h2>设置说明</h2></div><div class="card-body"><p class="settings-note"><strong class="note-heading">两种筛查方式</strong>智能筛查使用 Tiny 初检、M 补查；精细筛查使用 M 分析全部采样画面，通常耗时更长。</p><p class="settings-note"><strong class="note-heading">采样与覆盖</strong>两个档位均按设定帧率采样。短于采样或抽查间隔的人物出现可能被跳过。</p><p class="settings-note"><strong class="note-heading">片段与归档</strong>保留原有音轨，导出为可播放的 MP4。按实际起止时间命名，按开始日期归档；跨天只保存一份。</p><p class="settings-note"><strong class="note-heading">录像时间</strong>非标准文件名会根据修改时间估算开始时间，片段详情会显示标记。</p></div></div>
+    <div class="card"><div class="card-heading"><h2>本地运行环境</h2></div><div class="card-body">${Object.entries(state.status.runtime).map(([k,v])=>`<div class="help-item"><span>${esc(runtimeLabels[k.toLowerCase()]||k)}</span><span>${esc(v)}</span></div>`).join('')}<p class="settings-note" style="margin-top:16px">数据与配置保存在本地，服务重启后恢复任务和等待中的原片清理。空间统计按原片减人物片段体积计算；NAS 快照、回收站与硬链接可能影响实际释放量。</p></div></div>
+    </aside></div>`;
+}
+function bindPage(){const root=document.getElementById(state.page),$=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];const on=(s,event,fn)=>$(s)?.addEventListener(event,fn);bindNumberControls(root);on('#scan-now','click',()=>action(async()=>{const r=await api('/scan','POST');toast(r.busy?'扫描正在进行':`扫描 ${r.seen} 个录像，新增 ${r.queued} 个任务`);await refresh(true)}));on('#toggle-pause','click',()=>action(async()=>{await api('/control','POST',{paused:!state.status.paused});await refresh(true)}));on('#search-files','click',()=>{state.fileQuery=$('#file-query').value;state.fileOffset=0;action(()=>refresh(true))});on('#file-query','keydown',e=>{if(e.key==='Enter')$('#search-files').click()});$$('[data-select]').forEach(x=>x.addEventListener('change',()=>{if(x.checked)state.selected.add(x.dataset.select);else state.selected.delete(x.dataset.select);updateSelection()}));on('#select-all','change',e=>{$$('[data-select]:not(:disabled)').forEach(x=>{x.checked=e.target.checked;if(x.checked)state.selected.add(x.dataset.select);else state.selected.delete(x.dataset.select)});updateSelection()});on('#queue-mode','change',e=>{state.queueMode=e.target.value});on('#queue-selected','click',()=>action(()=>queue([...state.selected],$('#queue-mode').value,true)));$$('[data-queue]').forEach(x=>x.addEventListener('click',()=>action(()=>queue([x.dataset.queue],'',true))));$$('[data-cancel]').forEach(x=>x.addEventListener('click',()=>action(async()=>{await api(`/tasks/${x.dataset.cancel}/cancel`,'POST');toast('已请求取消任务');await refresh(true)})));$$('[data-retry]').forEach(x=>x.addEventListener('click',()=>action(async()=>{await api(`/tasks/${x.dataset.retry}/retry`,'POST');toast('任务已重新入队');await refresh(true)})));$$('[data-task]').forEach(x=>x.addEventListener('click',()=>action(()=>showTask(x.dataset.task))));on('#task-filter','change',e=>{state.taskStatus=e.target.value;state.taskOffset=0;action(()=>refresh(true))});$$('[data-pager]').forEach(x=>x.addEventListener('click',()=>{const key=x.dataset.pager+'Offset';state[key]=Math.max(0,state[key]+Number(x.dataset.delta)*({file:20,task:15,clip:24}[x.dataset.pager]));action(()=>refresh(true))}));$$('[data-goto]').forEach(x=>x.addEventListener('click',()=>{setPage(x.dataset.goto);action(()=>refresh(true))}));on('#search-clips','click',()=>{readClipFilters();action(()=>refresh(true))});on('#toggle-clip-order','click',()=>{state.clipOrder=state.clipOrder==='desc'?'asc':'desc';readClipFilters();action(()=>refresh(true))});on('#clip-query','keydown',e=>{if(e.key==='Enter')$('#search-clips').click()});on('#clear-clips','click',()=>{state.camera='';state.day='';state.clipQuery='';state.clipOrder='desc';state.clipOffset=0;action(()=>refresh(true))});$$('[data-play]').forEach(x=>x.addEventListener('click',()=>action(()=>showPlayer(x.dataset.play))));on('#add-source','click',()=>openSource());$$('[data-edit-source]').forEach(x=>x.addEventListener('click',()=>openSource(state.status.sources.find(s=>s.id===x.dataset.editSource))));$$('[data-remove-source]').forEach(x=>x.addEventListener('click',()=>openSourceRemoval(x.dataset.removeSource,x)));on('#settings-form','input',e=>{if(e.target.name==='delete_originals'){cleanupConfirmed=false;if(e.target.checked){e.target.checked=false;openCleanupConfirmation();return}}captureSettingsDraft(e.currentTarget)});on('#settings-form','submit',e=>{e.preventDefault();if(cleanupConfirmation)return;if(e.target.elements.delete_originals.checked&&!state.status.settings.delete_originals&&!cleanupConfirmed){openCleanupConfirmation();return}action(async()=>{const submittedDraft=state.settingsDraft;const form=new FormData(e.target),body={};for(const [k,v] of form){if(!['auto_scan','delete_originals'].includes(k))body[k]=k==='mode'?v:Number(v)}body.auto_scan=form.has('auto_scan');body.delete_originals=form.has('delete_originals');body.confirm_delete_originals=cleanupConfirmed;await api('/settings','PUT',body);if(state.settingsDraft===submittedDraft)state.settingsDraft=null;toast('处理规则已保存');await refresh(true)})});on('#reset-rules','click',()=>{cleanupConfirmed=false;const defaults=state.status.defaults;for(const [k,v] of Object.entries(defaults)){const nodes=$$(`[name="${k}"]`);for(const n of nodes){if(n.type==='radio')n.checked=n.value===v;else if(n.type==='checkbox')n.checked=v;else n.value=v}}updateNumberSteps($('#settings-form'));state.settingsDraft={...Object.fromEntries(new FormData($('#settings-form'))),auto_scan:$('#settings-form').elements.auto_scan.checked,delete_originals:$('#settings-form').elements.delete_originals.checked};$('#settings-save-state').textContent='默认值已填入，保存后生效';$('#settings-save-state').classList.add('dirty')});}
+function captureSettingsDraft(form){
+  state.settingsDraft={...Object.fromEntries(new FormData(form)),auto_scan:form.elements.auto_scan.checked,delete_originals:form.elements.delete_originals.checked};
+  $('#settings-save-state').textContent='有未保存的更改';$('#settings-save-state').classList.add('dirty');
+}
+function closeCleanupConfirmation(){
+  if(!cleanupConfirmation)return;cleanupConfirmation=false;$('#cleanup-confirm-dialog').close();
+  if(state.auth&&state.page==='settings')$('#settings-form [name=delete_originals]')?.focus({preventScroll:true});
+}
+function openCleanupConfirmation(){
+  if(cleanupConfirmation||!state.auth)return;const input=$('#settings-form [name=delete_originals]');if(!input)return;
+  input.checked=false;cleanupConfirmed=false;cleanupConfirmation=true;closeThemeMenu();
+  if(state.settingsDraft?.delete_originals)captureSettingsDraft(input.form);
+  $('#cleanup-confirm-ack').checked=false;$('#cleanup-confirm-accept').disabled=true;
+  $('#cleanup-confirm-dialog').showModal();$('#cleanup-confirm-cancel').focus();
+}
+$('#cleanup-confirm-ack').addEventListener('change',()=>{$('#cleanup-confirm-accept').disabled=!$('#cleanup-confirm-ack').checked});
+$('#cleanup-confirm-accept').addEventListener('click',()=>{
+  const form=$('#settings-form');if(!cleanupConfirmation||!$('#cleanup-confirm-ack').checked||!state.auth||state.page!=='settings'||!form)return;
+  form.elements.delete_originals.checked=true;cleanupConfirmed=true;captureSettingsDraft(form);closeCleanupConfirmation();
+});
+$('#cleanup-confirm-cancel').addEventListener('click',closeCleanupConfirmation);$('#cleanup-confirm-close').addEventListener('click',closeCleanupConfirmation);
+$('#cleanup-confirm-dialog').addEventListener('cancel',event=>{event.preventDefault();closeCleanupConfirmation()});
+$('#cleanup-confirm-dialog').addEventListener('close',()=>{if(!$('#cleanup-confirm-dialog').open)closeCleanupConfirmation()});
+$('#cleanup-confirm-dialog').addEventListener('keydown',event=>{
+  if(event.key!=='Tab')return;event.preventDefault();const controls=$$('#cleanup-confirm-dialog button:not(:disabled),#cleanup-confirm-dialog input:not(:disabled)');
+  const index=controls.indexOf(document.activeElement),next=index<0?(event.shiftKey?controls.length-1:0):(index+(event.shiftKey?-1:1)+controls.length)%controls.length;controls[next]?.focus();
+});
+function updateNumberSteps(form){
+  form?.querySelectorAll('[data-number-step]').forEach(button=>{
+    const input=document.getElementById(button.getAttribute('aria-controls')),value=input.valueAsNumber;
+    button.disabled=input.disabled||input.readOnly||Number.isFinite(value)&&(Number(button.dataset.numberStep)<0?value<=Number(input.min):value>=Number(input.max));
+  });
+}
+function bindNumberControls(root){
+  const form=root.querySelector('#settings-form');if(!form)return;
+  form.querySelectorAll('[data-number-step]').forEach(button=>button.addEventListener('click',()=>{
+    const input=document.getElementById(button.getAttribute('aria-controls'));input.stepUp(Number(button.dataset.numberStep));
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+  }));
+  form.addEventListener('input',()=>updateNumberSteps(form));updateNumberSteps(form);
+}
+function updateSelection(){const boxes=$$('#workbench [data-select]:not(:disabled)'),all=$('#select-all');if(all){all.checked=boxes.length>0&&boxes.every(x=>state.selected.has(x.dataset.select));all.indeterminate=boxes.some(x=>state.selected.has(x.dataset.select))&&!all.checked}const b=$('#queue-selected');b.disabled=!state.selected.size;b.textContent=`处理所选${state.selected.size?` (${state.selected.size})`:''}`}
+async function queue(ids,mode,force){const r=await api('/queue','POST',{file_ids:ids,mode:mode||null,force});const count=r.items.filter(x=>x.task_id).length;const errors=r.items.filter(x=>x.error).map(x=>x.error);toast(errors.length?`${count} 个任务已入队；${errors[0]}`:`${count} 个任务已入队${count===0?'，其余录像已有活动任务':''}`);state.selected.clear();await refresh(true)}
+function renderPlayer(clip,resume=false){
+  const video=$('#player');video.pause();video.hidden=false;video.src=`/api/clips/${clip.id}/video`;video.load();
+  $('#player-title').textContent=clip.name;
+  $('#player-detail').innerHTML=`<div>${esc(clip.camera)} · ${clock(clip.start_at)} → ${clock(clip.end_at)}</div><div class="muted">原片：${esc(clip.source_file)} · ${clip.clock_kind==='estimated_mtime'?'时间来自修改时间估算':'时间来自摄像头文件名'} · ${clip.audio?'保留音轨':'原片无音轨'}</div><a href="/api/clips/${clip.id}/download">下载片段</a>`;
+  if(!$('#player-dialog').open)$('#player-dialog').showModal();
+  if(resume)void video.play().catch(()=>{});
+}
+function updatePlayerNavigation(){
+  const context=state.player,nav=context?.navigation;
+  $('#player-navigation').hidden=!context;
+  $('#previous-clip').disabled=!nav?.previous||context.loading;
+  $('#next-clip').disabled=!nav?.next||context.loading;
+  $('#player-position').textContent=context?.loading?'正在加载…':nav?`第 ${nav.index+1} / ${nav.total} 个`:'无法加载列表';
+  $('#player-navigation').setAttribute('aria-busy',String(!!context?.loading));
+}
+async function loadPlayerNavigation(context,id){
+  const nav=await api(`/clips/${encodeURIComponent(id)}/navigation?${clipParams(context.filters)}`);
+  return state.player===context&&$('#player-dialog').open?nav:null;
+}
+async function showPlayer(id){
+  const clip=state.clips.items.find(item=>item.id===id);if(!clip)return;
+  const context={filters:clipFilters(),navigation:null,loading:true};state.player=context;
+  renderPlayer(clip);updatePlayerNavigation();
+  try{const nav=await loadPlayerNavigation(context,id);if(nav)context.navigation=nav}
+  catch(error){if(state.player===context)throw error}
+  finally{if(state.player===context){context.loading=false;updatePlayerNavigation()}}
+}
+async function navigatePlayer(direction){
+  const context=state.player;if(!context||context.loading)return;
+  const target=context.navigation?.[direction];if(!target)return;
+  context.loading=true;updatePlayerNavigation();
+  try{
+    const nav=await loadPlayerNavigation(context,target.id);if(!nav)return;
+    const video=$('#player'),resume=!video.paused&&!video.ended;
+    context.navigation=nav;renderPlayer(nav.current,resume);
+  }catch(error){if(state.player===context)throw error}
+  finally{if(state.player===context){context.loading=false;updatePlayerNavigation()}}
+}
+function clearPlayer(){state.player=null;const video=$('#player');video.pause();video.removeAttribute('src');video.load();updatePlayerNavigation()}
+async function showTask(id){clearPlayer();const t=await api(`/tasks/${id}`);$('#player-title').textContent='任务详情';$('#player').hidden=true;$('#player').removeAttribute('src');$('#player-detail').innerHTML=`<p>${esc(t.snapshot.relative_path)} · ${esc(labels[t.status])}</p><p>创建：${stamp(t.created_at)}<br>开始：${stamp(t.started_at)}<br>结束：${stamp(t.finished_at)}</p>${t.error?`<p class="error-text">${esc(t.error)}</p>`:''}<h3>本次处理规则</h3><pre class="details-pre">${esc(JSON.stringify(t.rules,null,2))}</pre><h3>检测结果</h3><pre class="details-pre">${esc(JSON.stringify(t.analysis?{...t.analysis,person_times:`${t.analysis.person_times?.length||0} 个人物采样时间点`}:null,null,2))}</pre>`;$('#player-dialog').showModal()}
+function closePlayer(){clearPlayer();$('#player-dialog').close()}
+function removalBusy(busy){
+  $('#confirm-dialog').setAttribute('aria-busy',String(busy));
+  ['#confirm-close','#confirm-cancel','#confirm-accept'].forEach(selector=>$(selector).disabled=busy);
+  $('#confirm-accept').textContent=busy?'正在移除…':'移除来源';
+  if(busy)$('#confirm-dialog').focus();
+}
+function restoreRemovalFocus(context){
+  if(!state.auth)return;
+  const target=context.trigger.isConnected?context.trigger:$$('[data-remove-source]').find(button=>button.dataset.removeSource===context.id)||$('#add-source');
+  if(target&&!target.closest('[hidden]'))target.focus({preventScroll:true});
+}
+function closeSourceRemoval(force=false){
+  const context=sourceRemoval;if(!context||context.busy&&!force)return;
+  sourceRemoval=null;$('#confirm-dialog').close();restoreRemovalFocus(context);
+}
+function openSourceRemoval(id,trigger){
+  const source=state.status.sources.find(item=>item.id===id);if(!source||sourceRemoval)return;
+  closeThemeMenu();sourceRemoval={id,trigger,busy:false};removalBusy(false);$('#confirm-error').hidden=true;
+  $('#confirm-source-name').textContent=source.name;$('#confirm-source-path').textContent=source.path;
+  $('#confirm-dialog').showModal();$('#confirm-cancel').focus();
+}
+async function confirmSourceRemoval(){
+  const context=sourceRemoval;if(!context||context.busy)return;
+  context.busy=true;removalBusy(true);$('#confirm-error').hidden=true;
+  try{
+    await api(`/sources/${context.id}`,'DELETE');
+    if(sourceRemoval!==context)return;
+    await refresh(true);if(sourceRemoval!==context)return;
+    closeSourceRemoval(true);toast('来源已移除');
+  }catch(error){
+    if(sourceRemoval!==context)return;
+    $('#confirm-error').textContent=error.message;$('#confirm-error').hidden=false;
+  }finally{if(sourceRemoval===context){context.busy=false;removalBusy(false)}}
+}
+$('#confirm-cancel').addEventListener('click',()=>closeSourceRemoval());$('#confirm-close').addEventListener('click',()=>closeSourceRemoval());
+$('#confirm-accept').addEventListener('click',()=>void confirmSourceRemoval());
+$('#confirm-dialog').addEventListener('cancel',event=>{event.preventDefault();closeSourceRemoval()});
+$('#confirm-dialog').addEventListener('keydown',event=>{
+  if(event.key!=='Tab')return;
+  // Safari's default Tab order can skip buttons; keep the entire cycle explicit.
+  event.preventDefault();const buttons=$$('#confirm-dialog button:not(:disabled)');if(!buttons.length)return;
+  const index=buttons.indexOf(document.activeElement),next=index<0?(event.shiftKey?buttons.length-1:0):(index+(event.shiftKey?-1:1)+buttons.length)%buttons.length;
+  buttons[next].focus();
+});
+$('#confirm-dialog').addEventListener('close',()=>{
+  if(!$('#confirm-dialog').open&&sourceRemoval){const context=sourceRemoval;sourceRemoval=null;restoreRemovalFocus(context)}
+});
+$('#confirm-dialog').addEventListener('click',event=>{
+  if(event.target!==event.currentTarget)return;const r=event.currentTarget.getBoundingClientRect();
+  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeSourceRemoval();
+});
+$('#close-player').addEventListener('click',closePlayer);$('#player-dialog').addEventListener('close',()=>{if(!$('#player-dialog').open)clearPlayer()});$('#previous-clip').addEventListener('click',()=>action(()=>navigatePlayer('previous')));$('#next-clip').addEventListener('click',()=>action(()=>navigatePlayer('next')));$$('[data-close]').forEach(b=>b.addEventListener('click',()=>$('#'+b.dataset.close).close()));$$('dialog:not(#confirm-dialog)').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}));
+let browseTarget='path';
+function openSource(source){
+  const f=$('#source-form'),relative=!!state.status.storage?.relative;f.reset();
+  for(const key of ['id','name','camera','path'])f.elements[key].value=source?.[key]||'';
+  f.elements.output_path.value=source?.output_path||(relative?'/clips':'');
+  f.elements.output_path.required=relative;$('#source-output-field').hidden=!relative;
+  $('#source-path-label').textContent=relative?'原片目录':'容器内录像目录';
+  f.elements.path.placeholder=relative?'/camera':'/recordings/门口';
+  $('#source-mount-note').hidden=!relative;
+  $('#source-mount-note').textContent=relative?`挂载根目录：${state.status.storage.host_path}。以下路径均相对于此目录。`:'';
+  f.elements.enabled.checked=source?.enabled??true;f.elements.recursive.checked=source?.recursive??true;
+  f.elements.source_mode.value=source?.rules?.mode||'';$('#source-title').textContent=source?'编辑录像来源':'添加录像来源';$('#source-dialog').showModal();
+}
+$('#source-form').addEventListener('submit',e=>{e.preventDefault();action(async()=>{
+  const f=e.target.elements,old=state.status.sources.find(s=>s.id===f.id.value);
+  const rules=f.source_mode.value?{...(old?.rules||{}),mode:f.source_mode.value}:null;
+  const body={name:f.name.value,camera:f.camera.value,path:f.path.value,enabled:f.enabled.checked,recursive:f.recursive.checked,rules};
+  if(state.status.storage?.relative)body.output_path=f.output_path.value;
+  await api('/sources'+(f.id.value?'/'+f.id.value:''),f.id.value?'PUT':'POST',body);
+  $('#source-dialog').close();toast('录像来源已保存');await refresh(true);
+})});
+for(const [id,target] of [['browse-source','path'],['browse-output','output_path']]){
+  $('#'+id).addEventListener('click',()=>action(async()=>{
+    browseTarget=target;$('#browse-dialog').showModal();
+    await browse(state.status.storage?.relative?'/':undefined);
+  }));
+}
+async function browse(path){
+  const data=await api('/browse'+(path?'?path='+encodeURIComponent(path):''));
+  $('#browse-content').innerHTML=data.roots?data.roots.map(r=>`<div class="browse-row"><span>${esc(r.path)}${!r.available?'（未挂载）':''}</span><button data-browse="${esc(r.path)}" ${r.available?'':'disabled'}>打开</button></div>`).join(''):`<p class="browse-path">${esc(data.path)}</p><div class="actions" style="margin-bottom:15px"><button id="browse-up">${data.parent?'上级目录':'挂载根目录'}</button><button id="choose-directory" class="primary">选择这个目录</button></div>${data.items.filter(i=>i.directory).map(i=>`<div class="browse-row"><span>▸ ${esc(i.name)}</span><button data-browse="${esc(i.path)}">打开</button></div>`).join('')||'<p class="muted">没有子目录，可以直接使用当前目录。</p>'}${data.truncated?'<p class="muted">目录较大，仅显示前 500 项。</p>':''}`;
+  $$('[data-browse]').forEach(b=>b.addEventListener('click',()=>action(()=>browse(b.dataset.browse))));
+  $('#browse-up')?.addEventListener('click',()=>action(()=>browse(data.parent||(state.status.storage?.relative?'/':undefined))));
+  $('#choose-directory')?.addEventListener('click',()=>{$('#source-form').elements[browseTarget].value=data.path;$('#browse-dialog').close()});
+}
+action(start);

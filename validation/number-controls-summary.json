@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-27",
+  "timeZone": "Asia/Shanghai",
+  "passed": true,
+  "version": "0.0.1",
+  "deployedImage": "sha256:46e3f0073e9fd9b810d1220c686ac7d5df6ccf8f64a72a454bcbf60ed1776de9",
+  "url": "http://127.0.0.1:8090/settings",
+  "implementation": {
+    "uiComponentLibrary": false,
+    "renderer": "project HTML/CSS and JavaScript",
+    "nativeNumberInputSemanticsPreserved": true,
+    "allNumberFields": 10,
+    "customPlusMinusButtons": true,
+    "nativeSpinnerHidden": true,
+    "valueTextCentered": true,
+    "valueAndUnitCentersAligned": true,
+    "decimalStepsAndBoundsPreserved": true,
+    "keyboardAndNativeValidationPreserved": true,
+    "draftAndSaveBehaviorPreserved": true
+  },
+  "rootCause": {
+    "inheritedMarginTopPx": 8,
+    "inputCenterDisplacementPxBefore": 4,
+    "unitCenterDisplacementPxBefore": 0,
+    "reproducedBrowsers": [
+      "chrome",
+      "webkit"
+    ],
+    "narrowCssHypothesisVerified": true,
+    "regressionFailedBeforeFix": true
+  },
+  "coreTests": {
+    "passed": 32,
+    "subtestsPassed": 24,
+    "seconds": 10.0,
+    "realModelSmokeEnabled": true
+  },
+  "staticChecks": [
+    "ruff",
+    "JavaScript syntax",
+    "git diff --check"
+  ],
+  "browserSuitesPassed": 8,
+  "browsers": [
+    {
+      "browser": "chrome",
+      "version": "159.0.8154.113",
+      "candidateCases": 5,
+      "productionReadOnlyCases": 4,
+      "numberFields": 10,
+      "candidateLayoutChecks": 120,
+      "productionLayoutChecks": 120,
+      "widths": [
+        1440,
+        390,
+        320
+      ],
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "cacheScenarios": [
+        "current",
+        "mixed base stylesheet"
+      ],
+      "maximumCenterOffsetPx": 0,
+      "pageLayoutsPassed": 18,
+      "sourceDialogLayoutsPassed": 6,
+      "clipNavigationCasesPassed": 9,
+      "pageErrors": [],
+      "http5xx": []
+    },
+    {
+      "browser": "webkit",
+      "version": "27.2",
+      "candidateCases": 5,
+      "productionReadOnlyCases": 4,
+      "numberFields": 10,
+      "candidateLayoutChecks": 120,
+      "productionLayoutChecks": 120,
+      "widths": [
+        1440,
+        390,
+        320
+      ],
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "cacheScenarios": [
+        "current",
+        "mixed base stylesheet"
+      ],
+      "maximumCenterOffsetPx": 0,
+      "pageLayoutsPassed": 18,
+      "sourceDialogLayoutsPassed": 6,
+      "clipNavigationCasesPassed": 9,
+      "pageErrors": [],
+      "http5xx": []
+    }
+  ],
+  "deployment": {
+    "integrity": {
+      "other_containers_unchanged": true,
+      "volumes_unchanged": true,
+      "media_hashes_unchanged": true,
+      "clips_unchanged": true,
+      "settings_unchanged": true,
+      "source_configuration_unchanged": true,
+      "stats_unchanged": true,
+      "mounts_unchanged": true,
+      "ready_and_version": true,
+      "idle_and_unpaused": true,
+      "correct_image": true,
+      "code_matches": true
+    },
+    "otherContainersPreserved": 41,
+    "volumesPreserved": 60,
+    "mediaFilesHashed": 20,
+    "productionClipsPreserved": 5
+  },
+  "cleanup": {
+    "temporaryContainerAndDataRemoved": true,
+    "temporaryBuildContextRemoved": true,
+    "duplicateScreenshotsRemoved": 50,
+    "retainedScreenshots": 2,
+    "buildContextTransferredKB": 60.45,
+    "modelsDownloadedOrFfmpegRebuilt": false,
+    "globalPruneUsed": false
+  },
+  "scope": "Mac Docker, Chrome and WebKit; same candidate image deployed; actual saves use isolated fixture and production checks leave saved settings unchanged",
+  "limitations": [
+    "No new NAS/AMD64 hardware or long-duration load validation",
+    "Historical long-recording/model-selection benchmarks not repeated"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "personcut-nas-validation",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:ui": "node tests/ui.mjs",
+    "test:ui:polish": "node tests/ui-polish.mjs",
+    "test:ui:draft": "node tests/ui-draft-save.mjs",
+    "test:ui:assets": "node tests/ui-assets.mjs",
+    "test:ui:flows": "node tests/ui-flows.mjs",
+    "test:ui:routes": "node tests/ui-routes.mjs",
+    "test:ui:clips": "node tests/ui-clip-navigation.mjs",
+    "test:ui:numbers": "node tests/ui-number-controls.mjs",
+    "test:ui:theme": "node tests/ui-theme-menu.mjs",
+    "test:ui:confirm": "node tests/ui-confirm-dialog.mjs",
+    "test:ui:cleanup": "node tests/ui-original-cleanup.mjs",
+    "test:ui:login": "node tests/ui-login-layout.mjs",
+    "test:ui:storage": "node tests/ui-storage-paths.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

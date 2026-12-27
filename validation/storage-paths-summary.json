@@ -1,0 +1,169 @@
+{
+  "date": "2026-12-27",
+  "version": "0.0.1",
+  "image": "sha256:a0ca0e854958693672c66d0a5d48d8a65566741e54ba2f7593ec97d1bf0adb29",
+  "code_files_verified": 17,
+  "host_tests": {
+    "passed": 74,
+    "subtests": 26,
+    "model_inference": true
+  },
+  "docker_tests": {
+    "passed": 74,
+    "subtests": 26,
+    "model_inference": true,
+    "user": "10001:10001",
+    "cpus": 2,
+    "memory_bytes": 2147483648,
+    "swap_bytes": 0
+  },
+  "browsers": {
+    "chrome": {
+      "directory_flow": true,
+      "route_cases": 10,
+      "login_layouts": 8
+    },
+    "webkit": {
+      "directory_flow": true,
+      "route_cases": 10,
+      "login_layouts": 8
+    }
+  },
+  "screenshots": {
+    "count": 21,
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "synthetic_media": true,
+    "real_faces": false
+  },
+  "cleanup": {
+    "directories": [
+      {
+        "directory": "exports",
+        "logical_bytes": 429978862
+      },
+      {
+        "directory": "recordings",
+        "logical_bytes": 0
+      },
+      {
+        "directory": "validation/private",
+        "logical_bytes": 52441734
+      },
+      {
+        "directory": "benchmarks/results",
+        "logical_bytes": 190484555
+      },
+      {
+        "directory": "benchmarks/samples",
+        "logical_bytes": 4131201
+      },
+      {
+        "directory": "benchmarks/audit-real",
+        "logical_bytes": 62787010
+      },
+      {
+        "directory": "benchmarks/jobs",
+        "logical_bytes": 3014
+      },
+      {
+        "directory": "benchmarks/maintenance",
+        "logical_bytes": 865805
+      },
+      {
+        "directory": "benchmarks/research",
+        "logical_bytes": 75602
+      },
+      {
+        "directory": "benchmarks/models",
+        "logical_bytes": 121481021
+      },
+      {
+        "directory": "benchmarks/vendor",
+        "logical_bytes": 38121
+      },
+      {
+        "directory": ".pytest_cache",
+        "logical_bytes": 8049
+      },
+      {
+        "directory": ".ruff_cache",
+        "logical_bytes": 1754
+      }
+    ],
+    "logical_bytes_removed": 862296728,
+    "originals_preserved": 5,
+    "existing_target_files_preserved": 16,
+    "sha256_verified": true,
+    "retained": [
+      "source recordings",
+      "pre-existing target files",
+      "login and source configuration",
+      "runtime models and dependencies",
+      "public documentation and screenshots"
+    ],
+    "removed_image_tags": [
+      "personcut-nas:storage-check",
+      "personcut-nas:cleanup-confirmation-20261227",
+      "personcut-nas:cleanup-opt-in-20261227",
+      "personcut-nas:original-cleanup-20261227",
+      "personcut-nas:confirm-dialog-20261227",
+      "personcut-nas:theme-menu-20261227",
+      "personcut-nas:number-controls-20261227",
+      "personcut-nas:clip-navigation-20261227",
+      "personcut-nas:defaults-0.0.1-20261227",
+      "personcut-nas:1.0.0",
+      "personcut-nas:clip-buttons-20261227",
+      "personcut-nas:path-routes-20261227",
+      "personcut-nas:ui-flows-20261227",
+      "personcut-nas:before-ui-flows-20261227"
+    ],
+    "image_cleanup_exit_code": 0,
+    "originals_after_cleanup_sha256_verified": true,
+    "existing_target_after_cleanup_count_and_bytes_verified": true,
+    "build_cache_removed_ids": [
+      "5d454suh0k94spyi0q5owfuok",
+      "5yslzsy7625b4i9dugl9jcazf",
+      "cdn7670bduz37fazi62phy1nk",
+      "e7svho282myhmtt82em3rd6h3",
+      "gdo5aawpy4gtd5t1l6h940h3c",
+      "l499ahwpcrd6z8s40x2zj5no1",
+      "l87eteny3w5gccl9ma3anvopx",
+      "mz4spupt0j2pqaj1q3mtdtp7w",
+      "nrp7ogcpkj766c7um0a30eixb",
+      "ox0q27rc08d1qmg14f3zbyoqf",
+      "pgfcrphkusgxh5zwq1ykzkbu5",
+      "tj99pv47mmp6ptydyyajkws7w",
+      "vn902d0zrfc1yrokyshkoowql",
+      "vwldo7yhlnwy0kzjgj0j80dzq",
+      "ymksihsa6bpotciglmnn0l0wo"
+    ],
+    "unselected_build_cache_preserved": true,
+    "project_pytest_temporary_directories_removed": 3
+  },
+  "local": {
+    "source_path": "/XiaomiCamera_00_<摄像头标识>",
+    "output_path": "/test",
+    "auto_scan": false,
+    "delete_originals": false,
+    "files": 0,
+    "clips": 0,
+    "tasks": 0,
+    "events": 0,
+    "health": {
+      "ready": true,
+      "version": "0.0.1"
+    },
+    "login_enabled": true,
+    "storage_mount_verified": true,
+    "cpus": 2,
+    "memory_bytes": 2147483648,
+    "swap_bytes": 0,
+    "source_readable": true,
+    "output_writable": true,
+    "paths_redacted": true,
+    "browser_smoke_passed": true
+  }
+}

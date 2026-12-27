@@ -1,0 +1,13 @@
+*
+!Dockerfile
+!requirements.txt
+!requirements-dev.txt
+!personcut/**
+!tests/**
+!models/**
+!vendor/ffmpeg-9.1.tar.xz
+!THIRD_PARTY_NOTICES.md
+!licenses/**
+!LICENSE
+**/__pycache__
+**/*.pyc

@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-27",
+  "timeZone": "Asia/Shanghai",
+  "passed": true,
+  "version": "0.0.1",
+  "deployedImage": "sha256:4ef624fe7b91e66aa91cbf2bd73297066d3ccf257048119d1eb1e32df5f18e33",
+  "url": "http://127.0.0.1:8090/",
+  "implementation": {
+    "iconOnlyTrigger": true,
+    "clientThemeLabels": [
+      "明亮模式",
+      "暗黑模式",
+      "跟随系统"
+    ],
+    "icons": [
+      "sun",
+      "moon",
+      "monitor"
+    ],
+    "hoverToOpen": true,
+    "clickToPin": true,
+    "touchSupported": true,
+    "keyboard": [
+      "Enter",
+      "Space",
+      "ArrowUp",
+      "ArrowDown",
+      "Home",
+      "End",
+      "Escape",
+      "Tab"
+    ],
+    "persistentPreference": true,
+    "systemChangesFollowed": true,
+    "radioSelection": true,
+    "versionAndIconInSameRow": true,
+    "localNoteLockIcon": true,
+    "desktopMenuDirection": "up",
+    "phoneMenuDirection": "down",
+    "menuWidthPx": 160,
+    "uiComponentLibrary": false
+  },
+  "coreTests": {
+    "passed": 32,
+    "subtestsPassed": 24,
+    "seconds": 11.28,
+    "realModelSmokeEnabled": true
+  },
+  "staticChecks": [
+    "ruff",
+    "JavaScript syntax",
+    "git diff --check"
+  ],
+  "browserSuitesPassed": 14,
+  "browsers": [
+    {
+      "browser": "chrome",
+      "version": "159.0.8154.113",
+      "candidateCases": 8,
+      "productionReadOnlyCases": 8,
+      "menuLayouts": 8,
+      "productionMenuLayouts": 8,
+      "pageLayouts": 18,
+      "sourceDialogLayouts": 6,
+      "cacheLayouts": 24,
+      "numberControlCases": 5,
+      "clipNavigationCases": 9,
+      "cacheScenariosPassed": true,
+      "pageErrors": [],
+      "http5xx": [],
+      "productionWrites": []
+    },
+    {
+      "browser": "webkit",
+      "version": "27.2",
+      "candidateCases": 8,
+      "productionReadOnlyCases": 8,
+      "menuLayouts": 8,
+      "productionMenuLayouts": 8,
+      "pageLayouts": 18,
+      "sourceDialogLayouts": 6,
+      "cacheLayouts": 24,
+      "numberControlCases": 5,
+      "clipNavigationCases": 9,
+      "cacheScenariosPassed": true,
+      "pageErrors": [],
+      "http5xx": [],
+      "productionWrites": []
+    }
+  ],
+  "deployment": {
+    "integrity": {
+      "other_containers_unchanged": true,
+      "volumes_unchanged": true,
+      "media_hashes_unchanged": true,
+      "clips_unchanged": true,
+      "settings_unchanged": true,
+      "source_configuration_unchanged": true,
+      "stats_unchanged": true,
+      "mounts_unchanged": true,
+      "ready_and_version": true,
+      "idle_and_unpaused": true,
+      "correct_image": true,
+      "code_matches": true
+    },
+    "otherContainersPreserved": 41,
+    "volumesPreserved": 60,
+    "mediaFilesHashed": 20,
+    "productionClipsPreserved": 5
+  },
+  "cleanup": {
+    "temporaryContainerAndDataRemoved": true,
+    "temporaryBuildContextRemoved": true,
+    "duplicateScreenshotsRemoved": 85,
+    "retainedScreenshots": 2,
+    "discardedCandidateImagesRemoved": 2,
+    "buildContextTransferredKB": 42.72,
+    "modelsDownloadedOrFfmpegRebuilt": false,
+    "globalPruneUsed": false
+  },
+  "scope": "Mac Docker, Chrome and WebKit; same candidate image deployed; production suite is read-only",
+  "limitations": [
+    "No new NAS/AMD64 hardware or long-duration load validation",
+    "Historical long-recording/model-selection benchmarks not repeated"
+  ]
+}

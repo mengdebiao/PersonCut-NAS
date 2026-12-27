@@ -1,0 +1,168 @@
+{
+  "historical": true,
+  "superseded_by": "cleanup-confirmation-summary.json",
+  "date": "2026-12-27",
+  "version": "0.0.1",
+  "image": "sha256:e3f12af853c10ab8bec91ab37152f8f07e6a51cd248aa1ca2bc832cf124b7c5c",
+  "passed": true,
+  "supersedes": "original-cleanup-summary.json",
+  "behavior": {
+    "delete_originals_default": false,
+    "production_delete_originals": false,
+    "cleanup_delay_minutes_default": 60,
+    "enable": "来源与规则 → 原片清理 → 成功处理后清理原片；开启并保存后生效。",
+    "restore_defaults": "恢复默认关闭清理；保存后生效。",
+    "applies_to": "仅在明确开启后入队的新任务清理。历史任务及关闭时入队的任务不追溯删除。",
+    "when": "处理成功、观察期结束、原片及人物片段完整校验通过后清理；无人录像同样适用。",
+    "keep_original": "开关关闭、处理失败、原片变化或片段校验失败时保留原片。"
+  },
+  "tests": {
+    "host": {
+      "unique_cases": 58,
+      "passed": 58,
+      "initial_run": {
+        "passed": 57,
+        "skipped": 1
+      },
+      "supplemental_model_run": {
+        "passed": 1,
+        "skipped": 0
+      },
+      "note": "常规运行跳过未启用的真实 ONNX 测试，启用已有模型后单独补跑通过。权限测试通过。"
+    },
+    "candidate_docker_cleanup": {
+      "passed": 26,
+      "skipped": 0,
+      "uid": 501
+    },
+    "mounts": [
+      {
+        "mode": "off",
+        "passed": true,
+        "cleanup": {
+          "pending": 0,
+          "deleted": 0,
+          "errors": 0,
+          "source_bytes": 0,
+          "retained_bytes": 0,
+          "net_bytes": 0
+        },
+        "original_exists": true,
+        "export_preserved": true
+      },
+      {
+        "mode": "rw",
+        "passed": true,
+        "cleanup": {
+          "pending": 0,
+          "deleted": 1,
+          "errors": 0,
+          "source_bytes": 18614,
+          "retained_bytes": 10512,
+          "net_bytes": 8102
+        },
+        "original_exists": false,
+        "export_preserved": true
+      },
+      {
+        "mode": "ro",
+        "passed": true,
+        "cleanup": {
+          "pending": 1,
+          "deleted": 0,
+          "errors": 1,
+          "source_bytes": 0,
+          "retained_bytes": 0,
+          "net_bytes": 0
+        },
+        "original_exists": true,
+        "export_preserved": true
+      }
+    ],
+    "candidate_browser_suites": [
+      {
+        "browser": "chrome",
+        "script": "ui-flows",
+        "passed": true,
+        "image": "sha256:e3f12af853c10ab8bec91ab37152f8f07e6a51cd248aa1ca2bc832cf124b7c5c"
+      },
+      {
+        "browser": "chrome",
+        "script": "ui-original-cleanup",
+        "passed": true,
+        "image": "sha256:e3f12af853c10ab8bec91ab37152f8f07e6a51cd248aa1ca2bc832cf124b7c5c"
+      },
+      {
+        "browser": "webkit",
+        "script": "ui-flows",
+        "passed": true,
+        "image": "sha256:e3f12af853c10ab8bec91ab37152f8f07e6a51cd248aa1ca2bc832cf124b7c5c"
+      },
+      {
+        "browser": "webkit",
+        "script": "ui-original-cleanup",
+        "passed": true,
+        "image": "sha256:e3f12af853c10ab8bec91ab37152f8f07e6a51cd248aa1ca2bc832cf124b7c5c"
+      }
+    ],
+    "candidate_cases_per_browser": {
+      "ui-flows": 21,
+      "ui-original-cleanup": 6
+    },
+    "production": [
+      {
+        "browser": "chrome",
+        "version": "159.0.8154.113",
+        "read_only_cases": 3,
+        "layout_combinations": 6,
+        "passed": true
+      },
+      {
+        "browser": "webkit",
+        "version": "27.2",
+        "read_only_cases": 3,
+        "layout_combinations": 6,
+        "passed": true
+      }
+    ]
+  },
+  "integrity": {
+    "other_containers_unchanged": true,
+    "volumes_unchanged": true,
+    "media_hashes_unchanged": true,
+    "clips_unchanged": true,
+    "settings_unchanged": true,
+    "source_configuration_unchanged": true,
+    "stats_unchanged": true,
+    "mounts_unchanged": true,
+    "ready_and_version": true,
+    "idle_and_unpaused": true,
+    "correct_image": true,
+    "code_matches": true,
+    "default_cleanup_disabled": true,
+    "cleanup_disabled": true,
+    "historical_cleanup_absent": true
+  },
+  "preserved": {
+    "original_records": 5,
+    "clips": 5,
+    "media_hashes": 20,
+    "other_containers": 41,
+    "volumes": 60
+  },
+  "validation_note": "首次 WebKit 综合流程在暂停后立即输入搜索时超时。测试等待暂停状态渲染完成后再输入，两浏览器在全新隔离数据库中重跑全部通过；失败记录保留。",
+  "maintenance": {
+    "temporary_media_and_databases_removed": true,
+    "build_context_removed": true,
+    "screenshots_preserved": 2,
+    "screenshots_removed": 5,
+    "screenshot_bytes_removed": 1768078,
+    "no_model_download_or_ffmpeg_build": true,
+    "no_global_prune": true
+  },
+  "limits": [
+    "有限观察期不能证明摄像头已关闭文件；严格完成判定需摄像头完成信号。",
+    "检测可能漏检；开启清理后原片无法在应用内恢复。",
+    "未重跑长录像基准或 NAS 真机硬件验收。"
+  ]
+}

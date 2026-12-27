@@ -1,0 +1,40 @@
+services:
+  personcut:
+    image: personcut-nas:0.0.1
+    build:
+      context: .
+      target: runtime
+    container_name: personcut-nas
+    restart: unless-stopped
+    user: "${PUID:-10001}:${PGID:-10001}"
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PERSONCUT_PORT:-8090}:8000"
+    environment:
+      TZ: "${TZ:-Asia/Shanghai}"
+      PERSONCUT_PASSWORD: "${PERSONCUT_PASSWORD:-}"
+      ORT_THREADS: "1"
+      STORAGE_ROOT: /storage
+      STORAGE_HOST_PATH: "${STORAGE_DIR:-./storage}"
+      RECORDING_ROOTS: /storage
+    volumes:
+      - "${STORAGE_DIR:-./storage}:/storage"
+      - "${DATA_DIR:-./data}:/data"
+      # 兼容升级前的任务与片段；新来源的导出位置由网页设置。
+      - "${EXPORTS_DIR:-./exports}:/exports"
+    cpus: 2
+    mem_limit: 2g
+    memswap_limit: 2g
+    pids_limit: 128
+    stop_grace_period: 20s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

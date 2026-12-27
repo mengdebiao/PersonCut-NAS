@@ -1,0 +1,111 @@
+import { launchBrowser, authenticateContext, selectTheme, confirmSourceRemoval } from './browser.mjs';
+import assert from 'node:assert/strict';
+import { mkdir, writeFile } from 'node:fs/promises';
+const base = process.env.TEST_URL || 'http://127.0.0.1:8090';
+const screenshots = process.env.SCREENSHOT_DIR || 'validation/private/screenshots';
+await mkdir(screenshots,{recursive:true});
+const browser = await launchBrowser();
+const context = await browser.newContext({viewport:{width:1440,height:1000}});
+await authenticateContext(context, base);
+const page = await context.newPage();
+const errors=[];
+let ruleWrites=0;
+let videoPlayed=false;
+page.on('pageerror',e=>errors.push(e.message));
+page.on('request',r=>{if(r.method()==='PUT'&&new URL(r.url()).pathname==='/api/settings')ruleWrites++});
+try {
+  await page.goto(base);
+  await page.locator('#app-shell').waitFor({state:'visible'});
+  await page.locator('#workbench .overview').waitFor();
+  assert.equal(await page.locator('h1').last().textContent(),'工作台');
+  await page.screenshot({path:screenshots+'/workbench.png',fullPage:true});
+  await page.getByRole('button',{name:'录像设置',exact:true}).click();
+  await page.locator('#settings-form').waitFor();
+  await page.getByRole('radio',{name:/精细筛查/}).check();
+  await page.locator('input[name=mode][value=fine]').evaluate(x=>x.blur());
+  await page.waitForTimeout(6500);
+  const writesBefore=ruleWrites;
+  await page.getByRole('button',{name:'保存规则',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'处理规则已保存'}).waitFor();
+  await page.waitForTimeout(800);
+  assert.equal(ruleWrites-writesBefore,1,'one save after polling sends exactly one rules update');
+  await page.reload();
+  await page.locator('#settings-form').waitFor();
+  assert.equal(await page.locator('input[name=mode][value=fine]').isChecked(),true);
+  await page.getByRole('radio',{name:/智能筛查/}).check();
+  await page.getByRole('button',{name:'保存规则',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'处理规则已保存'}).waitFor();
+  await page.screenshot({path:screenshots+'/settings.png',fullPage:true});
+  if(process.env.TEST_SOURCE) {
+    await page.locator('#settings-form [name=confidence]').fill('0.35');
+    await page.getByRole('button',{name:/添加来源/}).click();
+    const f=page.locator('#source-form');
+    await f.locator('[name=name]').fill('界面验收来源');
+    await f.locator('[name=camera]').fill('UI');
+    await page.locator('#browse-source').click();
+    await page.locator('[data-browse]').first().waitFor();
+    await page.locator('[data-browse]').first().click();
+    await page.locator('#choose-directory').waitFor();
+    await page.locator('#browse-dialog [data-close]').click();
+    await f.locator('[name=path]').fill(process.env.TEST_SOURCE);
+    await f.locator('[name=enabled]').uncheck();
+    await page.getByRole('button',{name:'保存来源',exact:true}).click();
+    await page.getByRole('status').filter({hasText:'录像来源已保存'}).waitFor();
+    await page.getByText('界面验收来源',{exact:true}).waitFor();
+    assert.equal(await page.locator('#settings-form [name=confidence]').inputValue(),'0.35','source changes preserve unsaved processing rules');
+    const item=page.locator('.source-item').filter({hasText:'界面验收来源'});
+    await item.getByRole('button',{name:'编辑',exact:true}).click();
+    await f.locator('[name=source_mode]').selectOption('fine');
+    await page.getByRole('button',{name:'保存来源',exact:true}).click();
+    await page.getByRole('status').filter({hasText:'录像来源已保存'}).waitFor();
+    await page.locator('.source-item').filter({hasText:'界面验收来源'}).getByRole('button',{name:'移除',exact:true}).click();
+    await confirmSourceRemoval(page);
+    await page.getByRole('status').filter({hasText:'来源已移除'}).waitFor();
+    assert.equal(await page.locator('#settings-form [name=confidence]').inputValue(),'0.35');
+    await page.getByRole('button',{name:'恢复默认',exact:true}).click();
+    await page.getByRole('button',{name:'保存规则',exact:true}).click();
+    await page.getByRole('status').filter({hasText:'处理规则已保存'}).waitFor();
+  }
+  await page.getByRole('button',{name:'人物片段',exact:true}).click();
+  await page.locator('#clip-day').waitFor();
+  const clipResponse=await context.request.get(base+'/api/clips?limit=24');
+  assert.ok(clipResponse.ok());
+  const expectedClips=await clipResponse.json();
+  await page.getByRole('button',{name:'重置',exact:true}).click();
+  if(expectedClips.total>0) {
+    await page.locator('[data-play]').first().waitFor();
+    assert.equal(await page.locator('[data-play]').count(),expectedClips.items.length,'existing clips must be visible before playback validation');
+    await page.screenshot({path:screenshots+'/clips.png',fullPage:true});
+    await page.locator('[data-play]').first().click();
+    await page.locator('#player-dialog').waitFor({state:'visible'});
+    await page.waitForFunction(()=>document.querySelector('#player').readyState>=1);
+    assert.ok(await page.locator('#player').evaluate(v=>v.duration)>0);
+    await page.locator('#player').evaluate(v=>{v.muted=true;return v.play()});
+    await page.waitForFunction(()=>document.querySelector('#player').currentTime>.2);
+    videoPlayed=true;
+    await page.locator('#close-player').click();
+  } else {
+    await page.screenshot({path:screenshots+'/clips.png',fullPage:true});
+  }
+  await page.getByRole('button',{name:'工作台',exact:true}).click();
+  await page.locator('#workbench .overview').waitFor();
+  const pause=page.locator('#toggle-pause');
+  if(await pause.textContent()==='暂停处理') {
+    await pause.click();
+    await page.getByRole('button',{name:'继续处理',exact:true}).waitFor();
+    await page.getByRole('button',{name:'继续处理',exact:true}).click();
+    await page.getByRole('button',{name:'暂停处理',exact:true}).waitFor();
+  }
+  await selectTheme(page, 'dark');
+  assert.equal(await page.locator('html').evaluate(x=>x.classList.contains('dark')),true);
+  await page.screenshot({path:screenshots+'/dark.png',fullPage:true});
+  await selectTheme(page, 'light');
+  await page.setViewportSize({width:390,height:844});
+  await page.screenshot({path:screenshots+'/mobile.png',fullPage:true});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  assert.deepEqual(errors,[]);
+  await writeFile(screenshots+'/ui-result.json',JSON.stringify({passed:true,browser:process.env.TEST_BROWSER||'webkit',errors,base,visibleClips:expectedClips.items.length,videoPlayed,sourceCrud:!!process.env.TEST_SOURCE,checked:['navigation','single rules update after polling','persisted rules','clip list matches API','video playback','pause/resume','theme','mobile overflow']},null,2));
+  console.log('UI acceptance passed');
+} finally {
+  await browser.close();
+}

@@ -1,0 +1,36 @@
+services:
+  personcut:
+    image: "${PERSONCUT_IMAGE:-ghcr.io/mengdebiao/personcut-nas:0.0.1}"
+    container_name: personcut-nas
+    restart: unless-stopped
+    user: "${PUID:-10001}:${PGID:-10001}"
+    ports:
+      - "${BIND_ADDRESS:-0.0.0.0}:${PERSONCUT_PORT:-8090}:8000"
+    environment:
+      TZ: "${TZ:-Asia/Shanghai}"
+      PERSONCUT_PASSWORD: "${PERSONCUT_PASSWORD:?请先在 .env 中设置访问密码}"
+      ORT_THREADS: "1"
+      STORAGE_ROOT: /storage
+      STORAGE_HOST_PATH: "${STORAGE_DIR:?请设置宿主机录像父目录}"
+      RECORDING_ROOTS: /storage
+    volumes:
+      - "${STORAGE_DIR:?请设置宿主机录像父目录}:/storage"
+      - "${DATA_DIR:?请设置宿主机持久数据目录}:/data"
+      - "${EXPORTS_DIR:-./exports}:/exports"
+    cpus: 2
+    mem_limit: 2g
+    memswap_limit: 2g
+    pids_limit: 128
+    stop_grace_period: 20s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

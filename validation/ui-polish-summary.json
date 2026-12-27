@@ -1,0 +1,38 @@
+{
+  "version": "1.0.0",
+  "verified_at": "2026-12-27T00:49:53.529458+00:00",
+  "revision": "UI polish, preservation of edits during rule saves, and stale CSS cache correction",
+  "production_image": "sha256:8e2f60ef5f062cfd409f49f1eed4f4d4b27b5df2ba7e1b0a80f4be63d268d572",
+  "tests": {
+    "production_UI_passed": true,
+    "real_video_played": true,
+    "source_CRUD_passed_in_isolated_container": true,
+    "page_layouts_passed": 18,
+    "source_dialog_layouts_passed": 6,
+    "keyboard_and_draft_checks_passed": true,
+    "new_edits_survive_save_response": true,
+    "page_errors": [],
+    "stale_cache_and_mixed_stylesheet_layouts_passed": 48,
+    "asset_browsers": [
+      "WebKit",
+      "Chrome"
+    ],
+    "asset_revalidation_and_update_URLs_passed": true,
+    "live_Chrome_and_in_app_browser_verified": true
+  },
+  "deployment": {
+    "project_containers_remaining": 1,
+    "healthy": true,
+    "files": 5,
+    "clips": 5,
+    "settings_and_sources_preserved": true,
+    "original_recording_mount_read_only": true,
+    "other_containers_preserved": 41
+  },
+  "asset_sha256": {
+    "index.html": "79e1c0a16c7777da92bf384ba43b9d48a067c4a7fb8616f6cc4e21bcabda7a0a",
+    "style.css": "62f24038f4d704696f2f2d7cffedc6e173324421febb7b870e14ec4ee400c025",
+    "ui-polish.css": "40ba43fca7601ef5c099880a27f920b651a3fb4c20ecca2014d7564807228bda",
+    "app.js": "9b85b7467e9cbc8a95c45d41bfe102217032bed55c4211d743b239e2954dfc07"
+  }
+}

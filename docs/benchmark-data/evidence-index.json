@@ -1,0 +1,1038 @@
+[
+  {
+    "path": "benchmarks/audit-real/disagreements/exact/frames.json",
+    "original_bytes": 10274,
+    "original_sha256": "8f9b5b8ae541d97afea5fa56ea133b5a9bba7b7437149f16a913dcda0dc17472",
+    "archived_bytes": 9446,
+    "archived_sha256": "0bc5af81b6c2dfff836531a0eb751cb22391ba7ce103a5b9ca57139c7bb37151"
+  },
+  {
+    "path": "benchmarks/audit-real/disagreements/frames.json",
+    "original_bytes": 8594,
+    "original_sha256": "e7f0602acbd1140122a378729e62136a316f4c1317ea1f141980ba45acb756fc",
+    "archived_bytes": 7766,
+    "archived_sha256": "1d4790571c73293d1e912d52115238bfc3644b7ded6b06283d71fc3153c79e76"
+  },
+  {
+    "path": "benchmarks/audit-real/frames.json",
+    "original_bytes": 31549,
+    "original_sha256": "99f5f4b969c2e7553494f92292ead57258003560a1dd0a1da1a92ed415751d58",
+    "archived_bytes": 26877,
+    "archived_sha256": "55e2b133abb50e99134b4a32200310a258f1772133063f5b0e024ad6a9dc16e8"
+  },
+  {
+    "path": "benchmarks/audit-real/labels.json",
+    "original_bytes": 64533,
+    "original_sha256": "f0965f801ee18f1eacc7996383f9050eb0bb0882906ba7ac450a3b39fa0957ac",
+    "archived_bytes": 59033,
+    "archived_sha256": "827b776fb55f256d344a825c03a99211d77ff37f2c09f0dc12ee0efca77e4bf8"
+  },
+  {
+    "path": "benchmarks/jobs/cascade-m-preflight-20261227/tests.json",
+    "original_bytes": 794,
+    "original_sha256": "231c1dbcd666b8924b6ec77bf31df4daca056efdf52b174def708e279741bd0b",
+    "archived_bytes": 757,
+    "archived_sha256": "3dba34b73a55bb553744844b423cd8e11c865d0268258b3cf34babf708e3860f"
+  },
+  {
+    "path": "benchmarks/jobs/cascade-m-real-20261227-0129/job.json",
+    "original_bytes": 579,
+    "original_sha256": "4f331a52d5249a55c85094377c034f32be866be8867b30e39baaae35933e2a46",
+    "archived_bytes": 510,
+    "archived_sha256": "1c7a16d0f862b2ecd96de33eff674dd524e7f331b9ab347ce718e395e4281c64"
+  },
+  {
+    "path": "benchmarks/jobs/cascade-real-20261227-0107/job.json",
+    "original_bytes": 542,
+    "original_sha256": "7fcc451e6d2014cb8e9f585288831c5b404884d6e9685db1eae09718cdcbd398",
+    "archived_bytes": 473,
+    "archived_sha256": "4b4533a325403a45afee37a6bdd2cd89211dc5510f30dc1a635ae648e1abb5ad"
+  },
+  {
+    "path": "benchmarks/jobs/detached-check-20261226/job.json",
+    "original_bytes": 418,
+    "original_sha256": "6697fcd262e7d58ff7190c5ed6191eb3b93ed11ef12a507f4d7e13a4a4e3f005",
+    "archived_bytes": 386,
+    "archived_sha256": "dbc0d2912f553efd1ac38777c797052fee152696f8f38db4d6c6948862956e1f"
+  },
+  {
+    "path": "benchmarks/models/yolov8n.json",
+    "original_bytes": 511,
+    "original_sha256": "ba79567eabf032ee4c7cb2ea3ebefe26de9c3aff6071e9f0e55b914380ffd99a",
+    "archived_bytes": 511,
+    "archived_sha256": "ba79567eabf032ee4c7cb2ea3ebefe26de9c3aff6071e9f0e55b914380ffd99a"
+  },
+  {
+    "path": "benchmarks/models/yolox-m.json",
+    "original_bytes": 274,
+    "original_sha256": "7d6c88af080e189ecd49424a96f08c73d876393fe81ce580e295458aabc2ca08",
+    "archived_bytes": 274,
+    "archived_sha256": "7d6c88af080e189ecd49424a96f08c73d876393fe81ce580e295458aabc2ca08"
+  },
+  {
+    "path": "benchmarks/models/yolox-nano.json",
+    "original_bytes": 278,
+    "original_sha256": "d7b815987f85b6d68c82680bc3c9b8870b069f4f19a5c52bdf5b7dd9dff1fc91",
+    "archived_bytes": 278,
+    "archived_sha256": "d7b815987f85b6d68c82680bc3c9b8870b069f4f19a5c52bdf5b7dd9dff1fc91"
+  },
+  {
+    "path": "benchmarks/models/yolox-s.json",
+    "original_bytes": 273,
+    "original_sha256": "609f2a2171ab130e1b721eb2474fda766b2731636426eff6e66a9f4334e13240",
+    "archived_bytes": 273,
+    "archived_sha256": "609f2a2171ab130e1b721eb2474fda766b2731636426eff6e66a9f4334e13240"
+  },
+  {
+    "path": "benchmarks/models/yolox-tiny.json",
+    "original_bytes": 279,
+    "original_sha256": "4355ddc5f522df77e9bde053ea0d1bda5480bd7ae59feb61143e390e700559f6",
+    "archived_bytes": 279,
+    "archived_sha256": "4355ddc5f522df77e9bde053ea0d1bda5480bd7ae59feb61143e390e700559f6"
+  },
+  {
+    "path": "benchmarks/real-manifest.json",
+    "original_bytes": 3193,
+    "original_sha256": "1fbfa608bce4dc8ee66930fd1e3f2df8287d4b0162240a358687c0cd7e76cc4b",
+    "archived_bytes": 3008,
+    "archived_sha256": "0f8cdac66204f16a959fed091b0ca24818c55f0b33a8dddc09554d016b7b9f0d"
+  },
+  {
+    "path": "benchmarks/requirements-lock.txt",
+    "original_bytes": 349,
+    "original_sha256": "31efc523423c5bd3a2fe71d43e2de9584d4dafc38fc851755a62d8db3f62a038",
+    "archived_bytes": 349,
+    "archived_sha256": "31efc523423c5bd3a2fe71d43e2de9584d4dafc38fc851755a62d8db3f62a038"
+  },
+  {
+    "path": "benchmarks/results/20261226-170509/report.json",
+    "original_bytes": 30099,
+    "original_sha256": "dd3b2d5f5f2271ae3aebd94b06b94cb7f446bb3b75622b581a19257fbc67131e",
+    "archived_bytes": 30035,
+    "archived_sha256": "f8dd789dedaf9680a03608f6d7d5ea9979e5a4be1cd65d94cc88dd88fdc87c43"
+  },
+  {
+    "path": "benchmarks/results/20261226-170509/yolox-nano-1cpu-512m/container.log",
+    "original_bytes": 358,
+    "original_sha256": "954a415489a6e406cfaaf258f2681b0654cc58555123359509d25bea7f57912e",
+    "archived_bytes": 358,
+    "archived_sha256": "954a415489a6e406cfaaf258f2681b0654cc58555123359509d25bea7f57912e"
+  },
+  {
+    "path": "benchmarks/results/20261226-170509/yolox-nano-1cpu-512m/exports/r1/report.json",
+    "original_bytes": 11551,
+    "original_sha256": "4e570648dd3780e17406c27fcdda7299276d40ed22cc4f05b79a9c0cfe1ae9cd",
+    "archived_bytes": 11551,
+    "archived_sha256": "4e570648dd3780e17406c27fcdda7299276d40ed22cc4f05b79a9c0cfe1ae9cd"
+  },
+  {
+    "path": "benchmarks/results/20261226-170509/yolox-nano-1cpu-512m/run1.json",
+    "original_bytes": 11551,
+    "original_sha256": "4e570648dd3780e17406c27fcdda7299276d40ed22cc4f05b79a9c0cfe1ae9cd",
+    "archived_bytes": 11551,
+    "archived_sha256": "4e570648dd3780e17406c27fcdda7299276d40ed22cc4f05b79a9c0cfe1ae9cd"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/report.json",
+    "original_bytes": 369579,
+    "original_sha256": "3fdc3463cc19b6ffbfd14646af91f09b4bf8904ed8453c6757660bd1a8832380",
+    "archived_bytes": 369195,
+    "archived_sha256": "4b7fff0f893d53db63de47118e68f40c4c7e3e9992188f6a5260bedc2ea13c2c"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/report.md",
+    "original_bytes": 4303,
+    "original_sha256": "960c412ecf9d244743c5f9c4cdbcb7573b37dbaa50365e930536b99c86649fdf",
+    "archived_bytes": 4303,
+    "archived_sha256": "960c412ecf9d244743c5f9c4cdbcb7573b37dbaa50365e930536b99c86649fdf"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/verification.json",
+    "original_bytes": 852,
+    "original_sha256": "15d2aaf618aa1780979ebda6559dc7940029f67e83a86639bf9074e88e960657",
+    "archived_bytes": 852,
+    "archived_sha256": "15d2aaf618aa1780979ebda6559dc7940029f67e83a86639bf9074e88e960657"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolov8n-1cpu-512m/container.log",
+    "original_bytes": 358,
+    "original_sha256": "7ada0cd56805440672216c377785b3efb360958cb6af6519e9dc1c29f020dc24",
+    "archived_bytes": 358,
+    "archived_sha256": "7ada0cd56805440672216c377785b3efb360958cb6af6519e9dc1c29f020dc24"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolov8n-1cpu-512m/exports/r1/report.json",
+    "original_bytes": 11929,
+    "original_sha256": "fb98e5cac7f0d1f9b204dce2604b19652179bbb837704df48f2404e0d0d0dde2",
+    "archived_bytes": 11929,
+    "archived_sha256": "fb98e5cac7f0d1f9b204dce2604b19652179bbb837704df48f2404e0d0d0dde2"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolov8n-1cpu-512m/exports/r2/report.json",
+    "original_bytes": 11986,
+    "original_sha256": "131b550e473244dbcf7e17471bbd84b0d943e26a676851be473766f598fb3982",
+    "archived_bytes": 11986,
+    "archived_sha256": "131b550e473244dbcf7e17471bbd84b0d943e26a676851be473766f598fb3982"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolov8n-1cpu-512m/exports/r3/report.json",
+    "original_bytes": 11978,
+    "original_sha256": "968255baf9f0d627e36fe0a8044d852e3c195564108499aa602d1604652721a9",
+    "archived_bytes": 11978,
+    "archived_sha256": "968255baf9f0d627e36fe0a8044d852e3c195564108499aa602d1604652721a9"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolov8n-1cpu-512m/run1.json",
+    "original_bytes": 11929,
+    "original_sha256": "fb98e5cac7f0d1f9b204dce2604b19652179bbb837704df48f2404e0d0d0dde2",
+    "archived_bytes": 11929,
+    "archived_sha256": "fb98e5cac7f0d1f9b204dce2604b19652179bbb837704df48f2404e0d0d0dde2"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolov8n-1cpu-512m/run2.json",
+    "original_bytes": 11986,
+    "original_sha256": "131b550e473244dbcf7e17471bbd84b0d943e26a676851be473766f598fb3982",
+    "archived_bytes": 11986,
+    "archived_sha256": "131b550e473244dbcf7e17471bbd84b0d943e26a676851be473766f598fb3982"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolov8n-1cpu-512m/run3.json",
+    "original_bytes": 11978,
+    "original_sha256": "968255baf9f0d627e36fe0a8044d852e3c195564108499aa602d1604652721a9",
+    "archived_bytes": 11978,
+    "archived_sha256": "968255baf9f0d627e36fe0a8044d852e3c195564108499aa602d1604652721a9"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolov8n-2cpu-1g/container.log",
+    "original_bytes": 358,
+    "original_sha256": "d36ead4df071eb31fddeb6d7d439db7ce09f1414f4a8226ba6188db6e592183e",
+    "archived_bytes": 358,
+    "archived_sha256": "d36ead4df071eb31fddeb6d7d439db7ce09f1414f4a8226ba6188db6e592183e"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolov8n-2cpu-1g/exports/r1/report.json",
+    "original_bytes": 11945,
+    "original_sha256": "44d79e5a473e570fa85384b1e130a05847c6e4ee31ecdac4bd62352c150afa95",
+    "archived_bytes": 11945,
+    "archived_sha256": "44d79e5a473e570fa85384b1e130a05847c6e4ee31ecdac4bd62352c150afa95"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolov8n-2cpu-1g/exports/r2/report.json",
+    "original_bytes": 11984,
+    "original_sha256": "45d70c9d943efbca193d5aeee2e48b76111692f97a697b6401ea5ae494eb7345",
+    "archived_bytes": 11984,
+    "archived_sha256": "45d70c9d943efbca193d5aeee2e48b76111692f97a697b6401ea5ae494eb7345"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolov8n-2cpu-1g/exports/r3/report.json",
+    "original_bytes": 11982,
+    "original_sha256": "e8c1d2908c8914eb29fc90a56423a587f658fc357f5bca9a34976df63c9084ce",
+    "archived_bytes": 11982,
+    "archived_sha256": "e8c1d2908c8914eb29fc90a56423a587f658fc357f5bca9a34976df63c9084ce"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolov8n-2cpu-1g/run1.json",
+    "original_bytes": 11945,
+    "original_sha256": "44d79e5a473e570fa85384b1e130a05847c6e4ee31ecdac4bd62352c150afa95",
+    "archived_bytes": 11945,
+    "archived_sha256": "44d79e5a473e570fa85384b1e130a05847c6e4ee31ecdac4bd62352c150afa95"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolov8n-2cpu-1g/run2.json",
+    "original_bytes": 11984,
+    "original_sha256": "45d70c9d943efbca193d5aeee2e48b76111692f97a697b6401ea5ae494eb7345",
+    "archived_bytes": 11984,
+    "archived_sha256": "45d70c9d943efbca193d5aeee2e48b76111692f97a697b6401ea5ae494eb7345"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolov8n-2cpu-1g/run3.json",
+    "original_bytes": 11982,
+    "original_sha256": "e8c1d2908c8914eb29fc90a56423a587f658fc357f5bca9a34976df63c9084ce",
+    "archived_bytes": 11982,
+    "archived_sha256": "e8c1d2908c8914eb29fc90a56423a587f658fc357f5bca9a34976df63c9084ce"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-nano-1cpu-512m/container.log",
+    "original_bytes": 358,
+    "original_sha256": "65426577c141196f83ffe0546bf68ae6aa6a0201c3b8f82970396f8a8fae4a08",
+    "archived_bytes": 358,
+    "archived_sha256": "65426577c141196f83ffe0546bf68ae6aa6a0201c3b8f82970396f8a8fae4a08"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-nano-1cpu-512m/exports/r1/report.json",
+    "original_bytes": 11960,
+    "original_sha256": "196516984ebd07505a80fe14690a7172e64320875b367abfdf086cb7c11b47a1",
+    "archived_bytes": 11960,
+    "archived_sha256": "196516984ebd07505a80fe14690a7172e64320875b367abfdf086cb7c11b47a1"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-nano-1cpu-512m/exports/r2/report.json",
+    "original_bytes": 11995,
+    "original_sha256": "5689d9877fcb8bf7fcad460895e677f8201f8ac9a4bc0f7d182fb046fdcb4e45",
+    "archived_bytes": 11995,
+    "archived_sha256": "5689d9877fcb8bf7fcad460895e677f8201f8ac9a4bc0f7d182fb046fdcb4e45"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-nano-1cpu-512m/exports/r3/report.json",
+    "original_bytes": 11991,
+    "original_sha256": "babbc558c7345af5c592ec78b5ead2887e5a9548f16d228f5f2d291b3db87166",
+    "archived_bytes": 11991,
+    "archived_sha256": "babbc558c7345af5c592ec78b5ead2887e5a9548f16d228f5f2d291b3db87166"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-nano-1cpu-512m/run1.json",
+    "original_bytes": 11960,
+    "original_sha256": "196516984ebd07505a80fe14690a7172e64320875b367abfdf086cb7c11b47a1",
+    "archived_bytes": 11960,
+    "archived_sha256": "196516984ebd07505a80fe14690a7172e64320875b367abfdf086cb7c11b47a1"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-nano-1cpu-512m/run2.json",
+    "original_bytes": 11995,
+    "original_sha256": "5689d9877fcb8bf7fcad460895e677f8201f8ac9a4bc0f7d182fb046fdcb4e45",
+    "archived_bytes": 11995,
+    "archived_sha256": "5689d9877fcb8bf7fcad460895e677f8201f8ac9a4bc0f7d182fb046fdcb4e45"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-nano-1cpu-512m/run3.json",
+    "original_bytes": 11991,
+    "original_sha256": "babbc558c7345af5c592ec78b5ead2887e5a9548f16d228f5f2d291b3db87166",
+    "archived_bytes": 11991,
+    "archived_sha256": "babbc558c7345af5c592ec78b5ead2887e5a9548f16d228f5f2d291b3db87166"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-nano-2cpu-1g/container.log",
+    "original_bytes": 358,
+    "original_sha256": "9e9700314f075f4a7313d46e753d8bbaed8e4c4f25d22f51bf4dc730bb324948",
+    "archived_bytes": 358,
+    "archived_sha256": "9e9700314f075f4a7313d46e753d8bbaed8e4c4f25d22f51bf4dc730bb324948"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-nano-2cpu-1g/exports/r1/report.json",
+    "original_bytes": 11943,
+    "original_sha256": "0e6c4c69264b4726096ab48f948825954d67d60aa9a1dfbfee953f83d6315dd7",
+    "archived_bytes": 11943,
+    "archived_sha256": "0e6c4c69264b4726096ab48f948825954d67d60aa9a1dfbfee953f83d6315dd7"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-nano-2cpu-1g/exports/r2/report.json",
+    "original_bytes": 11963,
+    "original_sha256": "acaa0f434ec9a2e4dd2de72cd959dfcaff8ef70fae4f81f7e12da0de2864f430",
+    "archived_bytes": 11963,
+    "archived_sha256": "acaa0f434ec9a2e4dd2de72cd959dfcaff8ef70fae4f81f7e12da0de2864f430"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-nano-2cpu-1g/exports/r3/report.json",
+    "original_bytes": 11980,
+    "original_sha256": "6e43eff68787908b7aafadf7ca935520a7b6f343eaef72173d51dc4a7cd6a96f",
+    "archived_bytes": 11980,
+    "archived_sha256": "6e43eff68787908b7aafadf7ca935520a7b6f343eaef72173d51dc4a7cd6a96f"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-nano-2cpu-1g/run1.json",
+    "original_bytes": 11943,
+    "original_sha256": "0e6c4c69264b4726096ab48f948825954d67d60aa9a1dfbfee953f83d6315dd7",
+    "archived_bytes": 11943,
+    "archived_sha256": "0e6c4c69264b4726096ab48f948825954d67d60aa9a1dfbfee953f83d6315dd7"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-nano-2cpu-1g/run2.json",
+    "original_bytes": 11963,
+    "original_sha256": "acaa0f434ec9a2e4dd2de72cd959dfcaff8ef70fae4f81f7e12da0de2864f430",
+    "archived_bytes": 11963,
+    "archived_sha256": "acaa0f434ec9a2e4dd2de72cd959dfcaff8ef70fae4f81f7e12da0de2864f430"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-nano-2cpu-1g/run3.json",
+    "original_bytes": 11980,
+    "original_sha256": "6e43eff68787908b7aafadf7ca935520a7b6f343eaef72173d51dc4a7cd6a96f",
+    "archived_bytes": 11980,
+    "archived_sha256": "6e43eff68787908b7aafadf7ca935520a7b6f343eaef72173d51dc4a7cd6a96f"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-tiny-1cpu-512m/container.log",
+    "original_bytes": 358,
+    "original_sha256": "6a220a51a9c7a04047dbb498cec36f1156a91c76b613056acf3a322956820db5",
+    "archived_bytes": 358,
+    "archived_sha256": "6a220a51a9c7a04047dbb498cec36f1156a91c76b613056acf3a322956820db5"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-tiny-1cpu-512m/exports/r1/report.json",
+    "original_bytes": 11957,
+    "original_sha256": "90534f65fcc8711338a2d97a9db9d9811b93786477a93930f7dc2c7a2ce83bcd",
+    "archived_bytes": 11957,
+    "archived_sha256": "90534f65fcc8711338a2d97a9db9d9811b93786477a93930f7dc2c7a2ce83bcd"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-tiny-1cpu-512m/exports/r2/report.json",
+    "original_bytes": 11988,
+    "original_sha256": "45cafe2eed501485d317dabcddd7a4d785233540fa1a27f2570e97525603beea",
+    "archived_bytes": 11988,
+    "archived_sha256": "45cafe2eed501485d317dabcddd7a4d785233540fa1a27f2570e97525603beea"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-tiny-1cpu-512m/exports/r3/report.json",
+    "original_bytes": 11980,
+    "original_sha256": "f5973244a8c72760c2794bbea0a763ce8c739026991349c1cc9c63036493b15c",
+    "archived_bytes": 11980,
+    "archived_sha256": "f5973244a8c72760c2794bbea0a763ce8c739026991349c1cc9c63036493b15c"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-tiny-1cpu-512m/run1.json",
+    "original_bytes": 11957,
+    "original_sha256": "90534f65fcc8711338a2d97a9db9d9811b93786477a93930f7dc2c7a2ce83bcd",
+    "archived_bytes": 11957,
+    "archived_sha256": "90534f65fcc8711338a2d97a9db9d9811b93786477a93930f7dc2c7a2ce83bcd"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-tiny-1cpu-512m/run2.json",
+    "original_bytes": 11988,
+    "original_sha256": "45cafe2eed501485d317dabcddd7a4d785233540fa1a27f2570e97525603beea",
+    "archived_bytes": 11988,
+    "archived_sha256": "45cafe2eed501485d317dabcddd7a4d785233540fa1a27f2570e97525603beea"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-tiny-1cpu-512m/run3.json",
+    "original_bytes": 11980,
+    "original_sha256": "f5973244a8c72760c2794bbea0a763ce8c739026991349c1cc9c63036493b15c",
+    "archived_bytes": 11980,
+    "archived_sha256": "f5973244a8c72760c2794bbea0a763ce8c739026991349c1cc9c63036493b15c"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-tiny-2cpu-1g/container.log",
+    "original_bytes": 358,
+    "original_sha256": "717f8aef44afb336fd6875ed9226c35817b54a4499b8d2cd64f9d1af3bf94759",
+    "archived_bytes": 358,
+    "archived_sha256": "717f8aef44afb336fd6875ed9226c35817b54a4499b8d2cd64f9d1af3bf94759"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-tiny-2cpu-1g/exports/r1/report.json",
+    "original_bytes": 11925,
+    "original_sha256": "cb45d3bded069601c4a18cc5fc0a0cc91fb95531f684b8cbdbaf722d5477c888",
+    "archived_bytes": 11925,
+    "archived_sha256": "cb45d3bded069601c4a18cc5fc0a0cc91fb95531f684b8cbdbaf722d5477c888"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-tiny-2cpu-1g/exports/r2/report.json",
+    "original_bytes": 11986,
+    "original_sha256": "992a501cd13ef2865e6ea99291b88d7b2fc8372439dab201e47c00e604170fae",
+    "archived_bytes": 11986,
+    "archived_sha256": "992a501cd13ef2865e6ea99291b88d7b2fc8372439dab201e47c00e604170fae"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-tiny-2cpu-1g/exports/r3/report.json",
+    "original_bytes": 11993,
+    "original_sha256": "0d856d2f07695950dadf5f86ae703d32a57254610ac732a5fe233241c3ed7a7b",
+    "archived_bytes": 11993,
+    "archived_sha256": "0d856d2f07695950dadf5f86ae703d32a57254610ac732a5fe233241c3ed7a7b"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-tiny-2cpu-1g/run1.json",
+    "original_bytes": 11925,
+    "original_sha256": "cb45d3bded069601c4a18cc5fc0a0cc91fb95531f684b8cbdbaf722d5477c888",
+    "archived_bytes": 11925,
+    "archived_sha256": "cb45d3bded069601c4a18cc5fc0a0cc91fb95531f684b8cbdbaf722d5477c888"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-tiny-2cpu-1g/run2.json",
+    "original_bytes": 11986,
+    "original_sha256": "992a501cd13ef2865e6ea99291b88d7b2fc8372439dab201e47c00e604170fae",
+    "archived_bytes": 11986,
+    "archived_sha256": "992a501cd13ef2865e6ea99291b88d7b2fc8372439dab201e47c00e604170fae"
+  },
+  {
+    "path": "benchmarks/results/20261226-170810/yolox-tiny-2cpu-1g/run3.json",
+    "original_bytes": 11993,
+    "original_sha256": "0d856d2f07695950dadf5f86ae703d32a57254610ac732a5fe233241c3ed7a7b",
+    "archived_bytes": 11993,
+    "archived_sha256": "0d856d2f07695950dadf5f86ae703d32a57254610ac732a5fe233241c3ed7a7b"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-20261227/comparison.json",
+    "original_bytes": 44279,
+    "original_sha256": "e78b384d9c1e919f3965f17bc00b8027f8ea93b9927e07604f2861fcd4c0131c",
+    "archived_bytes": 44247,
+    "archived_sha256": "7cf899967c54935594460971eaddff68571b3c4bb08b012584d0e3880349637e"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-20261227/frames.csv",
+    "original_bytes": 358882,
+    "original_sha256": "06f36af74507701b49b9f8c16838882ab370380b4a0ffda45547c32a75f19395",
+    "archived_bytes": 358882,
+    "archived_sha256": "06f36af74507701b49b9f8c16838882ab370380b4a0ffda45547c32a75f19395"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-20261227/input-manifest.json",
+    "original_bytes": 3193,
+    "original_sha256": "1fbfa608bce4dc8ee66930fd1e3f2df8287d4b0162240a358687c0cd7e76cc4b",
+    "archived_bytes": 3008,
+    "archived_sha256": "0f8cdac66204f16a959fed091b0ca24818c55f0b33a8dddc09554d016b7b9f0d"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-20261227/pipeline-tests.json",
+    "original_bytes": 887,
+    "original_sha256": "6ff8e6b4ff9ff14487edaa9ef81b99ad0e102d53d1be244a36b7a1155fce88ad",
+    "archived_bytes": 850,
+    "archived_sha256": "5d80bd34524ae221c967afbb470f38ccde36b53560aadd7dc5f74fe1fd54f242"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-20261227/report.json",
+    "original_bytes": 761181,
+    "original_sha256": "48d1d362606a54234cb7584231fc4df8048ed7907e5567284e9e297e80245368",
+    "archived_bytes": 760725,
+    "archived_sha256": "84fbf0a16b75871803bb7069d33dae75db31d6322694d33f7f145ce81e1c3547"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-20261227/report.md",
+    "original_bytes": 5589,
+    "original_sha256": "cf163ff9038de8b0ca03ced29a82792daa28d2f3eb6b1be74c7ad7790ff5c03e",
+    "archived_bytes": 5589,
+    "archived_sha256": "cf163ff9038de8b0ca03ced29a82792daa28d2f3eb6b1be74c7ad7790ff5c03e"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-20261227/tiny-s-cascade-2cpu-1g/container.log",
+    "original_bytes": 358,
+    "original_sha256": "63ebf697b8b277f6ac2e4c460428c6daa6553774da6c2a4acb11ab943cd7bbb2",
+    "archived_bytes": 358,
+    "archived_sha256": "63ebf697b8b277f6ac2e4c460428c6daa6553774da6c2a4acb11ab943cd7bbb2"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-20261227/tiny-s-cascade-2cpu-1g/exports/r1/report.json",
+    "original_bytes": 522814,
+    "original_sha256": "620a98d446dc499e3aaef95ea26db29c5b5b88a41982f8cd54d4ed4c1139a0cf",
+    "archived_bytes": 522814,
+    "archived_sha256": "620a98d446dc499e3aaef95ea26db29c5b5b88a41982f8cd54d4ed4c1139a0cf"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-20261227/tiny-s-cascade-2cpu-1g/run1.json",
+    "original_bytes": 522814,
+    "original_sha256": "620a98d446dc499e3aaef95ea26db29c5b5b88a41982f8cd54d4ed4c1139a0cf",
+    "archived_bytes": 522814,
+    "archived_sha256": "620a98d446dc499e3aaef95ea26db29c5b5b88a41982f8cd54d4ed4c1139a0cf"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-20261227/verification-tests.json",
+    "original_bytes": 505,
+    "original_sha256": "abbc9fc9189b3568dac2acb8354200cc898801c0e40b4bbc16fd5e448d6e1004",
+    "archived_bytes": 505,
+    "archived_sha256": "abbc9fc9189b3568dac2acb8354200cc898801c0e40b4bbc16fd5e448d6e1004"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-20261227/verification.json",
+    "original_bytes": 2774,
+    "original_sha256": "250da583001dca82c413c96c8741bf1769076a1b522afda6d37ddcdc13248dec",
+    "archived_bytes": 2614,
+    "archived_sha256": "09608bd3b1d0953ff5a63822ab4e0ce12108fb2e022667abfc5419301957215d"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-m-20261227/comparison.json",
+    "original_bytes": 86832,
+    "original_sha256": "61a20aa4df85fc8500ae24b7322bfa824e9bfc9cf3a160c36d24d9b6a5b3e3a4",
+    "archived_bytes": 86736,
+    "archived_sha256": "909f08c3c5f3d22d8ecb65e5f5bd520f72e301fe97adb9b630a9f476cb21c471"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-m-20261227/frames.csv",
+    "original_bytes": 384460,
+    "original_sha256": "e8af294e4fbdd70a152d83f021200e0179770a1f38a5f01dd72000e5e62f040b",
+    "archived_bytes": 384460,
+    "archived_sha256": "e8af294e4fbdd70a152d83f021200e0179770a1f38a5f01dd72000e5e62f040b"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-m-20261227/input-manifest.json",
+    "original_bytes": 3193,
+    "original_sha256": "1fbfa608bce4dc8ee66930fd1e3f2df8287d4b0162240a358687c0cd7e76cc4b",
+    "archived_bytes": 3008,
+    "archived_sha256": "0f8cdac66204f16a959fed091b0ca24818c55f0b33a8dddc09554d016b7b9f0d"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-m-20261227/pipeline-tests.json",
+    "original_bytes": 794,
+    "original_sha256": "231c1dbcd666b8924b6ec77bf31df4daca056efdf52b174def708e279741bd0b",
+    "archived_bytes": 757,
+    "archived_sha256": "3dba34b73a55bb553744844b423cd8e11c865d0268258b3cf34babf708e3860f"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-m-20261227/report.json",
+    "original_bytes": 761584,
+    "original_sha256": "93aa21a796d35c9a841017f604de9804f580610219022090181efc4228802162",
+    "archived_bytes": 761128,
+    "archived_sha256": "41bbff81c5224d39b71c8c1f265cf54e65ef5f897132129faf6c8fad0042335c"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-m-20261227/report.md",
+    "original_bytes": 5192,
+    "original_sha256": "4c841a184a98e18c1f38664e8a6c8b50d14c6cb3ced9fc0de8781ca6ccdb1b35",
+    "archived_bytes": 5192,
+    "archived_sha256": "4c841a184a98e18c1f38664e8a6c8b50d14c6cb3ced9fc0de8781ca6ccdb1b35"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-m-20261227/tiny-m-cascade-2cpu-1g/container.log",
+    "original_bytes": 358,
+    "original_sha256": "3def949712f11a183e2b2b07ba303a9a3610fe6912005c08d934c890dd316fe2",
+    "archived_bytes": 358,
+    "archived_sha256": "3def949712f11a183e2b2b07ba303a9a3610fe6912005c08d934c890dd316fe2"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-m-20261227/tiny-m-cascade-2cpu-1g/exports/r1/report.json",
+    "original_bytes": 523014,
+    "original_sha256": "bb0a47763ecc665e6301f384fbd43500490da5b78bda55bc036bea1f1ccadf2a",
+    "archived_bytes": 523014,
+    "archived_sha256": "bb0a47763ecc665e6301f384fbd43500490da5b78bda55bc036bea1f1ccadf2a"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-m-20261227/tiny-m-cascade-2cpu-1g/run1.json",
+    "original_bytes": 523014,
+    "original_sha256": "bb0a47763ecc665e6301f384fbd43500490da5b78bda55bc036bea1f1ccadf2a",
+    "archived_bytes": 523014,
+    "archived_sha256": "bb0a47763ecc665e6301f384fbd43500490da5b78bda55bc036bea1f1ccadf2a"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-m-20261227/verification-tests.json",
+    "original_bytes": 323,
+    "original_sha256": "a61386adc37a8fe498ec03ba597de180ba99c3cecdb333f68d886c1015026ab2",
+    "archived_bytes": 323,
+    "archived_sha256": "a61386adc37a8fe498ec03ba597de180ba99c3cecdb333f68d886c1015026ab2"
+  },
+  {
+    "path": "benchmarks/results/real-cascade-m-20261227/verification.json",
+    "original_bytes": 2786,
+    "original_sha256": "2d4d7c37d5fd183d68df5631f01db00a662862351be2ad7ef0fa5c99c1cb0540",
+    "archived_bytes": 2626,
+    "archived_sha256": "e06a253533fe0112e1b5b1454c310b69b0c732f8fd2e373d85872fb8ae41769a"
+  },
+  {
+    "path": "benchmarks/results/real-comparison-20261226/audit-results.json",
+    "original_bytes": 1937,
+    "original_sha256": "55b148fd01a4f91d63421d499522ad528e3326d3c584dd9a1ee65c2087bd8840",
+    "archived_bytes": 1937,
+    "archived_sha256": "55b148fd01a4f91d63421d499522ad528e3326d3c584dd9a1ee65c2087bd8840"
+  },
+  {
+    "path": "benchmarks/results/real-comparison-20261226/audit.csv",
+    "original_bytes": 14511,
+    "original_sha256": "379557e2261496fecd6f4eaaa1e76024862fdda22282883745d03a52e5ad2861",
+    "archived_bytes": 14511,
+    "archived_sha256": "379557e2261496fecd6f4eaaa1e76024862fdda22282883745d03a52e5ad2861"
+  },
+  {
+    "path": "benchmarks/results/real-comparison-20261226/cascade-replay.json",
+    "original_bytes": 12624,
+    "original_sha256": "b2e39f8fabc76d2c0e613bbb066e5f134ebe783f40224fa78416ed77fbb64287",
+    "archived_bytes": 12592,
+    "archived_sha256": "2cf62a2b908c3e7c2bdfdfe60dcf81ab2c148ec34a2390947975cd4d8b09c709"
+  },
+  {
+    "path": "benchmarks/results/real-comparison-20261226/cascade-replay.md",
+    "original_bytes": 2022,
+    "original_sha256": "025216fda461061f0733df8d4cd3a96c7a7ac3471b413ed5936b9fbaacca58f4",
+    "archived_bytes": 2022,
+    "archived_sha256": "025216fda461061f0733df8d4cd3a96c7a7ac3471b413ed5936b9fbaacca58f4"
+  },
+  {
+    "path": "benchmarks/results/real-comparison-20261226/metrics.csv",
+    "original_bytes": 1800,
+    "original_sha256": "6a682847eb624cb75d2b5a6b202f5d5550b33fba616385c63d73dd03987dc988",
+    "archived_bytes": 1800,
+    "archived_sha256": "6a682847eb624cb75d2b5a6b202f5d5550b33fba616385c63d73dd03987dc988"
+  },
+  {
+    "path": "benchmarks/results/real-comparison-20261226/report.json",
+    "original_bytes": 2793452,
+    "original_sha256": "8c79ce235470dab978668a75bba6d84deaaefb2bbdbc5460b0ceb03e0bd63a9f",
+    "archived_bytes": 2790609,
+    "archived_sha256": "b679847c8c8fb37bf8d358561d7357b0e70c9240322b0c471b763100dfce2c31"
+  },
+  {
+    "path": "benchmarks/results/real-comparison-20261226/report.md",
+    "original_bytes": 7209,
+    "original_sha256": "9557b17be5710ad12bd8aa9670643ccea5c860f311eba4305850fa911a32b345",
+    "archived_bytes": 7172,
+    "archived_sha256": "2b38959febe3b79b27cef278115378ff61ebb5f3d9251a9760787e0512be85da"
+  },
+  {
+    "path": "benchmarks/results/real-comparison-20261226/verification.json",
+    "original_bytes": 1763,
+    "original_sha256": "b04953ae9222d18280cafd421a42592b273f4dd81009511e22593c44c299a745",
+    "archived_bytes": 1731,
+    "archived_sha256": "20d34f6ab144dabf4b2a4b2f78ffa042445c5adc5c10657224d8f18ed0ee7023"
+  },
+  {
+    "path": "benchmarks/results/real-full-2cpu/input-manifest.json",
+    "original_bytes": 3193,
+    "original_sha256": "1fbfa608bce4dc8ee66930fd1e3f2df8287d4b0162240a358687c0cd7e76cc4b",
+    "archived_bytes": 3008,
+    "archived_sha256": "0f8cdac66204f16a959fed091b0ca24818c55f0b33a8dddc09554d016b7b9f0d"
+  },
+  {
+    "path": "benchmarks/results/real-full-2cpu/report.json",
+    "original_bytes": 1398015,
+    "original_sha256": "bc30fcfb4baa5444b2f8f87f59d1f26358e588d0bf7b6ccabcd998a140211e5d",
+    "archived_bytes": 1396758,
+    "archived_sha256": "d304cd06d105eb48ba2ab3492691ba5025796c1c42d2959f154c55fa1ef77fda"
+  },
+  {
+    "path": "benchmarks/results/real-full-2cpu/verification.json",
+    "original_bytes": 1142,
+    "original_sha256": "3e131fae4bb523de453a46cbe034dbc777a39e8b62f071ebd173a0a3c7d785d7",
+    "archived_bytes": 1110,
+    "archived_sha256": "ee3bc4bf5c85734394ed3245c98d42d6dff57993cc25656535c911e217855460"
+  },
+  {
+    "path": "benchmarks/results/real-full-2cpu/yolov8n-2cpu-1g/container.log",
+    "original_bytes": 358,
+    "original_sha256": "2ebb76b9684614ad68c3fb036335b0df676b5dbd72a66548da1647c553595bf3",
+    "archived_bytes": 358,
+    "archived_sha256": "2ebb76b9684614ad68c3fb036335b0df676b5dbd72a66548da1647c553595bf3"
+  },
+  {
+    "path": "benchmarks/results/real-full-2cpu/yolov8n-2cpu-1g/exports/r1/report.json",
+    "original_bytes": 191046,
+    "original_sha256": "5db6380c4f7ad42c9387918a8ff99b6fdfd789eac1002db92ce55a0a6d160991",
+    "archived_bytes": 191046,
+    "archived_sha256": "5db6380c4f7ad42c9387918a8ff99b6fdfd789eac1002db92ce55a0a6d160991"
+  },
+  {
+    "path": "benchmarks/results/real-full-2cpu/yolov8n-2cpu-1g/run1.json",
+    "original_bytes": 191046,
+    "original_sha256": "5db6380c4f7ad42c9387918a8ff99b6fdfd789eac1002db92ce55a0a6d160991",
+    "archived_bytes": 191046,
+    "archived_sha256": "5db6380c4f7ad42c9387918a8ff99b6fdfd789eac1002db92ce55a0a6d160991"
+  },
+  {
+    "path": "benchmarks/results/real-full-2cpu/yolox-m-2cpu-1g/container.log",
+    "original_bytes": 358,
+    "original_sha256": "87baa8d871f1cef11820af2a1e9375b1d6151313b9cd06714c6329348d2d5c28",
+    "archived_bytes": 358,
+    "archived_sha256": "87baa8d871f1cef11820af2a1e9375b1d6151313b9cd06714c6329348d2d5c28"
+  },
+  {
+    "path": "benchmarks/results/real-full-2cpu/yolox-m-2cpu-1g/exports/r1/report.json",
+    "original_bytes": 188866,
+    "original_sha256": "cbfb64222c7ba07c82500ef42c7341a9173857ae5d3d5ea255deddb8d293fb15",
+    "archived_bytes": 188866,
+    "archived_sha256": "cbfb64222c7ba07c82500ef42c7341a9173857ae5d3d5ea255deddb8d293fb15"
+  },
+  {
+    "path": "benchmarks/results/real-full-2cpu/yolox-m-2cpu-1g/run1.json",
+    "original_bytes": 188866,
+    "original_sha256": "cbfb64222c7ba07c82500ef42c7341a9173857ae5d3d5ea255deddb8d293fb15",
+    "archived_bytes": 188866,
+    "archived_sha256": "cbfb64222c7ba07c82500ef42c7341a9173857ae5d3d5ea255deddb8d293fb15"
+  },
+  {
+    "path": "benchmarks/results/real-full-2cpu/yolox-nano-2cpu-1g/container.log",
+    "original_bytes": 358,
+    "original_sha256": "20ec0822909eb10319d6a92356a8a1d6db2780df6c7ab4563d94b24850f1911f",
+    "archived_bytes": 358,
+    "archived_sha256": "20ec0822909eb10319d6a92356a8a1d6db2780df6c7ab4563d94b24850f1911f"
+  },
+  {
+    "path": "benchmarks/results/real-full-2cpu/yolox-nano-2cpu-1g/exports/r1/report.json",
+    "original_bytes": 186412,
+    "original_sha256": "1f0363d0952573c235f5474054dce108de3fe8372436c5b250aaa97205f32068",
+    "archived_bytes": 186412,
+    "archived_sha256": "1f0363d0952573c235f5474054dce108de3fe8372436c5b250aaa97205f32068"
+  },
+  {
+    "path": "benchmarks/results/real-full-2cpu/yolox-nano-2cpu-1g/run1.json",
+    "original_bytes": 186412,
+    "original_sha256": "1f0363d0952573c235f5474054dce108de3fe8372436c5b250aaa97205f32068",
+    "archived_bytes": 186412,
+    "archived_sha256": "1f0363d0952573c235f5474054dce108de3fe8372436c5b250aaa97205f32068"
+  },
+  {
+    "path": "benchmarks/results/real-full-2cpu/yolox-s-2cpu-1g/container.log",
+    "original_bytes": 358,
+    "original_sha256": "e8668b3b74ce5fce3e630fb486c4ddbbca17930f759d321473fbce0a92e3ef26",
+    "archived_bytes": 358,
+    "archived_sha256": "e8668b3b74ce5fce3e630fb486c4ddbbca17930f759d321473fbce0a92e3ef26"
+  },
+  {
+    "path": "benchmarks/results/real-full-2cpu/yolox-s-2cpu-1g/exports/r1/report.json",
+    "original_bytes": 188363,
+    "original_sha256": "3257b530f38d5461c008c3b43ae4a66cb18dbd7f8ab5b6e639ef720e0bd7e1ea",
+    "archived_bytes": 188363,
+    "archived_sha256": "3257b530f38d5461c008c3b43ae4a66cb18dbd7f8ab5b6e639ef720e0bd7e1ea"
+  },
+  {
+    "path": "benchmarks/results/real-full-2cpu/yolox-s-2cpu-1g/run1.json",
+    "original_bytes": 188363,
+    "original_sha256": "3257b530f38d5461c008c3b43ae4a66cb18dbd7f8ab5b6e639ef720e0bd7e1ea",
+    "archived_bytes": 188363,
+    "archived_sha256": "3257b530f38d5461c008c3b43ae4a66cb18dbd7f8ab5b6e639ef720e0bd7e1ea"
+  },
+  {
+    "path": "benchmarks/results/real-full-2cpu/yolox-tiny-2cpu-1g/container.log",
+    "original_bytes": 358,
+    "original_sha256": "906e930f4eb67eb1c346e8a13d9133219d209892ca43eb41d6cb9c57f9572f1c",
+    "archived_bytes": 358,
+    "archived_sha256": "906e930f4eb67eb1c346e8a13d9133219d209892ca43eb41d6cb9c57f9572f1c"
+  },
+  {
+    "path": "benchmarks/results/real-full-2cpu/yolox-tiny-2cpu-1g/exports/r1/report.json",
+    "original_bytes": 187773,
+    "original_sha256": "c5b890f58137ad50c65b80b71a15f4d9d175737e53bf7ec8c3d71943c0d4b5eb",
+    "archived_bytes": 187773,
+    "archived_sha256": "c5b890f58137ad50c65b80b71a15f4d9d175737e53bf7ec8c3d71943c0d4b5eb"
+  },
+  {
+    "path": "benchmarks/results/real-full-2cpu/yolox-tiny-2cpu-1g/run1.json",
+    "original_bytes": 187773,
+    "original_sha256": "c5b890f58137ad50c65b80b71a15f4d9d175737e53bf7ec8c3d71943c0d4b5eb",
+    "archived_bytes": 187773,
+    "archived_sha256": "c5b890f58137ad50c65b80b71a15f4d9d175737e53bf7ec8c3d71943c0d4b5eb"
+  },
+  {
+    "path": "benchmarks/results/real-full-m-1cpu/input-manifest.json",
+    "original_bytes": 3193,
+    "original_sha256": "1fbfa608bce4dc8ee66930fd1e3f2df8287d4b0162240a358687c0cd7e76cc4b",
+    "archived_bytes": 3008,
+    "archived_sha256": "0f8cdac66204f16a959fed091b0ca24818c55f0b33a8dddc09554d016b7b9f0d"
+  },
+  {
+    "path": "benchmarks/results/real-full-m-1cpu/report.json",
+    "original_bytes": 286632,
+    "original_sha256": "af792555c1da5c90f5e6e8706e491b9ab652c8375dda8d6938cd1f1526d960d5",
+    "archived_bytes": 286055,
+    "archived_sha256": "ad57ef48a25aef8e9e567d167d54414e478c90700efbe8e954d90335034fb7ca"
+  },
+  {
+    "path": "benchmarks/results/real-full-m-1cpu/verification.json",
+    "original_bytes": 669,
+    "original_sha256": "fa651a8a6ba301724f29b7dd82678dfcecdea843d58f4b30007781253214abef",
+    "archived_bytes": 637,
+    "archived_sha256": "be93576da48d4d8f8f1c7f40f23a9fd735f917464c210f5e2d626131a29314dd"
+  },
+  {
+    "path": "benchmarks/results/real-full-m-1cpu/yolox-m-1cpu-512m/container.log",
+    "original_bytes": 358,
+    "original_sha256": "99622d99574b6bea6017c6108db0dbe381b46437539e66cb01a97e3c97a3a6d9",
+    "archived_bytes": 358,
+    "archived_sha256": "99622d99574b6bea6017c6108db0dbe381b46437539e66cb01a97e3c97a3a6d9"
+  },
+  {
+    "path": "benchmarks/results/real-full-m-1cpu/yolox-m-1cpu-512m/exports/r1/report.json",
+    "original_bytes": 188892,
+    "original_sha256": "0bd2b96df4ce80a17c98b59b26815c550ab3f6236f98b368428cc83c24cc4fcf",
+    "archived_bytes": 188892,
+    "archived_sha256": "0bd2b96df4ce80a17c98b59b26815c550ab3f6236f98b368428cc83c24cc4fcf"
+  },
+  {
+    "path": "benchmarks/results/real-full-m-1cpu/yolox-m-1cpu-512m/run1.json",
+    "original_bytes": 188892,
+    "original_sha256": "0bd2b96df4ce80a17c98b59b26815c550ab3f6236f98b368428cc83c24cc4fcf",
+    "archived_bytes": 188892,
+    "archived_sha256": "0bd2b96df4ce80a17c98b59b26815c550ab3f6236f98b368428cc83c24cc4fcf"
+  },
+  {
+    "path": "benchmarks/results/real-full-others-1cpu/input-manifest.json",
+    "original_bytes": 3193,
+    "original_sha256": "1fbfa608bce4dc8ee66930fd1e3f2df8287d4b0162240a358687c0cd7e76cc4b",
+    "archived_bytes": 3008,
+    "archived_sha256": "0f8cdac66204f16a959fed091b0ca24818c55f0b33a8dddc09554d016b7b9f0d"
+  },
+  {
+    "path": "benchmarks/results/real-full-others-1cpu/report.json",
+    "original_bytes": 1119942,
+    "original_sha256": "32b3bbe51e5eb3b54f59255a59433c129f4be240bb792f85e28e176fb1ad4975",
+    "archived_bytes": 1118855,
+    "archived_sha256": "391403241e56c7fdf1fab942cf45557d2f7ed069786e4483279a7985af7d1aa2"
+  },
+  {
+    "path": "benchmarks/results/real-full-others-1cpu/verification.json",
+    "original_bytes": 1041,
+    "original_sha256": "544827c0ac24eb8d4890ee0fb48f1ec8073f71c49b3c63afd9a3e1887de0d3d2",
+    "archived_bytes": 1009,
+    "archived_sha256": "e67082ea908460b9092c8e7e46e4a84c1bb4ace5d804b16297ebf40d3df7014e"
+  },
+  {
+    "path": "benchmarks/results/real-full-others-1cpu/yolov8n-1cpu-512m/container.log",
+    "original_bytes": 358,
+    "original_sha256": "f2d82114ec236816be928846cb812140030dede5c081df7e7ecda0bc66393f5b",
+    "archived_bytes": 358,
+    "archived_sha256": "f2d82114ec236816be928846cb812140030dede5c081df7e7ecda0bc66393f5b"
+  },
+  {
+    "path": "benchmarks/results/real-full-others-1cpu/yolov8n-1cpu-512m/exports/r1/report.json",
+    "original_bytes": 191045,
+    "original_sha256": "65ec2b903979908c7076f428098a99cf863e424b67d7c20fccafb514ed59bf09",
+    "archived_bytes": 191045,
+    "archived_sha256": "65ec2b903979908c7076f428098a99cf863e424b67d7c20fccafb514ed59bf09"
+  },
+  {
+    "path": "benchmarks/results/real-full-others-1cpu/yolov8n-1cpu-512m/run1.json",
+    "original_bytes": 191045,
+    "original_sha256": "65ec2b903979908c7076f428098a99cf863e424b67d7c20fccafb514ed59bf09",
+    "archived_bytes": 191045,
+    "archived_sha256": "65ec2b903979908c7076f428098a99cf863e424b67d7c20fccafb514ed59bf09"
+  },
+  {
+    "path": "benchmarks/results/real-full-others-1cpu/yolox-nano-1cpu-512m/container.log",
+    "original_bytes": 358,
+    "original_sha256": "4b0b47a03d6f2a1110517253996e7128c67061c5a7888be6e0fe686cfebe3617",
+    "archived_bytes": 358,
+    "archived_sha256": "4b0b47a03d6f2a1110517253996e7128c67061c5a7888be6e0fe686cfebe3617"
+  },
+  {
+    "path": "benchmarks/results/real-full-others-1cpu/yolox-nano-1cpu-512m/exports/r1/report.json",
+    "original_bytes": 186400,
+    "original_sha256": "47b26d2b59ae7f128448b909447d0b9672bfd0c2dbb610bd44182b4230eb87a2",
+    "archived_bytes": 186400,
+    "archived_sha256": "47b26d2b59ae7f128448b909447d0b9672bfd0c2dbb610bd44182b4230eb87a2"
+  },
+  {
+    "path": "benchmarks/results/real-full-others-1cpu/yolox-nano-1cpu-512m/run1.json",
+    "original_bytes": 186400,
+    "original_sha256": "47b26d2b59ae7f128448b909447d0b9672bfd0c2dbb610bd44182b4230eb87a2",
+    "archived_bytes": 186400,
+    "archived_sha256": "47b26d2b59ae7f128448b909447d0b9672bfd0c2dbb610bd44182b4230eb87a2"
+  },
+  {
+    "path": "benchmarks/results/real-full-others-1cpu/yolox-s-1cpu-512m/container.log",
+    "original_bytes": 358,
+    "original_sha256": "442a7f2899aae03e716e8a62509d657f7c5568d6b341219fffbfeebce3293832",
+    "archived_bytes": 358,
+    "archived_sha256": "442a7f2899aae03e716e8a62509d657f7c5568d6b341219fffbfeebce3293832"
+  },
+  {
+    "path": "benchmarks/results/real-full-others-1cpu/yolox-s-1cpu-512m/exports/r1/report.json",
+    "original_bytes": 188372,
+    "original_sha256": "888486b21b1bc1ef1af8b0bea72c100e6077ccfd6ee5cf2d0e4e08afe5baf875",
+    "archived_bytes": 188372,
+    "archived_sha256": "888486b21b1bc1ef1af8b0bea72c100e6077ccfd6ee5cf2d0e4e08afe5baf875"
+  },
+  {
+    "path": "benchmarks/results/real-full-others-1cpu/yolox-s-1cpu-512m/run1.json",
+    "original_bytes": 188372,
+    "original_sha256": "888486b21b1bc1ef1af8b0bea72c100e6077ccfd6ee5cf2d0e4e08afe5baf875",
+    "archived_bytes": 188372,
+    "archived_sha256": "888486b21b1bc1ef1af8b0bea72c100e6077ccfd6ee5cf2d0e4e08afe5baf875"
+  },
+  {
+    "path": "benchmarks/results/real-full-others-1cpu/yolox-tiny-1cpu-512m/container.log",
+    "original_bytes": 358,
+    "original_sha256": "b93fbd726e96f83de2056655f70450bd254b5f06b0781e7d2fece80339c8579a",
+    "archived_bytes": 358,
+    "archived_sha256": "b93fbd726e96f83de2056655f70450bd254b5f06b0781e7d2fece80339c8579a"
+  },
+  {
+    "path": "benchmarks/results/real-full-others-1cpu/yolox-tiny-1cpu-512m/exports/r1/report.json",
+    "original_bytes": 187788,
+    "original_sha256": "643fdd9997840ae19b4b4ec2995bbb41bb5f4fa6fa529b490e9b37546941e9e9",
+    "archived_bytes": 187788,
+    "archived_sha256": "643fdd9997840ae19b4b4ec2995bbb41bb5f4fa6fa529b490e9b37546941e9e9"
+  },
+  {
+    "path": "benchmarks/results/real-full-others-1cpu/yolox-tiny-1cpu-512m/run1.json",
+    "original_bytes": 187788,
+    "original_sha256": "643fdd9997840ae19b4b4ec2995bbb41bb5f4fa6fa529b490e9b37546941e9e9",
+    "archived_bytes": 187788,
+    "archived_sha256": "643fdd9997840ae19b4b4ec2995bbb41bb5f4fa6fa529b490e9b37546941e9e9"
+  },
+  {
+    "path": "benchmarks/results/real-m-pilot/input-manifest.json",
+    "original_bytes": 3363,
+    "original_sha256": "6d4243f26126f389a3699f6f5a779b65eadb1a7e2211d06793e4aa681353becb",
+    "archived_bytes": 3178,
+    "archived_sha256": "1deb870e67dfa9553396108989a111a4a2d75c160d5240e0b7b636d75f411b99"
+  },
+  {
+    "path": "benchmarks/results/real-m-pilot/report.json",
+    "original_bytes": 62580,
+    "original_sha256": "de3a559c7b5209c72645d6f37b36bdc661f6281e68aafcc6749e003cdd02f04d",
+    "archived_bytes": 61833,
+    "archived_sha256": "e87ff02220810833a79402171ad547633157d22efb7e0a1006be9c085c094ff3"
+  },
+  {
+    "path": "benchmarks/results/real-m-pilot/yolox-m-1cpu-512m/container.log",
+    "original_bytes": 358,
+    "original_sha256": "f024f146304850060db66961dd2372a9a87cb2ca43ea2e0fe63845b515be5284",
+    "archived_bytes": 358,
+    "archived_sha256": "f024f146304850060db66961dd2372a9a87cb2ca43ea2e0fe63845b515be5284"
+  },
+  {
+    "path": "benchmarks/results/real-m-pilot/yolox-m-1cpu-512m/exports/r1/report.json",
+    "original_bytes": 8873,
+    "original_sha256": "74a47a855736bfe46f7b98ce2925ec8c364bd98f4872c2e878db69fd4567f2a5",
+    "archived_bytes": 8873,
+    "archived_sha256": "74a47a855736bfe46f7b98ce2925ec8c364bd98f4872c2e878db69fd4567f2a5"
+  },
+  {
+    "path": "benchmarks/results/real-m-pilot/yolox-m-1cpu-512m/run1.json",
+    "original_bytes": 8873,
+    "original_sha256": "74a47a855736bfe46f7b98ce2925ec8c364bd98f4872c2e878db69fd4567f2a5",
+    "archived_bytes": 8873,
+    "archived_sha256": "74a47a855736bfe46f7b98ce2925ec8c364bd98f4872c2e878db69fd4567f2a5"
+  },
+  {
+    "path": "benchmarks/results/real-m-pilot/yolox-m-2cpu-1g/container.log",
+    "original_bytes": 358,
+    "original_sha256": "40ac693345730a66f0c343aefc97c0b9b836b237b47c0c06f5bc94a3a66be2cf",
+    "archived_bytes": 358,
+    "archived_sha256": "40ac693345730a66f0c343aefc97c0b9b836b237b47c0c06f5bc94a3a66be2cf"
+  },
+  {
+    "path": "benchmarks/results/real-m-pilot/yolox-m-2cpu-1g/exports/r1/report.json",
+    "original_bytes": 8915,
+    "original_sha256": "e195770e7b168f061f35b2ceeb2d5ded5b245ec3138d687c564bb16fc3e4afee",
+    "archived_bytes": 8915,
+    "archived_sha256": "e195770e7b168f061f35b2ceeb2d5ded5b245ec3138d687c564bb16fc3e4afee"
+  },
+  {
+    "path": "benchmarks/results/real-m-pilot/yolox-m-2cpu-1g/run1.json",
+    "original_bytes": 8915,
+    "original_sha256": "e195770e7b168f061f35b2ceeb2d5ded5b245ec3138d687c564bb16fc3e4afee",
+    "archived_bytes": 8915,
+    "archived_sha256": "e195770e7b168f061f35b2ceeb2d5ded5b245ec3138d687c564bb16fc3e4afee"
+  },
+  {
+    "path": "benchmarks/results/real-pilot/input-manifest.json",
+    "original_bytes": 3368,
+    "original_sha256": "641de203f329eb95cb226c6efd90a3a4f00963ec529fd29dddcf91f543443e17",
+    "archived_bytes": 3183,
+    "archived_sha256": "3b5cbbac6feed8ca9f1d0c7e72f8f5a16762910cbb3975162baa9f17d7db23ec"
+  },
+  {
+    "path": "benchmarks/results/real-pilot/report.json",
+    "original_bytes": 42525,
+    "original_sha256": "f01f9946e5519e50db1179e54f6a04c9a243e2cb663ee84814a5b237491ef177",
+    "archived_bytes": 41948,
+    "archived_sha256": "829fdcba256b02d8971699ea13ff67180dfdaab447f3b121350fd12daf10b07c"
+  },
+  {
+    "path": "benchmarks/results/real-pilot/yolox-nano-1cpu-512m/container.log",
+    "original_bytes": 358,
+    "original_sha256": "0a4eaa42b6d28bae6096dca9417c2d302da0092790803e915ca1cadbe10d1efb",
+    "archived_bytes": 358,
+    "archived_sha256": "0a4eaa42b6d28bae6096dca9417c2d302da0092790803e915ca1cadbe10d1efb"
+  },
+  {
+    "path": "benchmarks/results/real-pilot/yolox-nano-1cpu-512m/exports/r1/report.json",
+    "original_bytes": 13903,
+    "original_sha256": "d5eceec7eb586457a9c63ab3851231d1bfefae50da524a460b773700450257ce",
+    "archived_bytes": 13903,
+    "archived_sha256": "d5eceec7eb586457a9c63ab3851231d1bfefae50da524a460b773700450257ce"
+  },
+  {
+    "path": "benchmarks/results/real-pilot/yolox-nano-1cpu-512m/run1.json",
+    "original_bytes": 13903,
+    "original_sha256": "d5eceec7eb586457a9c63ab3851231d1bfefae50da524a460b773700450257ce",
+    "archived_bytes": 13903,
+    "archived_sha256": "d5eceec7eb586457a9c63ab3851231d1bfefae50da524a460b773700450257ce"
+  },
+  {
+    "path": "benchmarks/runtime-environment.json",
+    "original_bytes": 789,
+    "original_sha256": "e536dd32f19693efea94dbd731f165a44147a20d969f8f0a32b6a9c17ab687a0",
+    "archived_bytes": 789,
+    "archived_sha256": "e536dd32f19693efea94dbd731f165a44147a20d969f8f0a32b6a9c17ab687a0"
+  },
+  {
+    "path": "benchmarks/vendor/provenance.json",
+    "original_bytes": 757,
+    "original_sha256": "d1c6ad2e157172d65681109b6e94733b5fa8bd8e2e16f01b1115e20424beac89",
+    "archived_bytes": 757,
+    "archived_sha256": "d1c6ad2e157172d65681109b6e94733b5fa8bd8e2e16f01b1115e20424beac89"
+  }
+]

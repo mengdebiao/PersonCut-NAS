@@ -1,0 +1,158 @@
+{
+  "date": "2026-12-27",
+  "timeZone": "Asia/Shanghai",
+  "passed": true,
+  "version": "0.0.1",
+  "deployedImage": "sha256:6acf30b332ba08e383d9d77f63694517f0360b77788f313adffda926cef49af7",
+  "url": "http://127.0.0.1:8090/clips",
+  "features": {
+    "defaultOrder": "desc",
+    "oneClickOrderSwitch": [
+      "desc",
+      "asc"
+    ],
+    "modalNavigation": [
+      "previous",
+      "next"
+    ],
+    "navigationFollowsFilters": [
+      "camera",
+      "day",
+      "q",
+      "order"
+    ],
+    "crossPageNavigation": true,
+    "edgeButtonsDisabled": true,
+    "currentPositionShown": true,
+    "playingStatePreserved": true,
+    "closedPlayerIgnoresPendingResponses": true,
+    "failedNavigationAllowsRetry": true,
+    "downloadFollowsCurrentClip": true
+  },
+  "coreTests": {
+    "passed": 32,
+    "subtestsPassed": 24,
+    "seconds": 9.85,
+    "realModelSmokeEnabled": true
+  },
+  "staticChecks": [
+    "ruff",
+    "JavaScript syntax",
+    "git diff --check"
+  ],
+  "candidateFixture": {
+    "recordings": 64,
+    "clips": 54,
+    "tasks": 60,
+    "sources": 3
+  },
+  "browserSuitesPassed": 8,
+  "browsers": [
+    {
+      "browser": "chrome",
+      "version": "159.0.8154.113",
+      "candidate": {
+        "clips": 54,
+        "navigationAndSortingCases": 9,
+        "navigationCases": [
+          "default newest-first and one-click oldest-first reset pagination",
+          "filter combinations survive sorting and govern dialog navigation",
+          "next and previous switch real videos without closing the dialog",
+          "next and previous cross the 24-item page boundary",
+          "last clip, one-result and empty-result boundaries",
+          "closing a pending switch prevents stale responses from reopening the player",
+          "a failed switch preserves the current clip and allows retry",
+          "task details hide clip navigation controls",
+          "desktop/mobile light/dark toolbar and player controls fit"
+        ],
+        "layouts": 6,
+        "flowCases": 21,
+        "routeCases": 10,
+        "basicUiPassed": true,
+        "pageErrors": [],
+        "http5xx": []
+      },
+      "production": {
+        "clips": 5,
+        "executedCases": 8,
+        "candidateOnlyCrossPageCases": 1,
+        "layouts": 6,
+        "pageErrors": [],
+        "http5xx": []
+      }
+    },
+    {
+      "browser": "webkit",
+      "version": "27.2",
+      "candidate": {
+        "clips": 54,
+        "navigationAndSortingCases": 9,
+        "navigationCases": [
+          "default newest-first and one-click oldest-first reset pagination",
+          "filter combinations survive sorting and govern dialog navigation",
+          "next and previous switch real videos without closing the dialog",
+          "next and previous cross the 24-item page boundary",
+          "last clip, one-result and empty-result boundaries",
+          "closing a pending switch prevents stale responses from reopening the player",
+          "a failed switch preserves the current clip and allows retry",
+          "task details hide clip navigation controls",
+          "desktop/mobile light/dark toolbar and player controls fit"
+        ],
+        "layouts": 6,
+        "flowCases": 21,
+        "routeCases": 10,
+        "basicUiPassed": true,
+        "pageErrors": [],
+        "http5xx": []
+      },
+      "production": {
+        "clips": 5,
+        "executedCases": 8,
+        "candidateOnlyCrossPageCases": 1,
+        "layouts": 6,
+        "pageErrors": [],
+        "http5xx": []
+      }
+    }
+  ],
+  "deployment": {
+    "healthy": true,
+    "unpaused": true,
+    "activeTask": null,
+    "integrity": {
+      "other_containers_unchanged": true,
+      "volumes_unchanged": true,
+      "media_hashes_unchanged": true,
+      "clips_unchanged": true,
+      "settings_unchanged": true,
+      "stats_unchanged": true,
+      "mounts_unchanged": true,
+      "idle_and_unpaused": true,
+      "ready_and_version": true,
+      "correct_image": true,
+      "code_matches": true,
+      "source_configuration_unchanged": true,
+      "source_only_runtime_changes_expected": true
+    },
+    "mediaFilesHashed": 20,
+    "otherContainersPreserved": 41,
+    "volumesPreserved": 60,
+    "sourceRuntimeChange": "only last_scan advanced during normal automatic scanning"
+  },
+  "cleanup": {
+    "temporaryContainerAndFixtureRemoved": true,
+    "temporaryBuildContextRemoved": true,
+    "duplicateScreenshotsRemoved": 12,
+    "screenshotsRetained": 2,
+    "privateEvidenceBytes": 1303526,
+    "globalPruneUsed": false,
+    "buildContextTransferredKB": 151.59,
+    "modelDownloadsOrFfmpegRebuild": false
+  },
+  "scope": "Mac Docker; installed Google Chrome and Playwright WebKit; isolated short-video regression plus read-only production checks",
+  "limitations": [
+    "NAS/AMD64 hardware, multi-day load and system fault injection not repeated in this change",
+    "Historical long-recording and model-selection benchmarks not repeated",
+    "Cross-page production navigation tested in the isolated 54-clip fixture because production contains 5 clips"
+  ]
+}

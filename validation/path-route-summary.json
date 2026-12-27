@@ -1,0 +1,161 @@
+{
+  "date": "2026-12-27",
+  "timeZone": "Asia/Shanghai",
+  "passed": true,
+  "deployedImage": "sha256:056c4904c3b496883838d6f91e37551a365499dad0f6d0532e4843406f31460e",
+  "paths": {
+    "workbench": "/",
+    "clips": "/clips",
+    "settings": "/settings"
+  },
+  "legacyFragmentsConvertAutomatically": true,
+  "hostTests": {
+    "passed": true,
+    "tests": 27,
+    "subtests": 8,
+    "seconds": 8.97
+  },
+  "runtimeTests": {
+    "passed": true,
+    "tests": 27,
+    "subtests": 8,
+    "seconds": 11.15
+  },
+  "browserSuites": 8,
+  "routingCases": 20,
+  "fullFlowCases": 42,
+  "productionRoutingCases": 18,
+  "browsers": [
+    {
+      "browser": "chrome",
+      "version": "159.0.8154.113",
+      "passed": true,
+      "routingCases": [
+        {
+          "name": "direct / access and refresh preserve the selected page",
+          "passed": true
+        },
+        {
+          "name": "direct /clips access and refresh preserve the selected page",
+          "passed": true
+        },
+        {
+          "name": "direct /settings access and refresh preserve the selected page",
+          "passed": true
+        },
+        {
+          "name": "navigation uses clean paths and back/forward without duplicate history entries",
+          "passed": true
+        },
+        {
+          "name": "legacy workbench bookmarks convert to a clean address",
+          "passed": true
+        },
+        {
+          "name": "legacy clips bookmarks convert to a clean address",
+          "passed": true
+        },
+        {
+          "name": "legacy settings bookmarks convert to a clean address",
+          "passed": true
+        },
+        {
+          "name": "legacy conversion retains query parameters",
+          "passed": true
+        },
+        {
+          "name": "unsaved rule edits survive history navigation without changing the database",
+          "passed": true
+        },
+        {
+          "name": "login and session recovery preserve the bookmarked path",
+          "passed": true
+        }
+      ],
+      "fullFlowCases": 21,
+      "productionRoutingCases": 9,
+      "pageErrors": [],
+      "http5xx": []
+    },
+    {
+      "browser": "webkit",
+      "version": "27.2",
+      "passed": true,
+      "routingCases": [
+        {
+          "name": "direct / access and refresh preserve the selected page",
+          "passed": true
+        },
+        {
+          "name": "direct /clips access and refresh preserve the selected page",
+          "passed": true
+        },
+        {
+          "name": "direct /settings access and refresh preserve the selected page",
+          "passed": true
+        },
+        {
+          "name": "navigation uses clean paths and back/forward without duplicate history entries",
+          "passed": true
+        },
+        {
+          "name": "legacy workbench bookmarks convert to a clean address",
+          "passed": true
+        },
+        {
+          "name": "legacy clips bookmarks convert to a clean address",
+          "passed": true
+        },
+        {
+          "name": "legacy settings bookmarks convert to a clean address",
+          "passed": true
+        },
+        {
+          "name": "legacy conversion retains query parameters",
+          "passed": true
+        },
+        {
+          "name": "unsaved rule edits survive history navigation without changing the database",
+          "passed": true
+        },
+        {
+          "name": "login and session recovery preserve the bookmarked path",
+          "passed": true
+        }
+      ],
+      "fullFlowCases": 21,
+      "productionRoutingCases": 9,
+      "pageErrors": [],
+      "http5xx": []
+    }
+  ],
+  "productionVerification": {
+    "passed": true,
+    "healthy": true,
+    "productionDataUnchanged": true,
+    "recordingMountReadOnly": true,
+    "files": 5,
+    "clips": 5,
+    "preservedHashes": 20,
+    "otherContainersUnchanged": 41,
+    "volumesUnchanged": 60,
+    "resourcesUnchanged": true,
+    "versionedAssetsMatchSource": true,
+    "directPagePathsReady": true,
+    "rangeAndThumbnailChecks": 5
+  },
+  "cleanup": {
+    "passed": true,
+    "temporaryContainersRemoved": true,
+    "temporaryDatabaseAndExportsRemoved": true,
+    "removedDuplicateScreenshots": 6,
+    "removedScreenshotBytes": 4239425,
+    "retainedScreenshots": 6,
+    "removedPrivateBuildCacheRecords": 3,
+    "unrelatedCachesPreserved": true
+  },
+  "previousUiCoverageReport": "validation/ui-flow-summary.json",
+  "remainingLimitations": [
+    "NAS/AMD64真机、长期大规模与系统性故障注入仍未实测"
+  ]
+}
