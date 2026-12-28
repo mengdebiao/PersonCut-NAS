@@ -51,16 +51,21 @@ try {
     await cancel.click();await expect(dialog).toBeHidden();await expect(trigger(source.id)).toBeFocused();
     assert.equal(result.deletes.length, count);await unchanged();
   });
-  await test('Escape, close, backdrop and default Enter dismiss without sending DELETE', async () => {
+  await test('Escape, close and default Enter dismiss without sending DELETE', async () => {
     await go();const count = result.deletes.length;
-    for (const method of ['Escape', 'close', 'backdrop', 'Enter']) {
+    for (const method of ['Escape', 'close', 'Enter']) {
       await open();
       if (method === 'close') await page.locator('#confirm-close').click();
-      else if (method === 'backdrop') await page.mouse.click(2, 2);
       else await page.keyboard.press(method);
       await expect(dialog).toBeHidden();await expect(trigger(source.id)).toBeFocused();
     }
     assert.equal(result.deletes.length, count);await unchanged();
+  });
+  await test('backdrop keeps confirmation open without removing a source', async () => {
+    await go();const count = result.deletes.length;await open();
+    await page.mouse.click(2, 2);await expect(dialog).toBeVisible();
+    assert.equal(result.deletes.length, count);await unchanged();
+    await cancel.click();await expect(dialog).toBeHidden();await expect(trigger(source.id)).toBeFocused();
   });
   await test('Tab and Shift+Tab keep keyboard focus inside the confirmation', async () => {
     await go();await open();

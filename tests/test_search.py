@@ -20,7 +20,7 @@ class SearchTests(unittest.TestCase):
                 clip_name = f"片段{index}.mp4" if index != 3 else "片段100%.mp4"
                 clip = dict(id=str(index), path=f"{index}.mp4", thumbnail=f"{index}.jpg", name=clip_name,
                             camera="A", start_at="2026-12-27T12:00:00.000", end_at="2026-12-27T12:00:01.000",
-                            start=0, end=1, duration=1, size=100, audio=1)
+                            start=0, end=1, duration=1, size=100, audio=1, targets=["person"])
                 store.finish_task(task["id"], [clip])
                 files.append(file)
                 clips.append(clip)

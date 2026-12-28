@@ -102,7 +102,7 @@ try {
     await expect(button('scan_seconds', -1)).toBeEnabled();await expect(button('merge_seconds', 1)).toBeEnabled();
     await input('confidence').fill('0.3');await button('confidence', 1).click();await page.waitForTimeout(5250);
     await expect(input('confidence')).toHaveValue('0.35');
-    await page.getByRole('button', { name: '人物片段', exact: true }).click();await page.locator('#clip-day').waitFor();
+    await page.getByRole('button', { name: '目标片段', exact: true }).click();await page.locator('#clip-day').waitFor();
     await page.getByRole('button', { name: '录像设置', exact: true }).click();await page.locator('#settings-form').waitFor();
     await expect(input('confidence')).toHaveValue('0.35');await expect(button('confidence', 1)).toBeEnabled();
   });

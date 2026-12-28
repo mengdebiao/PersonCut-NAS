@@ -83,7 +83,7 @@ def fixture_run(container, output):
     completed = wait(
         lambda: t if (t := request("/tasks/" + good["id"]))["status"] == "completed" else None, 600
     )
-    assert completed["person_frames"] > 0
+    assert completed["target_frames"] > 0
     smart = request("/clips")["items"]
     assert smart
     cross = next(
@@ -116,7 +116,7 @@ def fixture_run(container, output):
     ]["task_id"]
     fine = wait(lambda: t if (t := request("/tasks/" + new))["status"] == "completed" else None, 600)
     assert fine["reviewed_frames"] == fine["frames"]
-    assert fine["person_frames"] > 0
+    assert fine["target_frames"] > 0
     report["checks"].append("fine M processes every sampled frame and replaces generation")
     request("/tasks/" + bad["id"] + "/retry", "POST")
     failed = wait(lambda: t if (t := request("/tasks/" + bad["id"]))["status"] == "failed" else None, 400)

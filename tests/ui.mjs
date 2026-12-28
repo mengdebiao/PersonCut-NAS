@@ -66,7 +66,7 @@ try {
     await page.getByRole('button',{name:'保存规则',exact:true}).click();
     await page.getByRole('status').filter({hasText:'处理规则已保存'}).waitFor();
   }
-  await page.getByRole('button',{name:'人物片段',exact:true}).click();
+  await page.getByRole('button',{name:'目标片段',exact:true}).click();
   await page.locator('#clip-day').waitFor();
   const clipResponse=await context.request.get(base+'/api/clips?limit=24');
   assert.ok(clipResponse.ok());

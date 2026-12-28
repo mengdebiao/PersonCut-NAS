@@ -71,11 +71,30 @@ def test_unmounted_clip_directory_cannot_be_served(storage):
     (outside / "clip.mp4").write_bytes(b"outside mounted storage")
     clip = dict(id="outside", path="clip.mp4", thumbnail="clip.jpg", name="clip.mp4", camera="00",
                 start_at="2026-12-27T12:00:00.000", end_at="2026-12-27T12:00:01.000",
-                start=0, end=1, duration=1, size=10, audio=False)
+                start=0, end=1, duration=1, size=10, audio=False, targets=["person"])
     store.finish_task(task["id"], [clip])
     with store.db() as db:
         db.execute("UPDATE clips SET output_root=? WHERE id=?", (str(outside), clip["id"]))
     assert client.get("/api/clips/outside/video").status_code == 404
+
+
+def test_thumbnail_cannot_escape_application_thumbnail_directory(storage):
+    root, client, store, runtime = storage
+    source = add(client).json()
+    file = store.observe_file(source["id"], "sample.mp4", root / "camera/sample.mp4", 10, 1, 0)
+    task = store.enqueue(file["id"])
+    data = runtime.config.data
+    (data / "thumbnails").mkdir()
+    (data / "private.jpg").write_bytes(b"private application data")
+    (data / "thumbnails/escape.jpg").symlink_to(data / "private.jpg")
+    clip = dict(id="escape", path="clip.mp4", thumbnail="thumbnails/escape.jpg", name="clip.mp4", camera="00",
+                start_at="2026-12-27T12:00:00.000", end_at="2026-12-27T12:00:01.000",
+                start=0, end=1, duration=1, size=10, audio=False, targets=["person"])
+    store.finish_task(task["id"], [clip])
+    for value in ["thumbnails/escape.jpg", "thumbnails/../private.jpg", "private.jpg", str(data / "private.jpg")]:
+        with store.db() as db:
+            db.execute("UPDATE clips SET thumbnail=? WHERE id=?", (value, clip["id"]))
+        assert client.get("/api/clips/escape/thumbnail").status_code == 404
 
 
 def test_source_outside_current_mount_can_be_reconfigured(storage):
@@ -99,8 +118,8 @@ def test_output_symlink_replacement_keeps_original_and_rejects_playback(storage)
     stat = path.stat()
     file = store.observe_file(source["id"], path.name, str(path), stat.st_size, stat.st_mtime_ns, 0)
     store.enqueue(file["id"])
-    runtime.analyzer = SimpleNamespace(analyze=lambda *args: dict(
-        frames=2, reviewed_frames=1, person_frames=1, segments=[(0, 1)]))
+    runtime.analyzer = SimpleNamespace(analyze=lambda *args, **kwargs: dict(
+        frames=2, reviewed_frames=1, target_frames=1, target_times={"person": [0]}, segments=[(0, 1)]))
     runtime.process(store.claim_task())
     clip = store.list_clips()["items"][0]
     (root / "test").rename(root / "previous-test")
@@ -139,8 +158,8 @@ def test_output_snapshot_playback_and_cleanup_survive_destination_change(storage
     response = client.put("/api/sources/" + source["id"], json=dict(name="门口", camera="00", path="/camera",
                                                                   output_path="/new"))
     assert response.status_code == 200, response.text
-    runtime.analyzer = SimpleNamespace(analyze=lambda *args: dict(
-        frames=2, reviewed_frames=1, person_frames=1, person_times=[0], segments=[(0, 1)]))
+    runtime.analyzer = SimpleNamespace(analyze=lambda *args, **kwargs: dict(
+        frames=2, reviewed_frames=1, target_frames=1, target_times={"person": [0]}, segments=[(0, 1)]))
     runtime.process(store.claim_task())
     assert store.get_task(queued["id"])["status"] == "completed"
     old = store.list_clips()["items"][0]
@@ -148,6 +167,7 @@ def test_output_snapshot_playback_and_cleanup_survive_destination_change(storage
     assert client.get(f"/api/clips/{old['id']}/video").status_code == 200
     assert client.get(f"/api/clips/{old['id']}/thumbnail").status_code == 200
     assert client.get(f"/api/clips/{old['id']}/download").status_code == 200
+    assert all(path.suffix == ".mp4" for path in (root / "test").rglob("*") if path.is_file())
     # A changed destination generates its own identity instead of repointing the old clip.
     store.set_settings(store.settings() | {"delete_originals": False})
     store.enqueue(file["id"], force=True)
@@ -160,6 +180,7 @@ def test_output_snapshot_playback_and_cleanup_survive_destination_change(storage
     restarted = TestClient(create_app(runtime.config))
     try:
         assert restarted.get(f"/api/clips/{old['id']}/video").status_code == 200
+        assert restarted.get(f"/api/clips/{old['id']}/thumbnail").status_code == 200
     finally:
         restarted.close()
     # The first cleanup is superseded by reprocessing: it cannot delete the source.
@@ -177,8 +198,8 @@ def test_cleanup_uses_snapshotted_output_not_current_source(storage):
     file = store.observe_file(source["id"], path.name, str(path), stat.st_size, stat.st_mtime_ns, 0)
     store.set_settings(store.settings() | {"delete_originals": True})
     store.enqueue(file["id"])
-    runtime.analyzer = SimpleNamespace(analyze=lambda *args: dict(
-        frames=2, reviewed_frames=1, person_frames=1, segments=[(0, 1)]))
+    runtime.analyzer = SimpleNamespace(analyze=lambda *args, **kwargs: dict(
+        frames=2, reviewed_frames=1, target_frames=1, target_times={"person": [0]}, segments=[(0, 1)]))
     runtime.process(store.claim_task())
     assert client.put("/api/sources/" + source["id"], json=dict(name="门口", camera="00", path="/camera",
                                                              output_path="/new")).status_code == 200

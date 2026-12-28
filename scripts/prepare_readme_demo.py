@@ -29,7 +29,7 @@ def main():
     subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=10",
                     "-f", "lavfi", "-i", "sine=frequency=440", "-t", "3", "-c:v", "libx264",
                     "-c:a", "aac", str(sample)], check=True)
-    exporter = Exporter(storage / "clips")
+    exporter = Exporter(storage / "clips", work / "data")
     for camera, folder, name in (("00", "entrance", "门口摄像头"), ("01", "hall", "走廊摄像头")):
         source = store.save_source(dict(name=name, camera=camera, path="/storage/camera/" + folder,
                                         output_path="/storage/clips", enabled=True, recursive=True))
@@ -44,11 +44,12 @@ def main():
             store.update_media(file["id"], 3, "filename", "demo")
             task = store.enqueue(file["id"])
             if index < 3:
-                clip = exporter.export(path, camera, clock, (0, 2), camera + str(index), lambda: None)
-                store.update_task(task["id"], analysis=dict(frames=3, person_frames=2, reviewed_frames=2,
-                                                           segments=[(0, 2)]), frames=3, person_frames=2,
+                clip = exporter.export(path, camera, clock, (0, 2), camera + str(index), lambda: None,
+                                       thumbnail_time=1)
+                store.update_task(task["id"], analysis=dict(frames=3, target_frames=2, target_times={"person": [1, 2]}, reviewed_frames=2,
+                                                           segments=[(0, 2)]), frames=3, target_frames=2,
                                   reviewed_frames=2)
-                store.finish_task(task["id"], [clip | {"output_root": "/storage/clips"}])
+                store.finish_task(task["id"], [clip | {"output_root": "/storage/clips", "targets": ["person"]}])
     store.event("info", "演示环境：页面数据和预览视频全部为合成素材")
     print("Prepared synthetic demo: 2 sources, 8 files, 6 clips, 2 queued tasks")
 

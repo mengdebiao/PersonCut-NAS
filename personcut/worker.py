@@ -10,6 +10,7 @@ from .logic import recording_clock
 from .media import Exporter, Interrupted, fingerprint, probe
 from .paths import output_root
 from .scanner import Scanner, allowed_path
+from .targets import TARGETS
 
 logger = logging.getLogger("personcut")
 
@@ -26,11 +27,12 @@ class Runtime:
         self.duration_reader = DurationReader(store, config.roots, self.stop_event)
         self.threads = []
         self.worker_error = None
+        self.cleanup_error = None
 
     def start(self):
         self.store.recover()
         for target, name in [(self.work, "processor"), (self.scan_loop, "scanner"),
-                             (self.duration_loop, "duration-reader")]:
+                             (self.duration_loop, "duration-reader"), (self.cleanup_loop, "original-cleaner")]:
             thread = threading.Thread(target=target, name=name, daemon=True)
             thread.start()
             self.threads.append(thread)
@@ -72,15 +74,23 @@ class Runtime:
                 task = None if self.store.paused() else self.store.claim_task()
                 if task:
                     self.process(task)
-                    self.cleanup_originals()
                     continue
-                self.cleanup_originals()
                 self.worker_error = None
             except Exception as exc:
                 self.worker_error = str(exc)
                 logger.exception("后台调度异常")
             self.wake.wait(1)
             self.wake.clear()
+
+    def cleanup_loop(self):
+        while not self.stop_event.is_set():
+            try:
+                self.cleanup_originals()
+                self.cleanup_error = None
+            except Exception as exc:
+                self.cleanup_error = str(exc)
+                logger.exception("原片清理调度异常")
+            self.stop_event.wait(1)
 
     def process(self, task):
         task_id, snapshot, rules = task["id"], task["snapshot"], task["rules"]
@@ -115,23 +125,23 @@ class Runtime:
                 task_id,
             )
 
-            def progress(frames, reviewed, person):
+            def progress(frames, reviewed, detected):
                 self.store.update_task(
                     task_id,
                     stage="analyzing",
                     frames=frames,
                     reviewed_frames=reviewed,
-                    person_frames=person,
+                    target_frames=detected,
                     progress=min(0.8, 0.8 * frames / (info["duration"] * rules["sample_fps"])),
                 )
 
             self.store.update_task(task_id, stage="analyzing")
-            result = self.analyzer.analyze(path, info["duration"], rules, check, progress)
+            result = self.analyzer.analyze(path, info["duration"], rules, check, progress, targets=snapshot["targets"])
             self.store.update_task(task_id, analysis=result, stage="exporting", progress=0.8)
             unchanged()
             check()
             destination = output_root(self.config, snapshot["output_path"])
-            exporter = Exporter(destination)
+            exporter = Exporter(destination, self.config.data)
             identity = hashlib.sha256(
                 (
                     task["file_id"] + digest + snapshot["camera"] + clock.isoformat() + "h264-aac-crf23-v1"
@@ -142,8 +152,15 @@ class Runtime:
             for i, segment in enumerate(result["segments"]):
                 check()
                 unchanged()
-                clip = exporter.export(path, snapshot["camera"], clock, segment, identity, check)
-                clips.append(clip | {"output_root": str(destination)})
+                detected = [target for target in TARGETS if any(
+                    segment[0] <= hit <= segment[1] for hit in result["target_times"].get(target, [])
+                )]
+                hits = sorted({hit for target in detected for hit in result["target_times"][target]
+                               if segment[0] <= hit <= segment[1]})
+                thumbnail_time = hits[len(hits) // 2] - segment[0] if hits else rules["before_seconds"]
+                clip = exporter.export(path, snapshot["camera"], clock, segment, identity, check,
+                                       thumbnail_time=thumbnail_time)
+                clips.append(clip | {"output_root": str(destination), "targets": detected})
                 self.store.update_task(task_id, progress=0.8 + 0.19 * (i + 1) / len(result["segments"]))
             unchanged()
             check()
@@ -159,6 +176,7 @@ class Runtime:
         if not self.scanner.lock.acquire(blocking=False):
             return
         try:
-            clean_original(self.store, self.config, self.stop_event, now)
+            with self.store.task_guard:
+                clean_original(self.store, self.config, self.stop_event, now)
         finally:
             self.scanner.lock.release()

@@ -22,7 +22,7 @@ class CascadeWindow:
         item = dict(index=index, tiny=tiny_hit, payload=payload, high=None, selected=False)
         probe = self.probe_every > 0 and index % self.probe_every == 0
         if probe:
-            item["high"] = bool(high(payload))
+            item["high"] = high(payload)
         if tiny_hit or (probe and item["high"]):
             self.active_until = max(self.active_until, index + self.radius)
             for old in self.pending:
@@ -36,8 +36,8 @@ class CascadeWindow:
     @staticmethod
     def _finish(item, high):
         if item["selected"] and item["high"] is None:
-            item["high"] = bool(high(item["payload"]))
-        return item["index"], bool(item["tiny"] or item["high"])
+            item["high"] = high(item["payload"])
+        return item["index"], item["tiny"] | (item["high"] or frozenset())
 
     def finish(self, high):
         result = [self._finish(item, high) for item in self.pending]

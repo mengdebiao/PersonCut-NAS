@@ -17,7 +17,9 @@
     "test:ui:cleanup": "node tests/ui-original-cleanup.mjs",
     "test:ui:login": "node tests/ui-login-layout.mjs",
     "test:ui:storage": "node tests/ui-storage-paths.mjs",
-    "test:ui:duration": "node tests/ui-duration.mjs"
+    "test:ui:duration": "node tests/ui-duration.mjs",
+    "test:ui:recheck": "node tests/ui-recheck.mjs",
+    "test:ui:targets": "node tests/ui-targets.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1"

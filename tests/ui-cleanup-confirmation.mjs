@@ -39,17 +39,24 @@ try {
     await expect(cancel).toBeFocused();await expect(accept).toBeDisabled();await expect(ack).not.toBeChecked();
     assert.deepEqual(result.nativeDialogs, []);await cancel.click();await expect(dialog).toBeHidden();await expect(toggle()).not.toBeChecked();await unchanged();
   });
-  await test('cancel Escape close backdrop and default Enter keep cleanup disabled', async () => {
+  await test('cancel Escape close and default Enter keep cleanup disabled', async () => {
     await go();
-    for (const method of ['cancel', 'Escape', 'close', 'backdrop', 'Enter']) {
+    for (const method of ['cancel', 'Escape', 'close', 'Enter']) {
       await open();
       if (method === 'cancel') await cancel.click();
       else if (method === 'close') await page.locator('#cleanup-confirm-close').click();
-      else if (method === 'backdrop') await page.mouse.click(2, 2);
       else await page.keyboard.press(method);
       await expect(dialog).toBeHidden();await expect(toggle()).not.toBeChecked();await expect(toggle()).toBeFocused();
     }
     await unchanged();
+  });
+  await test('backdrop keeps the warning and acknowledgement without enabling cleanup', async () => {
+    await go();await open();await page.mouse.click(2, 2);
+    await expect(dialog).toBeVisible();await expect(accept).toBeDisabled();
+    await ack.check();await page.mouse.click(2, 2);
+    await expect(dialog).toBeVisible();await expect(ack).toBeChecked();await expect(accept).toBeEnabled();
+    await expect(toggle()).not.toBeChecked();await unchanged();
+    await cancel.click();await expect(dialog).toBeHidden();await expect(toggle()).not.toBeChecked();
   });
   await test('acknowledgement gates confirmation and keyboard focus stays in the dialog', async () => {
     await go();await open();

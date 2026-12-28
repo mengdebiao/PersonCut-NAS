@@ -18,9 +18,9 @@ class CoreTests(unittest.TestCase):
 
             def high(frame):
                 reviewed.append(frame)
-                return frame in (3, 5, 6)
+                return frozenset({"person"} if frame in (3, 5, 6) else set())
 
-            detected.extend(window.push(i, False, i, high))
+            detected.extend(window.push(i, frozenset(), i, high))
         detected.extend(window.finish(high))
         self.assertEqual([i for i, hit in detected if hit], [3, 5, 6])
         self.assertEqual(sorted(reviewed), [0, 3, 4, 5, 6, 7, 10])
@@ -35,10 +35,10 @@ class CoreTests(unittest.TestCase):
 
         def high(i):
             calls.append(i)
-            return i == 2
+            return frozenset({"person"} if i == 2 else set())
 
         for i in range(9):
-            result.extend(w.push(i, i == 4, i, high))
+            result.extend(w.push(i, frozenset({"person"} if i == 4 else set()), i, high))
         result.extend(w.finish(high))
         self.assertEqual(calls, [2, 3, 4, 5, 6])
         self.assertEqual([i for i, hit in result if hit], [2, 4])
@@ -64,15 +64,15 @@ class CoreTests(unittest.TestCase):
 
                 def detect(i, calls=called, values=high):
                     calls.append(i)
-                    return values[i]
+                    return frozenset({"person"} if values[i] else set())
 
                 for i in range(31):
-                    result.extend(window.push(i, low[i], i, detect))
+                    result.extend(window.push(i, frozenset({"person"} if low[i] else set()), i, detect))
                 result.extend(window.finish(detect))
                 self.assertEqual(set(called), selected)
                 self.assertEqual(len(called), len(selected))
                 self.assertEqual(
-                    [hit for _, hit in result], [low[i] or i in selected and high[i] for i in range(31)]
+                    [bool(hit) for _, hit in result], [low[i] or i in selected and high[i] for i in range(31)]
                 )
 
     def test_concurrent_requests_create_and_claim_one_task(self):
@@ -222,6 +222,7 @@ class CoreTests(unittest.TestCase):
                 duration=1.9,
                 size=123,
                 audio=True,
+                targets=["person"],
             )
             s.finish_task(task["id"], [clip])
             self.assertEqual(s.list_clips(day="2026-10-28")["total"], 1)
@@ -251,6 +252,7 @@ class CoreTests(unittest.TestCase):
                 duration=1,
                 size=1,
                 audio=True,
+                targets=["person"],
             )
             s.finish_task(task["id"], [clip])
             self.assertEqual(s.list_clips(day="2026-10-28")["total"], 1)

@@ -428,7 +428,7 @@ try {
     await page.locator('#toggle-pause').click();
     await expect.poll(async () => (await request('/tasks/' + id)).status, { timeout: 120000 }).toBe('completed');
     const task = await request('/tasks/' + id);
-    assert.ok(task.person_frames > 0 && task.analysis.segments.length > 0);
+    assert.ok(task.target_frames > 0 && task.analysis.segments.length > 0);
     await taskFilter('completed');
     await page.locator(`[data-task="${id}"]`).click();
     await expect(page.locator('#player-detail')).toContainText('人物采样时间点');

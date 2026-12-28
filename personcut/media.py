@@ -132,12 +132,20 @@ def atomic_json(path, value):
     os.replace(temp, path)
 
 
-class Exporter:
-    def __init__(self, root):
-        self.root = Path(root).resolve()
-        self.root.mkdir(parents=True, exist_ok=True)
+def export_record_path(data, output):
+    key = hashlib.sha256(str(Path(output).absolute()).encode()).hexdigest()
+    return Path(data).resolve() / "export-records" / (key + ".json")
 
-    def export(self, source, camera, clock, interval, identity, check):
+
+class Exporter:
+    def __init__(self, root, data):
+        self.root = Path(root).resolve()
+        self.data = Path(data).resolve()
+        self.root.mkdir(parents=True, exist_ok=True)
+        (self.data / "export-records").mkdir(parents=True, exist_ok=True)
+        (self.data / "thumbnails").mkdir(parents=True, exist_ok=True)
+
+    def export(self, source, camera, clock, interval, identity, check, *, thumbnail_time):
         start, end = interval
         start_at, end_at, name, day = clip_identity(camera, clock, start, end)
         clip_id = hashlib.sha256(f"{identity}:{start:.6f}:{end:.6f}".encode()).hexdigest()[:32]
@@ -148,7 +156,7 @@ class Exporter:
         # Reserve ownership before creating video: a crash after rename can safely reuse it.
         path = directory / name
         for collision in range(1000):
-            manifest = path.with_suffix(".personcut.json")
+            manifest = export_record_path(self.data, path)
             owner = None
             if manifest.exists():
                 try:
@@ -163,10 +171,11 @@ class Exporter:
             raise RuntimeError("无法分配导出文件名")
         if owner != clip_id:
             atomic_json(manifest, dict(id=clip_id, state="reserved"))
-        thumb = path.with_suffix(".jpg")
+        thumb = self.data / "thumbnails" / (clip_id + ".jpg")
         temp = path.with_suffix(".mp4.part")
         thumbnail_temp = thumb.with_suffix(".jpg.part")
         metadata = None
+        old = {}
         if path.exists():
             try:
                 metadata = probe(path)
@@ -177,6 +186,7 @@ class Exporter:
                     metadata = None
             except (OSError, ValueError, RuntimeError):
                 metadata = None
+        encoded = metadata is None
         try:
             if metadata is None:
                 run_process(
@@ -239,7 +249,8 @@ class Exporter:
                     os.fsync(stream.fileno())
                 check()
                 os.replace(temp, path)
-            if not thumb.exists():
+            thumbnail_time = max(0, min(thumbnail_time, max(0, metadata["duration"] - 0.1)))
+            if encoded or not thumb.exists() or old.get("thumbnail_time") != thumbnail_time:
                 run_process(
                     [
                         "ffmpeg",
@@ -249,6 +260,8 @@ class Exporter:
                         "-y",
                         "-threads",
                         "1",
+                        "-ss",
+                        f"{thumbnail_time:.6f}",
                         "-i",
                         str(path),
                         "-frames:v",
@@ -270,7 +283,7 @@ class Exporter:
                 id=clip_id,
                 name=path.name,
                 path=str(path.relative_to(self.root)),
-                thumbnail=str(thumb.relative_to(self.root)),
+                thumbnail=str(thumb.relative_to(self.data)),
                 camera=camera,
                 start_at=start_at,
                 end_at=end_at,
@@ -280,7 +293,8 @@ class Exporter:
                 size=path.stat().st_size,
                 audio=metadata["audio"],
             )
-            atomic_json(manifest, clip | dict(state="complete", sha256=fingerprint(path)))
+            atomic_json(manifest, clip | dict(state="complete", sha256=fingerprint(path),
+                                             thumbnail_time=thumbnail_time))
             return clip
         finally:
             temp.unlink(missing_ok=True)

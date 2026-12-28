@@ -24,6 +24,7 @@ from . import __version__
 from .config import DEFAULTS, Config
 from .paths import StoragePaths, clip_path, writable_directory
 from .store import Store
+from .targets import Target, normalize_targets
 from .worker import Runtime
 
 
@@ -58,6 +59,12 @@ class SourceInput(BaseModel):
     enabled: bool = True
     recursive: bool = True
     rules: Rules | None = None
+    targets: list[Target] = Field(default_factory=lambda: ["person"], min_length=1, max_length=30)
+
+    @field_validator("targets")
+    @classmethod
+    def target_range(cls, value):
+        return normalize_targets(value)
 
     @field_validator("name", "camera", "path")
     @classmethod
@@ -259,6 +266,7 @@ def create_app(config=None):
                 numpy=np.__version__,
             ),
             worker_error=runtime.worker_error,
+            cleanup_error=runtime.cleanup_error,
         )
 
     @app.get("/api/settings")
@@ -401,8 +409,9 @@ def create_app(config=None):
         limit: int = Query(30, ge=1, le=200),
         offset: int = Query(0, ge=0),
         order: Literal["asc", "desc"] = "desc",
+        target: Target | None = None,
     ):
-        return store.list_clips(day.isoformat() if day else None, camera, q, limit, offset, order)
+        return store.list_clips(day.isoformat() if day else None, camera, q, limit, offset, order, target)
 
     @app.get("/api/clips/{clip_id}/navigation")
     def clip_navigation(
@@ -411,8 +420,9 @@ def create_app(config=None):
         camera: str | None = None,
         q: str = Query("", max_length=200),
         order: Literal["asc", "desc"] = "desc",
+        target: Target | None = None,
     ):
-        return store.clip_navigation(clip_id, day.isoformat() if day else None, camera, q, order)
+        return store.clip_navigation(clip_id, day.isoformat() if day else None, camera, q, order, target)
 
     def clip_file(clip_id, thumbnail=False, download=False):
         clip = store.get_clip(clip_id, include_inactive=True)

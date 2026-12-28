@@ -3,6 +3,7 @@
 import hashlib
 import json
 import sqlite3
+import threading
 import time
 import uuid
 from contextlib import contextmanager
@@ -10,6 +11,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from .config import DEFAULTS
+from .targets import normalize_targets
 
 
 def uid():
@@ -23,6 +25,7 @@ def contains_pattern(query):
 class Store:
     def __init__(self, path):
         self.path = Path(path)
+        self.task_guard = threading.RLock()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.db() as db:
             db.execute("PRAGMA journal_mode=WAL")
@@ -31,7 +34,7 @@ class Store:
             CREATE TABLE IF NOT EXISTS sources(id TEXT PRIMARY KEY, name TEXT NOT NULL, camera TEXT NOT NULL,
               path TEXT NOT NULL UNIQUE, enabled INTEGER NOT NULL, recursive INTEGER NOT NULL,
               rules TEXT, archived INTEGER NOT NULL DEFAULT 0, last_scan REAL, error TEXT,
-              output_path TEXT NOT NULL);
+              output_path TEXT NOT NULL, targets TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS files(id TEXT PRIMARY KEY, source_id TEXT NOT NULL REFERENCES sources(id),
               relative_path TEXT NOT NULL, path TEXT NOT NULL, size INTEGER NOT NULL, mtime_ns INTEGER NOT NULL,
               signature TEXT NOT NULL, stable_since REAL NOT NULL, seen_at REAL NOT NULL, missing INTEGER DEFAULT 0,
@@ -42,7 +45,7 @@ class Store:
             CREATE TABLE IF NOT EXISTS tasks(id TEXT PRIMARY KEY, file_id TEXT NOT NULL REFERENCES files(id),
               file_signature TEXT NOT NULL, snapshot TEXT NOT NULL, rules TEXT NOT NULL,
               status TEXT NOT NULL, stage TEXT NOT NULL DEFAULT 'waiting', progress REAL DEFAULT 0,
-              frames INTEGER DEFAULT 0, person_frames INTEGER DEFAULT 0, reviewed_frames INTEGER DEFAULT 0,
+              frames INTEGER DEFAULT 0, target_frames INTEGER DEFAULT 0, reviewed_frames INTEGER DEFAULT 0,
               attempts INTEGER DEFAULT 0, created_at REAL NOT NULL, started_at REAL, finished_at REAL,
               due_at REAL DEFAULT 0, cancel_requested INTEGER DEFAULT 0, error TEXT, analysis TEXT);
             CREATE INDEX IF NOT EXISTS tasks_queue ON tasks(status,due_at,created_at);
@@ -54,7 +57,7 @@ class Store:
               name TEXT NOT NULL, camera TEXT NOT NULL, start_at TEXT NOT NULL, end_at TEXT NOT NULL,
               start REAL NOT NULL, end REAL NOT NULL, duration REAL NOT NULL, size INTEGER NOT NULL,
               audio INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1, created_at REAL NOT NULL,
-              output_root TEXT NOT NULL);
+              output_root TEXT NOT NULL, targets TEXT NOT NULL);
             CREATE INDEX IF NOT EXISTS clips_dates ON clips(active,start_at,end_at);
             CREATE INDEX IF NOT EXISTS clips_camera ON clips(active,camera);
             CREATE INDEX IF NOT EXISTS clips_order ON clips(active,start_at,id);
@@ -67,7 +70,7 @@ class Store:
             CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL NOT NULL,
               level TEXT NOT NULL, message TEXT NOT NULL, task_id TEXT);
             """)
-            db.execute("INSERT OR IGNORE INTO metadata VALUES('schema_version','3')")
+            db.execute("INSERT OR IGNORE INTO metadata VALUES('schema_version','4')")
 
     @contextmanager
     def db(self):
@@ -106,6 +109,7 @@ class Store:
         self.event("info", "处理已暂停" if paused else "处理已继续")
 
     def save_source(self, source, source_id=None):
+        targets = normalize_targets(source.get("targets", ["person"]))
         with self.db() as db:
             db.execute("BEGIN IMMEDIATE")
             if source_id is None:
@@ -114,10 +118,10 @@ class Store:
                 ).fetchone()
                 source_id = archived[0] if archived else uid()
             db.execute(
-                """INSERT INTO sources(id,name,camera,path,enabled,recursive,rules,output_path) VALUES(?,?,?,?,?,?,?,?)
+                """INSERT INTO sources(id,name,camera,path,enabled,recursive,rules,output_path,targets) VALUES(?,?,?,?,?,?,?,?,?)
               ON CONFLICT(id) DO UPDATE SET name=excluded.name,camera=excluded.camera,path=excluded.path,
               enabled=excluded.enabled,recursive=excluded.recursive,rules=excluded.rules,
-              output_path=excluded.output_path,archived=0""",
+              output_path=excluded.output_path,targets=excluded.targets,archived=0""",
                 (
                     source_id,
                     source["name"],
@@ -127,6 +131,7 @@ class Store:
                     source["recursive"],
                     json.dumps(source.get("rules")) if source.get("rules") else None,
                     source["output_path"],
+                    json.dumps(targets),
                 ),
             )
         return self.get_source(source_id)
@@ -135,6 +140,7 @@ class Store:
     def _source(row):
         d = dict(row)
         d["rules"] = json.loads(d["rules"]) if d["rules"] else None
+        d["targets"] = json.loads(d["targets"])
         d["enabled"], d["recursive"] = bool(d["enabled"]), bool(d["recursive"])
         return d
 
@@ -222,13 +228,16 @@ class Store:
         return dict(row)
 
     def enqueue(self, file_id, force=False, rules=None):
-        with self.db() as db:
+        with self.task_guard, self.db() as db:
             db.execute("BEGIN IMMEDIATE")
             f = db.execute(
-                "SELECT f.*,s.camera,s.output_path FROM files f JOIN sources s ON s.id=f.source_id WHERE f.id=?", (file_id,)
+                "SELECT f.*,s.camera,s.output_path,s.targets FROM files f JOIN sources s ON s.id=f.source_id WHERE f.id=?", (file_id,)
             ).fetchone()
             if not f or f["missing"]:
                 raise ValueError("录像不存在或已离线")
+            if db.execute("SELECT 1 FROM original_cleanup WHERE file_id=? AND status='removing'",
+                          (file_id,)).fetchone():
+                raise ValueError("原片正在清理，暂时无法重新筛查")
             old = db.execute(
                 "SELECT status FROM tasks WHERE file_id=? AND file_signature=? ORDER BY created_at DESC LIMIT 1",
                 (file_id, f["signature"]),
@@ -244,6 +253,7 @@ class Store:
                 rules = self.settings() | (json.loads(source[0]) if source[0] else {})
             task_id = uid()
             snapshot = dict(f)
+            snapshot["targets"] = json.loads(snapshot["targets"])
             db.execute(
                 "INSERT INTO tasks(id,file_id,file_signature,snapshot,rules,status,created_at) VALUES(?,?,?,?,?,?,?)",
                 (
@@ -256,6 +266,8 @@ class Store:
                     time.time(),
                 ),
             )
+            db.execute("UPDATE original_cleanup SET status='superseded',error=NULL "
+                       "WHERE file_id=? AND status='pending'", (file_id,))
         return self.get_task(task_id)
 
     @staticmethod
@@ -276,7 +288,7 @@ class Store:
         return self._task(row)
 
     def claim_task(self, now=None):
-        with self.db() as db:
+        with self.task_guard, self.db() as db:
             db.execute("BEGIN IMMEDIATE")
             db.execute(
                 "UPDATE tasks SET status='cancelled',finished_at=? WHERE cancel_requested=1 AND status IN ('queued','retrying')",
@@ -296,8 +308,13 @@ class Store:
             )
         return self.get_task(row["id"])
 
+    def has_active_task(self, file_id):
+        with self.db() as db:
+            return db.execute("SELECT 1 FROM tasks WHERE file_id=? "
+                              "AND status IN ('queued','running','retrying')", (file_id,)).fetchone() is not None
+
     def update_task(self, task_id, **fields):
-        allowed = {"stage", "progress", "frames", "person_frames", "reviewed_frames", "analysis"}
+        allowed = {"stage", "progress", "frames", "target_frames", "reviewed_frames", "analysis"}
         if not fields or fields.keys() - allowed:
             raise ValueError("Invalid task update")
         if "analysis" in fields:
@@ -354,7 +371,8 @@ class Store:
         with self.db() as db:
             db.execute("BEGIN IMMEDIATE")
             task = db.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
-            current = db.execute("SELECT signature FROM files WHERE id=?", (task["file_id"],)).fetchone()
+            current = db.execute("SELECT signature,duration,duration_signature FROM files WHERE id=?",
+                                 (task["file_id"],)).fetchone()
             if task["cancel_requested"] or current[0] != task["file_signature"]:
                 db.execute(
                     "UPDATE tasks SET status='cancelled',stage='cancelled',finished_at=? WHERE id=?",
@@ -377,17 +395,23 @@ class Store:
                     "size",
                     "audio",
                     "output_root",
+                    "targets",
                 ]
-                clip = clip | {"output_root": json.loads(task["snapshot"])["output_path"]}
+                clip = clip | {"output_root": json.loads(task["snapshot"])["output_path"],
+                               "targets": json.dumps(normalize_targets(clip["targets"]))}
                 db.execute(
-                    """INSERT INTO clips(id,path,thumbnail,name,camera,start_at,end_at,start,end,duration,size,audio,output_root,file_id,task_id,created_at)
-                  VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET task_id=excluded.task_id,active=1,
-                  size=excluded.size,duration=excluded.duration,audio=excluded.audio,output_root=excluded.output_root""",
+                    """INSERT INTO clips(id,path,thumbnail,name,camera,start_at,end_at,start,end,duration,size,audio,output_root,targets,file_id,task_id,created_at)
+                  VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET task_id=excluded.task_id,active=1,
+                  size=excluded.size,duration=excluded.duration,audio=excluded.audio,output_root=excluded.output_root,targets=excluded.targets""",
                     (*[clip[k] for k in keys], task["file_id"], task_id, now),
                 )
+            analysis = task["analysis"]
+            if current["duration_signature"] == task["file_signature"] and current["duration"]:
+                analysis = json.dumps((json.loads(analysis) if analysis else {}) |
+                                      {"source_duration": current["duration"]})
             db.execute(
-                "UPDATE tasks SET status='completed',stage='done',progress=1,finished_at=?,error=NULL WHERE id=?",
-                (now, task_id),
+                "UPDATE tasks SET status='completed',stage='done',progress=1,finished_at=?,error=NULL,analysis=? WHERE id=?",
+                (now, analysis, task_id),
             )
             if cleanup and json.loads(task["rules"]).get("delete_originals", False):
                 snapshot = json.loads(task["snapshot"])
@@ -404,7 +428,7 @@ class Store:
                      cleanup["device"], cleanup["inode"], max(now, snapshot["mtime_ns"] / 1e9) + delay,
                      snapshot["size"], sum(c["size"] for c in clips)),
                 )
-        self.event("info", f"处理完成，导出 {len(clips)} 个人物片段", task_id)
+        self.event("info", f"处理完成，导出 {len(clips)} 个目标片段", task_id)
         return True
 
     def due_cleanup(self, now):
@@ -441,7 +465,7 @@ class Store:
             db.execute(
                 "UPDATE files SET missing=1 WHERE id=? AND signature=?", (job["file_id"], job["file_signature"]),
             )
-        self.event("info", "原片已清理，已验证的人物片段继续保留", task_id)
+        self.event("info", "原片已清理，已验证的目标片段继续保留", task_id)
 
     def fail_task(self, task_id, error, now=None):
         task = self.get_task(task_id)
@@ -485,16 +509,26 @@ class Store:
             )
 
     def retry_task(self, task_id):
+        with self.task_guard:
+            return self._retry_task(task_id)
+
+    def _retry_task(self, task_id):
         task = self.get_task(task_id)
         if task["status"] not in ("failed", "cancelled"):
             raise ValueError("仅可重试失败或取消的任务")
-        if self.get_file(task["file_id"])["signature"] != task["file_signature"]:
+        file = self.get_file(task["file_id"])
+        if file["missing"]:
+            raise ValueError("录像不存在或已离线")
+        if file["signature"] != task["file_signature"]:
             result = self.enqueue(task["file_id"], force=True)
             if result is None:
                 raise ValueError("此录像已有活动任务，无需重复重试")
             return result
         with self.db() as db:
             db.execute("BEGIN IMMEDIATE")
+            if db.execute("SELECT 1 FROM original_cleanup WHERE file_id=? AND status='removing'",
+                          (task["file_id"],)).fetchone():
+                raise ValueError("原片正在清理，暂时无法重试")
             if db.execute(
                 "SELECT 1 FROM tasks WHERE file_id=? AND status IN ('queued','running','retrying') AND cancel_requested=0",
                 (task["file_id"],),
@@ -504,6 +538,8 @@ class Store:
                 "UPDATE tasks SET status='queued',stage='waiting',progress=0,attempts=0,cancel_requested=0,due_at=0,error=NULL,finished_at=NULL WHERE id=?",
                 (task_id,),
             )
+            db.execute("UPDATE original_cleanup SET status='superseded',error=NULL "
+                       "WHERE file_id=? AND status='pending'", (task["file_id"],))
         return self.get_task(task_id)
 
     def recover(self):
@@ -543,14 +579,15 @@ class Store:
             total = db.execute(f"SELECT COUNT(*) FROM files f WHERE {condition}", args).fetchone()[0]
             rows = db.execute(
                 f"""SELECT f.*,s.name AS source_name,s.camera,t.status,t.progress,t.id AS task_id,t.error,
-                oc.status AS cleanup_status,oc.ready_at AS cleanup_at,oc.error AS cleanup_error
+                oc.status AS cleanup_status,oc.ready_at AS cleanup_at,oc.error AS cleanup_error,
+                oc.deleted_at AS cleanup_deleted_at
               {joined} WHERE {condition} ORDER BY f.path LIMIT ? OFFSET ?""",
                 (*args, limit, offset),
             ).fetchall()
         return dict(total=total, items=[dict(r) for r in rows])
 
     @staticmethod
-    def _clip_query(day, camera, query):
+    def _clip_query(day, camera, query, target):
         where, args = ["c.active=1"], []
         if day:
             parsed = date.fromisoformat(day)
@@ -562,6 +599,10 @@ class Store:
         if query:
             where.append("(c.name LIKE ? ESCAPE '\\' OR f.relative_path LIKE ? ESCAPE '\\')")
             args += [contains_pattern(query)] * 2
+        if target is not None:
+            normalize_targets([target])
+            where.append("EXISTS (SELECT 1 FROM json_each(c.targets) WHERE value=?)")
+            args.append(target)
         joined = "FROM clips c JOIN files f ON f.id=c.file_id JOIN tasks t ON t.id=c.task_id"
         condition = " AND ".join(where)
         return joined, condition, args
@@ -579,11 +620,12 @@ class Store:
         item = dict(row)
         item["rules"] = json.loads(item["rules"])
         item["audio"] = bool(item["audio"])
+        item["targets"] = json.loads(item["targets"])
         return item
 
-    def list_clips(self, day=None, camera=None, query="", limit=50, offset=0, order="desc"):
+    def list_clips(self, day=None, camera=None, query="", limit=50, offset=0, order="desc", target=None):
         direction = self._clip_direction(order)
-        joined, condition, args = self._clip_query(day, camera, query)
+        joined, condition, args = self._clip_query(day, camera, query, target)
         with self.db() as db:
             total = db.execute(f"SELECT COUNT(*) {joined} WHERE {condition}", args).fetchone()[0]
             rows = db.execute(
@@ -593,11 +635,11 @@ class Store:
             ).fetchall()
         return dict(total=total, items=[self._clip_item(row) for row in rows])
 
-    def clip_navigation(self, clip_id, day=None, camera=None, query="", order="desc"):
+    def clip_navigation(self, clip_id, day=None, camera=None, query="", order="desc", target=None):
         direction = self._clip_direction(order)
         reverse = "DESC" if direction == "ASC" else "ASC"
         before, after = ("<", ">") if order == "asc" else (">", "<")
-        joined, condition, args = self._clip_query(day, camera, query)
+        joined, condition, args = self._clip_query(day, camera, query, target)
         select = f"SELECT c.*,f.relative_path AS source_file,f.clock_kind,t.rules {joined} WHERE {condition}"
         with self.db() as db:
             db.execute("BEGIN")
@@ -627,7 +669,9 @@ class Store:
                              (clip_id,)).fetchone()
         if not row:
             raise KeyError("片段不存在")
-        return dict(row)
+        clip = dict(row)
+        clip["targets"] = json.loads(clip["targets"])
+        return clip
 
     def event(self, level, message, task_id=None):
         with self.db() as db:
@@ -655,12 +699,25 @@ class Store:
                 COALESCE(SUM(CASE WHEN duration_signature=signature THEN duration ELSE 0 END),0),
                 COALESCE(SUM(duration_signature=signature),0)
                 FROM files WHERE missing=0""").fetchone()
+            pending = db.execute("""SELECT COUNT(*),COALESCE(SUM(size),0),
+                COALESCE(SUM(CASE WHEN duration_signature=signature THEN duration ELSE 0 END),0),
+                COALESCE(SUM(duration_signature=signature),0)
+                FROM files f WHERE missing=0 AND COALESCE((SELECT status FROM tasks t
+                  WHERE t.file_id=f.id AND t.file_signature=f.signature
+                  ORDER BY t.created_at DESC LIMIT 1),'waiting')!='completed'""").fetchone()
             clips = db.execute(
                 "SELECT COUNT(*),COALESCE(SUM(duration),0),COALESCE(SUM(size),0) FROM clips WHERE active=1"
             ).fetchone()
-            processed = db.execute(
-                "SELECT COUNT(*),COALESCE(SUM(duration),0) FROM files f WHERE EXISTS(SELECT 1 FROM tasks t WHERE t.file_id=f.id AND t.file_signature=f.signature AND t.status='completed')"
-            ).fetchone()
+            processed = db.execute("""WITH history AS (
+                SELECT t.file_id,t.file_signature,
+                  MAX(CAST(json_extract(t.snapshot,'$.size') AS INTEGER)) AS size,
+                  MAX(COALESCE(json_extract(t.analysis,'$.source_duration'),
+                      json_extract(t.snapshot,'$.duration'),
+                      CASE WHEN f.duration_signature=t.file_signature THEN f.duration END)) AS duration
+                FROM tasks t JOIN files f ON f.id=t.file_id WHERE t.status='completed'
+                GROUP BY t.file_id,t.file_signature)
+                SELECT COUNT(*),COALESCE(SUM(duration),0),COALESCE(SUM(size),0),COUNT(duration)
+                FROM history""").fetchone()
             counts = {r[0]: r[1] for r in db.execute("SELECT status,COUNT(*) FROM tasks GROUP BY status")}
         return dict(
             files=files[0],
@@ -668,11 +725,19 @@ class Store:
             source_seconds=files[2],
             source_duration_known=files[3],
             source_duration_pending=files[0] - files[3],
+            pending_files=pending[0],
+            pending_bytes=pending[1],
+            pending_seconds=pending[2],
+            pending_duration_known=pending[3],
+            pending_duration_pending=pending[0] - pending[3],
             clips=clips[0],
             keep_seconds=clips[1],
             export_bytes=clips[2],
             processed_files=processed[0],
             analyzed_seconds=processed[1],
+            processed_bytes=processed[2],
+            processed_duration_known=processed[3],
+            processed_duration_pending=processed[0] - processed[3],
             tasks=counts,
             cleanup=dict(cleanup) | {"net_bytes": cleanup["source_bytes"] - cleanup["retained_bytes"]},
         )

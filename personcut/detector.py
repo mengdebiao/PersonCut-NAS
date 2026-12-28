@@ -9,6 +9,7 @@ import numpy as np
 import onnxruntime as ort
 
 from .logic import CascadeWindow, segments_from_hits
+from .targets import CLASS_GROUPS, CLASS_TARGET, normalize_targets
 
 ort.disable_telemetry_events()
 
@@ -38,33 +39,39 @@ class Detector:
         self.grid, self.strides = np.concatenate(grids), np.concatenate(strides)
         self.session.run(None, {self.name: np.zeros((1, 3, self.height, self.width), np.float32)})
 
-    def detect(self, frame, confidence, nms):
+    def detect(self, frame, confidence, nms, targets):
         tensor = np.ascontiguousarray(frame.transpose(2, 0, 1), dtype=np.float32)[None]
         output = self.session.run(None, {self.name: tensor})[0][0]
         if output.shape != (len(self.grid), 85):
             raise RuntimeError(f"YOLOX 模型输出形状不符：{output.shape}")
-        scores = output[:, 4] * output[:, 5]
-        selected = scores >= confidence
-        values, selected_scores = output[selected], scores[selected]
+        classes = output[:, 5:].argmax(axis=1)
+        scores = output[:, 4] * output[:, 5:].max(axis=1)
+        allowed = [class_id for target in targets for class_id in CLASS_GROUPS[target]]
+        selected = (scores >= confidence) & np.isin(classes, allowed)
+        values, selected_scores, selected_classes = output[selected], scores[selected], classes[selected]
         if not len(values):
-            return False
+            return frozenset()
         centers = (values[:, :2] + self.grid[selected]) * self.strides[selected]
         sizes = np.exp(np.clip(values[:, 2:4], -20, 20)) * self.strides[selected]
         boxes = np.concatenate((centers - sizes / 2, centers + sizes / 2), axis=1)
-        order = np.argsort(selected_scores)[::-1]
-        count = 0
-        while len(order):
-            i, others = order[0], order[1:]
-            count += 1
-            if not len(others):
-                break
-            lo, hi = np.maximum(boxes[i, :2], boxes[others, :2]), np.minimum(boxes[i, 2:], boxes[others, 2:])
-            intersection = np.prod(np.maximum(hi - lo, 0), axis=1)
-            area = np.prod(np.maximum(boxes[i, 2:] - boxes[i, :2], 0))
-            areas = np.prod(np.maximum(boxes[others, 2:] - boxes[others, :2], 0), axis=1)
-            iou = intersection / np.maximum(area + areas - intersection, 1e-9)
-            order = others[iou <= nms]
-        return count > 0
+        found = set()
+        for class_id in np.unique(selected_classes):
+            candidates = np.flatnonzero(selected_classes == class_id)
+            order = candidates[np.argsort(selected_scores[candidates])[::-1]]
+            # NMS is class-aware: overlapping people and vehicles do not suppress each other.
+            while len(order):
+                i, others = order[0], order[1:]
+                found.add(CLASS_TARGET[int(class_id)])
+                if not len(others):
+                    break
+                lo = np.maximum(boxes[i, :2], boxes[others, :2])
+                hi = np.minimum(boxes[i, 2:], boxes[others, 2:])
+                intersection = np.prod(np.maximum(hi - lo, 0), axis=1)
+                area = np.prod(np.maximum(boxes[i, 2:] - boxes[i, :2], 0))
+                areas = np.prod(np.maximum(boxes[others, 2:] - boxes[others, :2], 0), axis=1)
+                iou = intersection / np.maximum(area + areas - intersection, 1e-9)
+                order = others[iou <= nms]
+        return frozenset(found)
 
 
 class Analyzer:
@@ -77,7 +84,8 @@ class Analyzer:
             self.models[name] = Detector(self.model_dir / (name + ".onnx"), self.threads)
         return self.models[name]
 
-    def analyze(self, path, duration, rules, check, progress):
+    def analyze(self, path, duration, rules, check, progress, *, targets):
+        targets = normalize_targets(targets)
         high = self.model("yolox-m")
         smart = rules["mode"] == "smart"
         tiny = self.model("yolox-tiny") if smart else None
@@ -119,16 +127,22 @@ class Analyzer:
             "pipe:1",
         ]
         hits, frames, reviewed = [], 0, 0
+        target_times = {target: [] for target in targets}
         started = time.monotonic()
 
         def high_detect(frame):
             nonlocal reviewed
             check()
             reviewed += 1
-            return high.detect(frame, rules["confidence"], rules["nms_iou"])
+            return high.detect(frame, rules["confidence"], rules["nms_iou"], targets)
 
         def collect(result):
-            hits.extend(i / fps for i, hit in result if hit)
+            for index, found in result:
+                if found:
+                    at = index / fps
+                    hits.append(at)
+                    for target in found:
+                        target_times[target].append(at)
 
         with tempfile.TemporaryFile() as errors:
             process = subprocess.Popen(
@@ -145,11 +159,10 @@ class Analyzer:
                         raise RuntimeError("解码帧不完整")
                     image = np.frombuffer(raw, dtype=np.uint8).reshape(640, width, 3)
                     if smart:
-                        low_hit = tiny.detect(image[:416, :416], rules["confidence"], rules["nms_iou"])
+                        low_hit = tiny.detect(image[:416, :416], rules["confidence"], rules["nms_iou"], targets)
                         collect(window.push(frames, low_hit, image[:, 416:].copy(), high_detect))
                     else:
-                        if high_detect(image):
-                            hits.append(frames / fps)
+                        collect([(frames, high_detect(image))])
                     frames += 1
                     if frames % 5 == 0:
                         progress(frames, reviewed, len(hits))
@@ -170,8 +183,8 @@ class Analyzer:
         return dict(
             frames=frames,
             reviewed_frames=reviewed,
-            person_frames=len(hits),
-            person_times=sorted(hits),
+            target_frames=len(hits),
+            target_times={target: sorted(times) for target, times in target_times.items()},
             segments=segments_from_hits(
                 hits, duration, rules["before_seconds"], rules["after_seconds"], rules["merge_seconds"]
             ),

@@ -33,6 +33,7 @@ def main():
     output, recordings = [WORK / "storage" / name for name in ("clips", "recordings")]
     for path in (data, output, recordings):
         path.mkdir(parents=True)
+    (data / "thumbnails").mkdir()
     store = Store(data / "personcut.db")
     store.set_settings(DEFAULTS | {"auto_scan": False, "stable_seconds": 5, "scan_seconds": 5})
     store.set_paused(True)
@@ -43,7 +44,7 @@ def main():
                     "-f", "lavfi", "-i", "sine=frequency=440", "-t", "3", "-c:v", "libx264",
                     "-c:a", "aac", str(media)], check=True)
     subprocess.run(["ffmpeg", "-v", "error", "-i", str(media), "-frames:v", "1", "-update", "1",
-                    str(output / "fixture.jpg")], check=True)
+                    str(data / "thumbnails/fixture.jpg")], check=True)
     manifest = {"files": [], "clips": [], "tasks": [], "sources": []}
     now = time.time() - 7200
     for camera in ("A", "B", "LIVE"):
@@ -83,10 +84,10 @@ def main():
             if ordinal < 53:
                 at = datetime(2026, 12, 26 + index % 3, 12, 0) + timedelta(seconds=index)
                 clip = dict(id=hashlib.sha256((camera + str(index)).encode()).hexdigest()[:32],
-                            path="fixture.mp4", thumbnail="fixture.jpg", name=f"{camera}_{index:02d}_{name}",
+                            path="fixture.mp4", thumbnail="thumbnails/fixture.jpg", name=f"{camera}_{index:02d}_{name}",
                             camera=camera, start_at=at.isoformat(timespec="milliseconds"),
                             end_at=(at + timedelta(seconds=2)).isoformat(timespec="milliseconds"),
-                            start=0, end=2, duration=2, size=media.stat().st_size, audio=1)
+                            start=0, end=2, duration=2, size=media.stat().st_size, audio=1, targets=["person"])
                 clips = [clip]
                 if ordinal == 1:
                     clip.update(id="midnight-end-fixture", name="A_午夜边界结束.mp4",

@@ -43,7 +43,7 @@ try {
   await page.locator('[name=confidence]').blur();
   await page.waitForTimeout(5500);
   assert.equal(await page.locator('[name=confidence]').inputValue(), '0.35');
-  await page.getByRole('button', { name: '人物片段', exact: true }).click();
+  await page.getByRole('button', { name: '目标片段', exact: true }).click();
   await page.locator('#clip-day').waitFor();
   await page.getByRole('button', { name: '录像设置', exact: true }).click();
   await page.locator('#settings-form').waitFor();
@@ -55,7 +55,7 @@ try {
   for (const [width, theme] of [[1440, 'light'], [1440, 'dark'], [1024, 'light'], [390, 'light'], [390, 'dark'], [320, 'light']]) {
     await page.setViewportSize({ width, height: 1000 });
     await selectTheme(page, theme);
-    for (const [name, id, ready] of [['工作台', 'workbench', '.overview'], ['人物片段', 'clips', '#clip-day'], ['录像设置', 'settings', '#settings-form']]) {
+    for (const [name, id, ready] of [['工作台', 'workbench', '.overview'], ['目标片段', 'clips', '#clip-day'], ['录像设置', 'settings', '#settings-form']]) {
       await page.getByRole('button', { name, exact: true }).click();
       await page.locator('#' + id + ' ' + ready).waitFor();
       if (id === 'workbench' && saved.stats.files > 0) {

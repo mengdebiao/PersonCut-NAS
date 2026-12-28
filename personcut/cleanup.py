@@ -7,7 +7,7 @@ import stat
 import time
 from pathlib import Path
 
-from .media import Interrupted, probe
+from .media import Interrupted, export_record_path, probe
 from .paths import clip_path, output_root
 from .scanner import VIDEO_EXTENSIONS, allowed_path
 
@@ -52,6 +52,13 @@ def clean_original(store, config, stop_event, now=None):
     if job is None:
         return
     task_id, snapshot = job["task_id"], job["snapshot"]
+    if store.has_active_task(job["file_id"]):
+        if job["status"] == "removing":
+            try:
+                restore_source(job, config)
+            except Exception as exc:
+                return store.cleanup_state(task_id, "blocked", "暂存原片恢复失败：" + str(exc))
+        return store.cleanup_state(task_id, "superseded")
     source = store.get_source(snapshot["source_id"])
     configured_path = Path(source["path"]) / snapshot["relative_path"]
     source_moved = configured_path.absolute() != Path(snapshot["path"]).absolute()
@@ -96,12 +103,18 @@ def clean_original(store, config, stop_event, now=None):
         clips = store.cleanup_clips(task_id)
         if analysis.get("frames", 0) <= 0 or len(clips) != len(analysis.get("segments", [])):
             raise ValueError("缺少完整分析或片段记录，原片保留")
-        if not clips and analysis.get("person_frames", 0) != 0:
-            raise ValueError("有人物检测但没有片段，原片保留")
+        target_times = analysis.get("target_times")
+        if not isinstance(target_times, dict) or set(target_times) != set(snapshot["targets"]):
+            raise ValueError("缺少完整目标检测记录，原片保留")
+        detected_times = {hit for times in target_times.values() for hit in times}
+        if analysis.get("target_frames") != len(detected_times):
+            raise ValueError("目标检测统计不一致，原片保留")
+        if not clips and analysis.get("target_frames") != 0:
+            raise ValueError("有目标检测但没有片段，原片保留")
         for clip in clips:
             check()
             output = clip_path(config, clip)
-            manifest_path = output.with_suffix(".personcut.json")
+            manifest_path = export_record_path(config.data, output)
             if manifest_path.is_symlink():
                 raise ValueError("片段校验记录不安全，原片保留")
             manifest = json.loads(manifest_path.read_text())

@@ -1,6 +1,7 @@
 import os
 import subprocess
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -34,8 +35,8 @@ class OriginalCleanupTests(unittest.TestCase):
         self.config = Config(data=self.root / 'data', workers=False, storage_root=self.root)
         self.runtime = Runtime(self.config, self.store)
         # Only replace slow ML prediction; source files, SQLite and FFmpeg exports stay real.
-        self.runtime.analyzer = SimpleNamespace(analyze=lambda *args: dict(
-            frames=2, reviewed_frames=2, person_frames=1, person_times=[0], segments=[(0, 1)]
+        self.runtime.analyzer = SimpleNamespace(analyze=lambda *args, **kwargs: dict(
+            frames=2, reviewed_frames=2, target_frames=1, target_times={"person": [0]}, segments=[(0, 1)]
         ))
 
     def tearDown(self):
@@ -64,6 +65,31 @@ class OriginalCleanupTests(unittest.TestCase):
         self.assertEqual(exported.read_bytes(), before)
         self.assertEqual(self.store.list_files()["items"][0]["cleanup_status"], "deleted")
 
+    def test_export_directory_has_only_mp4_and_internal_data_survives_recheck(self):
+        self.assertEqual(self.process()["status"], "completed")
+        clip = self.store.list_clips()["items"][0]
+        output = self.root / "out"
+        self.assertEqual([path for path in output.rglob("*") if path.is_file()], [output / clip["path"]])
+        thumbnail = self.config.data / clip["thumbnail"]
+        self.assertTrue(thumbnail.is_file())
+        video_mtime = (output / clip["path"]).stat().st_mtime_ns
+        thumbnail.unlink()
+        self.store.enqueue(self.file["id"], force=True)
+        self.runtime.process(self.store.claim_task())
+        self.assertEqual((output / clip["path"]).stat().st_mtime_ns, video_mtime)
+        self.assertTrue(thumbnail.is_file())
+        self.cleanup()
+        self.assertFalse(self.path.exists())
+
+    def test_missing_internal_export_record_keeps_original(self):
+        self.assertEqual(self.process()["status"], "completed")
+        records = list(self.config.data.rglob("*.json"))
+        self.assertEqual(len(records), 1)
+        records[0].unlink()
+        self.cleanup()
+        self.assertTrue(self.path.exists())
+        self.assertEqual(self.store.stats()["cleanup"]["errors"], 1)
+
     def test_default_policy_keeps_original_until_the_switch_is_enabled(self):
         from personcut.config import DEFAULTS
 
@@ -86,14 +112,25 @@ class OriginalCleanupTests(unittest.TestCase):
         self.assertFalse(self.path.exists())
 
     def test_no_person_releases_original_without_creating_empty_video(self):
-        self.runtime.analyzer.analyze = lambda *args: dict(
-            frames=2, reviewed_frames=2, person_frames=0, person_times=[], segments=[]
+        self.runtime.analyzer.analyze = lambda *args, **kwargs: dict(
+            frames=2, reviewed_frames=2, target_frames=0, target_times={"person": []}, segments=[]
         )
         self.assertEqual(self.process()["status"], "completed")
         self.cleanup()
         self.assertFalse(self.path.exists())
         self.assertEqual(self.store.list_clips()["total"], 0)
         self.assertEqual(self.store.stats()["cleanup"]["source_bytes"], self.file["size"])
+
+    def test_missing_or_inconsistent_target_records_keep_original(self):
+        self.runtime.analyzer.analyze = lambda *args, **kwargs: dict(
+            frames=2, reviewed_frames=2, target_frames=0, target_times={"person": []}, segments=[])
+        task = self.process()
+        self.assertEqual(task["status"], "completed")
+        self.store.update_task(task["id"], analysis=dict(
+            frames=2, reviewed_frames=2, target_frames=0, target_times={"animal": [1]}, segments=[]))
+        self.cleanup()
+        self.assertTrue(self.path.exists(), "invalid target records cannot authorize deleting originals")
+        self.assertEqual(self.store.stats()["cleanup"]["errors"], 1)
 
     def test_keep_policy_does_not_schedule_or_delete_original(self):
         self.process(self.store.settings() | {"delete_originals": False})
@@ -106,6 +143,84 @@ class OriginalCleanupTests(unittest.TestCase):
         self.runtime.cleanup_originals(now=time.time() + 59 * 60)
         self.assertTrue(self.path.exists())
         self.assertEqual(self.store.stats()["cleanup"]["pending"], 1)
+
+    def test_recheck_cancels_the_previous_cleanup_before_processing(self):
+        old = self.process()
+        queued = self.store.enqueue(self.file["id"], force=True)
+        self.cleanup()
+        self.assertTrue(self.path.exists(), "a queued recheck must retain its original")
+        self.assertEqual(self.store.get_task(queued["id"])["status"], "queued")
+        with self.store.db() as db:
+            status = db.execute("SELECT status FROM original_cleanup WHERE task_id=?", (old["id"],)).fetchone()[0]
+        self.assertEqual(status, "superseded")
+
+    def test_retry_rejects_an_original_that_was_cleaned(self):
+        old = self.process()
+        self.cleanup()
+        with self.store.db() as db:
+            db.execute("UPDATE tasks SET status='cancelled' WHERE id=?", (old["id"],))
+        with self.assertRaisesRegex(ValueError, "离线"):
+            self.store.retry_task(old["id"])
+        self.assertEqual(self.store.get_task(old["id"])["status"], "cancelled")
+
+    def test_retry_rejects_an_original_being_captured_for_cleanup(self):
+        old = self.process()
+        with self.store.db() as db:
+            db.execute("UPDATE tasks SET status='cancelled' WHERE id=?", (old["id"],))
+            db.execute("UPDATE original_cleanup SET status='removing' WHERE task_id=?", (old["id"],))
+        with self.assertRaisesRegex(ValueError, "正在清理"):
+            self.store.retry_task(old["id"])
+        self.assertEqual(self.store.get_task(old["id"])["status"], "cancelled")
+
+    def test_retry_cancels_a_previous_pending_cleanup(self):
+        old = self.process()
+        with self.store.db() as db:
+            db.execute("UPDATE tasks SET status='cancelled' WHERE id=?", (old["id"],))
+        self.store.retry_task(old["id"])
+        with self.store.db() as db:
+            status = db.execute("SELECT status FROM original_cleanup WHERE task_id=?", (old["id"],)).fetchone()[0]
+        self.assertEqual(status, "superseded")
+        self.cleanup()
+        self.assertTrue(self.path.exists())
+
+    def test_cleanup_and_recheck_cannot_capture_the_same_original(self):
+        self.process()
+        captured, release, queued = threading.Event(), threading.Event(), threading.Event()
+        outcomes, errors = [], []
+        from personcut.cleanup import probe as real_probe
+
+        def hold_export_check(path):
+            captured.set()
+            if not release.wait(5):
+                raise RuntimeError("test did not release cleanup")
+            return real_probe(path)
+
+        def enqueue():
+            try:
+                outcomes.append(self.store.enqueue(self.file["id"], force=True))
+            except ValueError as exc:
+                errors.append(str(exc))
+            finally:
+                queued.set()
+
+        with patch("personcut.cleanup.probe", side_effect=hold_export_check):
+            cleaner = threading.Thread(target=self.cleanup)
+            cleaner.start()
+            submitter = None
+            try:
+                self.assertTrue(captured.wait(5))
+                submitter = threading.Thread(target=enqueue)
+                submitter.start()
+                self.assertFalse(queued.wait(0.2), "enqueue must wait for the cleanup capture")
+            finally:
+                release.set()
+                cleaner.join(5)
+                if submitter:
+                    submitter.join(5)
+        self.assertFalse(self.path.exists())
+        self.assertEqual(outcomes, [])
+        self.assertEqual(len(errors), 1)
+        self.assertEqual(self.store.list_tasks(status="queued")["total"], 0)
 
     def test_corrupt_export_keeps_original_and_reports_cleanup_error(self):
         self.process()

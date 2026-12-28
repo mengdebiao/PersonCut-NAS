@@ -26,7 +26,7 @@ class ClipNavigationTests(unittest.TestCase):
         clip = dict(id=f'clip-{index:03}', path=name, thumbnail=name + '.jpg', name=name, camera=camera,
                     start_at=at.isoformat(timespec='milliseconds'),
                     end_at=(at + timedelta(seconds=1)).isoformat(timespec='milliseconds'),
-                    start=0, end=1, duration=1, size=10, audio=1)
+                    start=0, end=1, duration=1, size=10, audio=1, targets=["person"])
         self.store.finish_task(task['id'], [clip])
         return clip
 

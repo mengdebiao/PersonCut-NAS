@@ -38,8 +38,12 @@ def output_root(config, value):
 
 
 def clip_path(config, clip, thumbnail=False):
-    root = output_root(config, clip["output_root"])
-    relative = Path(clip["thumbnail"] if thumbnail else clip["path"])
+    if thumbnail:
+        root = config.data.resolve() / "thumbnails"
+        relative = Path(clip["thumbnail"]).relative_to("thumbnails")
+    else:
+        root = output_root(config, clip["output_root"])
+        relative = Path(clip["path"])
     path = root / relative
     if relative.is_absolute() or path.is_symlink() or path.resolve() != path.absolute() or root not in path.parents:
         raise ValueError("片段路径不安全")
