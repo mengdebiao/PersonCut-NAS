@@ -1,6 +1,6 @@
 services:
   personcut:
-    image: "${PERSONCUT_IMAGE:-ghcr.io/mengdebiao/personcut-nas:0.0.5}"
+    image: "${PERSONCUT_IMAGE:-ghcr.io/mengdebiao/personcut-nas:0.0.6}"
     container_name: personcut-nas
     restart: unless-stopped
     user: "${PUID:-10001}:${PGID:-10001}"

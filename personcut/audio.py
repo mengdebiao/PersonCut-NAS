@@ -11,22 +11,26 @@ import time
 import numpy as np
 
 SAMPLE_RATE = 16000
-HOP_SAMPLES = 7680
+HOP_SAMPLES = 3840
 CRY_CLASS = 20
 MODEL_SHA256 = '4d8b4a53282dc83ef04e3e7dbc4fbc98082e34e44ed798e16c3a0cdd4c584faf'
 
 
 class CryEvents:
-    """Constant-size state for a current run; keep only accepted intervals."""
+    """Keep anchored cry bouts; count positive-window coverage without overlap."""
     def __init__(self, duration, confidence, minimum, window_seconds):
         self.duration, self.confidence = duration, confidence
         self.minimum, self.window = minimum, window_seconds
+        self.continuation = confidence / 2
+        self.pause = .5
         self.events = []
         self.start = None
-        self.last = self.end = self.support = self.peak = 0
+        self.last = None
+        self.end = self.support = self.peak = 0
 
     def finish(self):
-        if self.start is not None and self.support + 1e-8 >= self.minimum:
+        if (self.start is not None and self.peak >= self.confidence
+                and self.support + 1e-8 >= self.minimum):
             self.events.append(dict(start=self.start, end=self.end, score=self.peak))
         self.start = None
         self.support = self.peak = 0
@@ -36,16 +40,21 @@ class CryEvents:
         if not math.isfinite(t) or not math.isfinite(score) or not 0 <= score <= 1:
             raise RuntimeError('哭声模型返回无效结果')
         hop = HOP_SAMPLES / SAMPLE_RATE
-        if self.start is not None and t - self.last > hop + 1e-6:
+        if self.start is not None and (t > self.end + self.pause + 1e-6
+                                      or self.last is not None and t - self.last > hop + 1e-6):
             self.finish()
-        if score < self.confidence:
-            self.finish()
+        self.last = t
+        if score < self.continuation:
+            return
+        available = min(self.window if valid_seconds is None else valid_seconds, max(0, self.duration - t))
+        if available <= 0:
             return
         if self.start is None:
             self.start = t
-        available = min(self.window if valid_seconds is None else valid_seconds, max(0, self.duration - t))
-        self.support += min(hop, available)
-        self.last, self.end = t, t + available
+            self.end = t
+        end = t + available
+        self.support += max(0, end - max(t, self.end))
+        self.end = max(self.end, end)
         self.peak = max(self.peak, score)
 
 

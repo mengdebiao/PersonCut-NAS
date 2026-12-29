@@ -60,7 +60,7 @@ id -g
 ```yaml
 services:
   personcut:
-    image: ghcr.io/mengdebiao/personcut-nas@sha256:c0395ad5e4145dda548b9696bec817f0de2fa301407544d6eb748f577920b9b2
+    image: ghcr.io/mengdebiao/personcut-nas:0.0.6
     container_name: personcut-nas
     restart: unless-stopped
     user: "1000:1000"
@@ -96,9 +96,9 @@ services:
 
 `PERSONCUT_PASSWORD` 的示例文字必须替换，保持引号。若密码包含 `$`，Compose YAML 中要写成 `$$`，应用收到的是单个 `$`。没有单独的用户名，网页用这一个访问密码登录；这与飞牛账号密码是两套配置。
 
-以上镜像引用固定到 2026 年 12 月 29 日验证发布的 `0.0.5` 构建，源码提交 `452558a5b56cf63885f3078f79c2e200cc998950`。Intel/AMD 和 ARM64 平台各通过 193 项测试、135 项子测试，零失败、零跳过；测试容器限制为 2 CPU、2 GiB、无额外 swap。`0.0.5` 与 `latest` 指向相同的双架构索引，已验证匿名访问与版本、源码标签；Docker 自动选择 NAS 对应架构。[发布验证记录](../validation/release-0.0.5.json)包含摘要和测试范围。
+以上镜像使用 `0.0.6` 版本标签，发布流程分别在 Intel/AMD 和 ARM64 平台执行真实模型与媒体导出测试；测试容器限制为 2 CPU、2 GiB、无额外 swap。Docker 自动选择 NAS 对应架构。需要固定构建时，可将版本标签替换为该版本的镜像摘要。
 
-0.0.5 新增任务累计处理耗时：当前任务、录像队列、处理任务和任务详情均可查看。包含失败重试中实际花费的处理时间，不包含排队、暂停、重试等待及原片清理；重新筛查创建新任务并独立计时。镜像沿用 0.0.4 的精简方案，历史体积与性能验证见 [镜像体积优化](image-optimization.md)。
+0.0.6 修复短促、间歇哭声漏检，继续使用内置 YAMNet，默认哭声置信度为 0.3、最短持续时间为 0.5 秒，无需增加内存。已保存的来源规则保持原值，可在网页中按需调整。镜像保留 0.0.5 的任务累计处理耗时功能，并沿用精简方案；历史体积与性能验证见 [镜像体积优化](image-optimization.md)。
 
 保存并启动项目，等待拉取镜像和创建容器完成。可以在 Docker 的容器列表查看 `personcut-nas`、状态、日志和资源设置。首次显示 `starting` 时稍等，正常会变为 `healthy`。如果 8090 已被其他服务占用，只修改左侧宿主机端口，例如 `8091:8000`。
 
@@ -122,7 +122,7 @@ chmod 600 .env
 这是首次安装的下载命令，已有 `.env` 时保留自己的文件。编辑 `.env`，例如：
 
 ```dotenv
-PERSONCUT_IMAGE=ghcr.io/mengdebiao/personcut-nas@sha256:c0395ad5e4145dda548b9696bec817f0de2fa301407544d6eb748f577920b9b2
+PERSONCUT_IMAGE=ghcr.io/mengdebiao/personcut-nas:0.0.6
 STORAGE_DIR=/vol1/1000/videos
 DATA_DIR=/vol1/1000/docker/personcut/data
 PUID=1000

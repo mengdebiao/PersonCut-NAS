@@ -468,7 +468,7 @@ function openSource(source){
   $('#target-error').hidden=true;
   const cryConfidence=source?.rules?.cry_confidence??state.status.settings.cry_confidence;
   const cryMinimum=source?.rules?.cry_min_seconds??state.status.settings.cry_min_seconds;
-  $('#cry-settings').innerHTML=numberField('cry_confidence','哭声置信度',.05,.95,.05,'0–1','调低可保留更多疑似哭声，也可能增加误报。',cryConfidence,'source')+numberField('cry_min_seconds','最短持续时间',.5,10,.5,'秒','连续命中达到此时长才保留，减少短促声音触发。',cryMinimum,'source');
+  $('#cry-settings').innerHTML=numberField('cry_confidence','哭声置信度',.05,.95,.05,'0–1','调低可保留更多疑似哭声，也可能增加误报。',cryConfidence,'source')+numberField('cry_min_seconds','最短持续时间',.5,10,.5,'秒','命中窗口的覆盖时长达到此值才保留；允许短暂停顿，重叠时间不重复计算。',cryMinimum,'source');
   bindNumberControls(f);syncCrySettings();
   $('#source-mount-note').textContent=`挂载根目录：${state.status.storage.host_path}。以下路径均相对于此目录。`;
   f.elements.enabled.checked=source?.enabled??true;f.elements.recursive.checked=source?.recursive??true;

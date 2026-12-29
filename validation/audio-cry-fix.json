@@ -1,0 +1,1879 @@
+{
+  "date": "2026-12-29",
+  "model": "pinned YAMNet TFLite; unchanged",
+  "rules": {
+    "confidence": 0.3,
+    "minimum_seconds": 0.5,
+    "window_seconds": 0.975,
+    "hop_seconds": 0.24,
+    "pause_seconds": 0.5
+  },
+  "validation": {
+    "backend_tests": 203,
+    "subtests": 138,
+    "skipped": 0,
+    "ui": "Chrome: defaults, validation, persistence, number controls, light/dark themes, 1440/1024/390/320 widths, cry filtering and player navigation passed"
+  },
+  "summary": {
+    "positive_samples": 20,
+    "positive_detected": {
+      "before": 10,
+      "after": 19
+    },
+    "other_labeled_samples": 36,
+    "other_labeled_triggered": {
+      "before": [],
+      "after": []
+    },
+    "disputed_samples": [
+      "1-34094-A-5.wav",
+      "1-34094-B-5.wav"
+    ],
+    "camera_audio_median_seconds": {
+      "before": 0.9184,
+      "after": 1.6326
+    },
+    "peak_rss_mib": 62.9921875,
+    "cgroup": {
+      "cpu.max": "200000 100000",
+      "memory.max": "2147483648",
+      "memory.swap.max": "0"
+    }
+  },
+  "samples": [
+    {
+      "file": "1-187207-A-20.wav",
+      "category": "crying_baby",
+      "fold": 1,
+      "sha256": "ddf5bf45f73bc73d1838bf0cb6af530584f324aef513112ee15c210e83ecbd6b",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-187207-A-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0389,
+        "peak_score": 0.08203125,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0309,
+        "peak_score": 0.08203125,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-211527-A-20.wav",
+      "category": "crying_baby",
+      "fold": 1,
+      "sha256": "3cbcd59a0db21f0ed8c252c74ea1bc193117d2c13ed99821885c46c564010b3e",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-211527-A-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.024,
+        "peak_score": 0.26171875,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 2.64,
+            "end": 5.0,
+            "score": 0.5859375
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.0308,
+        "peak_score": 0.5859375,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-211527-B-20.wav",
+      "category": "crying_baby",
+      "fold": 1,
+      "sha256": "935be6bfdd4e24f767f5af092bb88c9a6ac000b926f1fe9075b66ebed907c8c0",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-211527-B-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0208,
+        "peak_score": 0.33203125,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 1.44,
+            "end": 2.895,
+            "score": 0.66796875
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.0274,
+        "peak_score": 0.66796875,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-211527-C-20.wav",
+      "category": "crying_baby",
+      "fold": 1,
+      "sha256": "165fa383fbfd24ea4455a84802a78970f02c3461677c23fabecd647c3c675dbc",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-211527-C-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0206,
+        "peak_score": 0.73828125,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 5.0,
+            "score": 0.73828125
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.0562,
+        "peak_score": 0.73828125,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-22694-A-20.wav",
+      "category": "crying_baby",
+      "fold": 1,
+      "sha256": "e97893bf8a391f769576ee70497ba51640d3bc646cbf20e719f6d22cc033b2e3",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-22694-A-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 2.4,
+            "end": 5.0,
+            "score": 0.91796875
+          }
+        ],
+        "windows": 10,
+        "seconds": 0.0257,
+        "peak_score": 0.91796875,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 5.0,
+            "score": 0.91796875
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.0326,
+        "peak_score": 0.91796875,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-22694-B-20.wav",
+      "category": "crying_baby",
+      "fold": 1,
+      "sha256": "cf7f480ac6fe0f61ed436d230200ca160f0c936c70009f3622b71c432af8b5ce",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-22694-B-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0153,
+        "peak_score": 0.890625,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 1.6949999999999998,
+            "score": 0.91796875
+          },
+          {
+            "start": 3.12,
+            "end": 5.0,
+            "score": 0.73828125
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.0244,
+        "peak_score": 0.91796875,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-60997-A-20.wav",
+      "category": "crying_baby",
+      "fold": 1,
+      "sha256": "6e225fdade2a26e8477eab8f3d9058537cd919de78fd1a2dcb029dcc014ce744",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-60997-A-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 2.415,
+            "score": 0.91796875
+          },
+          {
+            "start": 2.88,
+            "end": 5.0,
+            "score": 0.890625
+          }
+        ],
+        "windows": 10,
+        "seconds": 0.0145,
+        "peak_score": 0.91796875,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 5.0,
+            "score": 0.91796875
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.0302,
+        "peak_score": 0.91796875,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-60997-B-20.wav",
+      "category": "crying_baby",
+      "fold": 1,
+      "sha256": "2de04b4d958ab53a2f66653f66bc640757bb07cacbb1a614c28777f505c9aa20",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-60997-B-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 5.0,
+            "score": 0.94140625
+          }
+        ],
+        "windows": 10,
+        "seconds": 0.0164,
+        "peak_score": 0.94140625,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 5.0,
+            "score": 0.94140625
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.0213,
+        "peak_score": 0.94140625,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "2-107351-A-20.wav",
+      "category": "crying_baby",
+      "fold": 2,
+      "sha256": "f89a24c9494eab238d80013b9409e6da4058b8097c665a789e48de1aef1bcef5",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/2-107351-A-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.96,
+            "end": 4.335,
+            "score": 0.91796875
+          }
+        ],
+        "windows": 10,
+        "seconds": 0.0134,
+        "peak_score": 0.91796875,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 4.335,
+            "score": 0.91796875
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.022,
+        "peak_score": 0.91796875,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "2-107351-B-20.wav",
+      "category": "crying_baby",
+      "fold": 2,
+      "sha256": "ebb3365010813cec4b951d1294d3376fc598116a1f86115a3e279ea013160a6a",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/2-107351-B-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.96,
+            "end": 3.855,
+            "score": 0.8515625
+          }
+        ],
+        "windows": 10,
+        "seconds": 0.0138,
+        "peak_score": 0.8515625,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.48,
+            "end": 4.8149999999999995,
+            "score": 0.8515625
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.0244,
+        "peak_score": 0.8515625,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "2-151079-A-20.wav",
+      "category": "crying_baby",
+      "fold": 2,
+      "sha256": "8a13243f77b12668061f6fb18e820d8398c75d35eca09f9640efdd9df6703499",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/2-151079-A-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 3.375,
+            "score": 0.890625
+          }
+        ],
+        "windows": 10,
+        "seconds": 0.0133,
+        "peak_score": 0.890625,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 4.575,
+            "score": 0.890625
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.0212,
+        "peak_score": 0.890625,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "2-50665-A-20.wav",
+      "category": "crying_baby",
+      "fold": 2,
+      "sha256": "8179d295f531f165ee89e92c3fb9f496ca6e13cff1fae3bb76067ee84da49078",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/2-50665-A-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0196,
+        "peak_score": 0.73828125,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 3.375,
+            "score": 0.73828125
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.0218,
+        "peak_score": 0.73828125,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "2-50666-A-20.wav",
+      "category": "crying_baby",
+      "fold": 2,
+      "sha256": "1f15be2b6c7bc156ccb5174b205b03eace593d728ea227a889ecd17375d4f5ea",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/2-50666-A-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0151,
+        "peak_score": 0.73828125,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 3.855,
+            "score": 0.8515625
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.0229,
+        "peak_score": 0.8515625,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "2-66637-A-20.wav",
+      "category": "crying_baby",
+      "fold": 2,
+      "sha256": "7956582f54756ada936b22c5d2e810d7237ddc95897a1557a59417e3b1be0f99",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/2-66637-A-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.016,
+        "peak_score": 0.890625,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 3.375,
+            "score": 0.890625
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.0264,
+        "peak_score": 0.890625,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "2-66637-B-20.wav",
+      "category": "crying_baby",
+      "fold": 2,
+      "sha256": "9ef70dfc68879c756405662282e61e32aa88b3716455b13205936c4f7a135bb8",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/2-66637-B-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0151,
+        "peak_score": 0.91796875,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 2.16,
+            "end": 5.0,
+            "score": 0.91796875
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.0215,
+        "peak_score": 0.91796875,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "2-80482-A-20.wav",
+      "category": "crying_baby",
+      "fold": 2,
+      "sha256": "1bc0b84be46c90e74f19f4704f488cb17a4e34686fd76bc4454007f13bf64f33",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/2-80482-A-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 3.855,
+            "score": 0.95703125
+          }
+        ],
+        "windows": 10,
+        "seconds": 0.0174,
+        "peak_score": 0.95703125,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 4.8149999999999995,
+            "score": 0.95703125
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.028,
+        "peak_score": 0.95703125,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "3-151080-A-20.wav",
+      "category": "crying_baby",
+      "fold": 3,
+      "sha256": "e673e80074c99c9a8426ff708ca40d5f7a146605cf7b1625532276a7b95fd801",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/3-151080-A-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 4.8149999999999995,
+            "score": 0.95703125
+          }
+        ],
+        "windows": 10,
+        "seconds": 0.0186,
+        "peak_score": 0.95703125,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 5.0,
+            "score": 0.95703125
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.0282,
+        "peak_score": 0.95703125,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "3-151081-A-20.wav",
+      "category": "crying_baby",
+      "fold": 3,
+      "sha256": "48a0009a2b2f7e97d19c020c1292e17ee0775dc7537bca3109c4128fb17ac7de",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/3-151081-A-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 4.8149999999999995,
+            "score": 0.91796875
+          }
+        ],
+        "windows": 10,
+        "seconds": 0.0157,
+        "peak_score": 0.91796875,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 5.0,
+            "score": 0.91796875
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.0306,
+        "peak_score": 0.91796875,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "3-151081-B-20.wav",
+      "category": "crying_baby",
+      "fold": 3,
+      "sha256": "922250bbeca13111c955a83958f013c3a50b48e240705c57a645faf8b47a35d6",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/3-151081-B-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 1.44,
+            "end": 3.855,
+            "score": 0.91796875
+          }
+        ],
+        "windows": 10,
+        "seconds": 0.0304,
+        "peak_score": 0.91796875,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 5.0,
+            "score": 0.91796875
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.036,
+        "peak_score": 0.91796875,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "3-152007-A-20.wav",
+      "category": "crying_baby",
+      "fold": 3,
+      "sha256": "dff786672fb70a78c6ddcde9935d1327fcb6704251844753c3a28b73ad2eef44",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/3-152007-A-20.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0211,
+        "peak_score": 0.91796875,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 0.0,
+            "end": 3.855,
+            "score": 0.91796875
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.0421,
+        "peak_score": 0.91796875,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-1791-A-26.wav",
+      "category": "laughing",
+      "fold": 1,
+      "sha256": "dc6cd665f3d20eed6089d9593a2b776104d8671c57ce6c48e6be030c75a53643",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-1791-A-26.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0281,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.1331,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-30039-A-26.wav",
+      "category": "laughing",
+      "fold": 1,
+      "sha256": "dcb1b2c6686b090bf63775eb79a64d96c243987e6ae66cbb96a4a66610b37809",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-30039-A-26.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0239,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0367,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-30043-A-26.wav",
+      "category": "laughing",
+      "fold": 1,
+      "sha256": "1f7b0a945875fa57a2c213e8e09afb4898675f87aafd59b2bdbfcaae9f750723",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-30043-A-26.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0271,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0301,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-19111-A-24.wav",
+      "category": "coughing",
+      "fold": 1,
+      "sha256": "ab2afe6d0ee0de5edc1f0107448077919c6ac94dcf59243497e6fcb333685438",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-19111-A-24.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0231,
+        "peak_score": 0.00390625,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0351,
+        "peak_score": 0.01171875,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-19118-A-24.wav",
+      "category": "coughing",
+      "fold": 1,
+      "sha256": "4fb6197f72791e50c465de8f1f715a7a3f93f7afab62dfa130f28d500303d8d9",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-19118-A-24.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0188,
+        "peak_score": 0.00390625,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0267,
+        "peak_score": 0.00390625,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-30830-A-24.wav",
+      "category": "coughing",
+      "fold": 1,
+      "sha256": "e0374e3191067ad9a63df3ae9157e0ca44a36f4f1fa7586982609565683f6a13",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-30830-A-24.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0136,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0278,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-26143-A-21.wav",
+      "category": "sneezing",
+      "fold": 1,
+      "sha256": "8e32762c8c48e5414dbecc2979833748cb838ba476bac75d2a512262ef842eb0",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-26143-A-21.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0164,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0267,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-29680-A-21.wav",
+      "category": "sneezing",
+      "fold": 1,
+      "sha256": "4c1cdb30db5fd43eb62c17c051efaf7dde38938c0449e6bfcfb998dba92cc443",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-29680-A-21.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.015,
+        "peak_score": 0.0078125,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0271,
+        "peak_score": 0.0078125,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-31748-A-21.wav",
+      "category": "sneezing",
+      "fold": 1,
+      "sha256": "865652b27db628cd353379f222c01a48711f383d16b3d80bcd8493e6e8432a9e",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-31748-A-21.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0125,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0204,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-18631-A-23.wav",
+      "category": "breathing",
+      "fold": 1,
+      "sha256": "cdbd39617f2955d86ec18a4032ecd9090369c23f3d8c6d650f62e9e1ee19ea6a",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-18631-A-23.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0129,
+        "peak_score": 0.015625,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0212,
+        "peak_score": 0.015625,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-30709-A-23.wav",
+      "category": "breathing",
+      "fold": 1,
+      "sha256": "8b546dc3be7448c10a7fe8c5b0b48b556e860827e28d559c3a8ec19961e3cce3",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-30709-A-23.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0148,
+        "peak_score": 0.01171875,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0219,
+        "peak_score": 0.01171875,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-30709-B-23.wav",
+      "category": "breathing",
+      "fold": 1,
+      "sha256": "b13bf95518ece537cd5f4dd564ded31ee66cdeae30af4cfebb88a8e5dedf6dfc",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-30709-B-23.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0143,
+        "peak_score": 0.00390625,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0204,
+        "peak_score": 0.00390625,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-100032-A-0.wav",
+      "category": "dog",
+      "fold": 1,
+      "sha256": "f40a849a2375c8c63312a73dd2dd6c74007301fcc21b4be2ece29a642831e3d8",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-100032-A-0.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0132,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.02,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-110389-A-0.wav",
+      "category": "dog",
+      "fold": 1,
+      "sha256": "4a18f3f834eb184b9f02595ac74c7de37ef8048a3da92f58f27018fec580b36a",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-110389-A-0.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0118,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0202,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-30226-A-0.wav",
+      "category": "dog",
+      "fold": 1,
+      "sha256": "ca2626d2b49c7c20a3e0f9f8d7aa56f4497643c6bc264ff37764392be2b15753",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-30226-A-0.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0133,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.021,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-34094-A-5.wav",
+      "category": "cat",
+      "fold": 1,
+      "sha256": "ceddf296bcdda3996d35d3f4c292c338050bcb4c5a05a96ca22a69d33e33e4de",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-34094-A-5.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0125,
+        "peak_score": 0.109375,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0201,
+        "peak_score": 0.26171875,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "disputed"
+    },
+    {
+      "file": "1-34094-B-5.wav",
+      "category": "cat",
+      "fold": 1,
+      "sha256": "43814c96e62a5c2fbf14b84828cc929e381e53c0add7c1e8211d212e1da97734",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-34094-B-5.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.012,
+        "peak_score": 0.66796875,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [
+          {
+            "start": 2.4,
+            "end": 3.375,
+            "score": 0.66796875
+          }
+        ],
+        "windows": 18,
+        "seconds": 0.0197,
+        "peak_score": 0.66796875,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "disputed"
+    },
+    {
+      "file": "1-47819-A-5.wav",
+      "category": "cat",
+      "fold": 1,
+      "sha256": "2abe50ef7597a38f17d49076a3800690355a8f70ab2952298dd0277c9d4a6839",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-47819-A-5.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.012,
+        "peak_score": 0.00390625,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0196,
+        "peak_score": 0.0078125,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-17367-A-10.wav",
+      "category": "rain",
+      "fold": 1,
+      "sha256": "d732acd2e0c7c40405968010f49f250740c86998fc416eff2ed5330fc8c89dea",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-17367-A-10.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0123,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0211,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-21189-A-10.wav",
+      "category": "rain",
+      "fold": 1,
+      "sha256": "5f15ab2d8f6ef9932909b1b75c8ac254cbea46c93b4b2f0f3542abdf09b9abc0",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-21189-A-10.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0128,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0221,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-26222-A-10.wav",
+      "category": "rain",
+      "fold": 1,
+      "sha256": "7a03695543a56d61464ea2bd87e0947bb994d38c914492c02be686693b6e1dac",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-26222-A-10.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0168,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0211,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-13613-A-37.wav",
+      "category": "clock_alarm",
+      "fold": 1,
+      "sha256": "2e28b25e14611723cdcc0becfa36468a8d0329a0c141e4f1d894bd6bb5773f34",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-13613-A-37.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.014,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0228,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-14262-A-37.wav",
+      "category": "clock_alarm",
+      "fold": 1,
+      "sha256": "220c3d127df2f0d8979a2edde5318aaaa3aed19d8c5d3b4a40d529f979bba453",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-14262-A-37.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0163,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0283,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-34853-A-37.wav",
+      "category": "clock_alarm",
+      "fold": 1,
+      "sha256": "87c0ead33b915845a8d86437b78755278408aedf8ed19e4880674a3679122cf4",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-34853-A-37.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0198,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0422,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-101336-A-30.wav",
+      "category": "door_wood_knock",
+      "fold": 1,
+      "sha256": "e738266e395e378102f74e0920b05ff5937543788420d5b2a6b8d3df8bdb3910",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-101336-A-30.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0199,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0417,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-103995-A-30.wav",
+      "category": "door_wood_knock",
+      "fold": 1,
+      "sha256": "1c1d3e65b7a58658766180d2faeeb9bdd1fe7405119bf100d9cd2f671a6e2b11",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-103995-A-30.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.023,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.035,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-103999-A-30.wav",
+      "category": "door_wood_knock",
+      "fold": 1,
+      "sha256": "f33db9ec0b036d0dd17c911d456c33a59c0fc85974245a85fed56b8d2568724e",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-103999-A-30.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0169,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0247,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-103298-A-9.wav",
+      "category": "crow",
+      "fold": 1,
+      "sha256": "e75bd5e27e7d68b15bf17bc348d8cf4ab338e9089dc1a1564f2c434ce22db27c",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-103298-A-9.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0171,
+        "peak_score": 0.00390625,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0411,
+        "peak_score": 0.00390625,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-39835-A-9.wav",
+      "category": "crow",
+      "fold": 1,
+      "sha256": "403db280f38092be1ff41cf1e412750f01b5fe0df042125373b6f1cd340cc767",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-39835-A-9.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0232,
+        "peak_score": 0.00390625,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.029,
+        "peak_score": 0.015625,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-39835-B-9.wav",
+      "category": "crow",
+      "fold": 1,
+      "sha256": "c48f8bddec7b80bd27d05a65b26a2ea8e128b0412a26ae06527acf3bcf1ffa0d",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-39835-B-9.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0218,
+        "peak_score": 0.00390625,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0366,
+        "peak_score": 0.015625,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-121951-A-8.wav",
+      "category": "sheep",
+      "fold": 1,
+      "sha256": "03ed7b103e873f07713de2d9a17fd298eb19c204eaf54a9bfa955423c95a1a14",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-121951-A-8.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0209,
+        "peak_score": 0.00390625,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0403,
+        "peak_score": 0.00390625,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-196660-A-8.wav",
+      "category": "sheep",
+      "fold": 1,
+      "sha256": "8fd98d50c5ff6ffeea6785d306dca53e01ea2e914488115bf32da4fb11d4a53b",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-196660-A-8.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0166,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0528,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "1-196660-B-8.wav",
+      "category": "sheep",
+      "fold": 1,
+      "sha256": "5b1895203de8d4392ae851a498973b07b38b915e9b0e001f8a46743a06981aa2",
+      "bytes": 441044,
+      "url": "https://raw.githubusercontent.com/karolpiczak/ESC-50/master/audio/1-196660-B-8.wav",
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0174,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0362,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "Scream-c.wav",
+      "category": "screaming",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Scream-c.wav?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 4.0",
+      "sha256": "fd75f505f94ed801752a78d8352a8c67ee14eca1e6c06cc3d0bb375ed82f89e1",
+      "duration": 0.71,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 1,
+        "seconds": 0.005,
+        "peak_score": 0.00390625,
+        "decoded_seconds": 0.71
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 1,
+        "seconds": 0.0044,
+        "peak_score": 0.00390625,
+        "decoded_seconds": 0.71
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "Scream-d.wav",
+      "category": "screaming",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Scream-d.wav?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 4.0",
+      "sha256": "ae61c98e81bdc427319d8cfbdb281740c784533a70d0e2d67b5bcd9b41280d98",
+      "duration": 0.629813,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 1,
+        "seconds": 0.0049,
+        "peak_score": 0.01171875,
+        "decoded_seconds": 0.6298125
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 1,
+        "seconds": 0.007,
+        "peak_score": 0.01171875,
+        "decoded_seconds": 0.6298125
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "Scream-e.wav",
+      "category": "screaming",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Scream-e.wav?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 4.0",
+      "sha256": "c6f177c8fbd9fcaf1dbc38d4b088da6bedef62975e6bc4fad24985352abef637",
+      "duration": 0.517938,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 1,
+        "seconds": 0.0057,
+        "peak_score": 0.015625,
+        "decoded_seconds": 0.5179375
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 1,
+        "seconds": 0.0094,
+        "peak_score": 0.015625,
+        "decoded_seconds": 0.5179375
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "speech-clean.wav",
+      "category": "speech",
+      "url": "https://download.pytorch.org/torchaudio/tutorial-assets/Lab41-SRI-VOiCES-src-sp0307-ch127535-sg0042-8000hz.wav",
+      "sha256": "17c4b9935a0d336478d97a60c3f737e80cdb4cc334c9b411050a8e32e2c2ec88",
+      "bytes": 54444,
+      "duration": 3.4,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 7,
+        "seconds": 0.0195,
+        "peak_score": 0,
+        "decoded_seconds": 3.4
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 12,
+        "seconds": 0.0581,
+        "peak_score": 0,
+        "decoded_seconds": 3.4
+      },
+      "evaluation": "dataset_label"
+    },
+    {
+      "file": "speech-babble.wav",
+      "category": "speech",
+      "url": "https://download.pytorch.org/torchaudio/tutorial-assets/Lab41-SRI-VOiCES-rm1-babb-mc01-stu-clo-8000hz.wav",
+      "sha256": "68c7c30f242df769349ff75f4d8afbf228c5ad269c7399f696c550a7247e795e",
+      "bytes": 80044,
+      "duration": 5.0,
+      "before": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 10,
+        "seconds": 0.0291,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "after": {
+        "status": "completed",
+        "model": "yamnet",
+        "events": [],
+        "windows": 18,
+        "seconds": 0.0326,
+        "peak_score": 0,
+        "decoded_seconds": 5.0
+      },
+      "evaluation": "dataset_label"
+    }
+  ],
+  "limitations": [
+    "Small calibration set, not an independent accuracy benchmark.",
+    "Two recordings from source 34094 have disputed sound identity; excluded from other-label counts.",
+    "Dataset labels are not independent verification of every sound.",
+    "Private camera audio and identifying metadata are excluded."
+  ],
+  "real_audio_pipeline": {
+    "status": "completed",
+    "event_count": 4,
+    "clip_count": 2,
+    "clip_targets": [
+      [
+        "baby_cry"
+      ],
+      [
+        "baby_cry"
+      ]
+    ],
+    "output_extensions": [
+      ".mp4"
+    ],
+    "original_unchanged": true,
+    "audio_seconds": 21.9892,
+    "note": "One fresh-process full pipeline run; timings include startup and machine load, unlike the warmed audio-only comparison."
+  }
+}

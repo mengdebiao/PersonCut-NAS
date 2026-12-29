@@ -159,9 +159,9 @@ class AudioWorkerTests(unittest.TestCase):
 class AudioTimelineTests(unittest.TestCase):
     def test_sustained_events_reject_spikes_and_clip_the_tail(self):
         from personcut.audio import cry_events
-        scores = [(0, .9), (.48, .1), (.96, .8), (1.44, .9), (1.92, .7), (2.4, .85)]
-        self.assertEqual(cry_events(scores, 3, .5, 1.5, .975),
-                         [{'start': .96, 'end': 3, 'score': .9}])
+        scores = [(i * .24, .9 if i == 0 or i >= 8 else .1) for i in range(16)]
+        self.assertEqual(cry_events(scores, 4, .5, 1.5, .975),
+                         [{'start': 1.92, 'end': 4, 'score': .9}])
         self.assertEqual(cry_events([(0, .99)], .2, .5, .5, .975), [])
 
     def test_visual_and_audio_intervals_merge_with_padding_once(self):
@@ -227,6 +227,15 @@ class AudioDecoderTests(unittest.TestCase):
         analyzer.analyze(self.video(delay=2), 4, DEFAULTS, lambda: None, lambda *a: None)
         self.assertLess(float(np.max(np.abs(self.waveforms[0]))), .001)
         self.assertGreater(float(np.max(np.abs(self.waveforms[-1]))), .01)
+
+    def test_dense_windows_revisit_the_audio_every_quarter_second(self):
+        from personcut.config import DEFAULTS
+        progress = []
+        result = self.analyzer().analyze(self.video(), 4, DEFAULTS, lambda: None,
+                                        lambda seconds, windows: progress.append(seconds))
+        self.assertGreaterEqual(result['windows'], 14)
+        self.assertAlmostEqual(progress[1] - progress[0], .24)
+        self.assertEqual(result['events'][0]['end'], 4)
 
     def test_decoder_failure_and_invalid_model_output_fail_closed(self):
         from personcut.config import DEFAULTS
