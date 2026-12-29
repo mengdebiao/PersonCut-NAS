@@ -1,0 +1,99 @@
+{
+  "validated_at": "2026-12-29T04:07:17.803016+00:00",
+  "version": "0.0.5",
+  "source_revision": "452558a5b56cf63885f3078f79c2e200cc998950",
+  "workflow": "https://github.com/mengdebiao/PersonCut-NAS/actions/runs/52445150784",
+  "workflow_conclusion": "success",
+  "test_container": {
+    "cpu_quota": 2,
+    "memory_bytes": 2147483648,
+    "extra_swap_bytes": 0,
+    "user": "10001:10001",
+    "read_only": true
+  },
+  "platform_tests": [
+    {
+      "platform": "linux/amd64",
+      "passed": 193,
+      "subtests_passed": 135,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 47.37
+    },
+    {
+      "platform": "linux/arm64",
+      "passed": 193,
+      "subtests_passed": 135,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 73.18
+    }
+  ],
+  "real_model_fixtures": [
+    "ONNX visual inference",
+    "LiteRT public baby cry sample",
+    "public dog and vehicle image"
+  ],
+  "local_processing_time_verification": {
+    "unit_tests_passed": 12,
+    "browser_ui_passed": true,
+    "browser_scope": "API fixtures: queue, task list, active task, live detail, pause/completion, stage duration",
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "viewport_widths": [
+      1440,
+      1024,
+      390,
+      320
+    ]
+  },
+  "limitations": [
+    "Automated test results do not replace validation on the actual NAS and camera recordings.",
+    "Forced termination restores the last persisted processing-time checkpoint."
+  ],
+  "anonymous_pull": true,
+  "images": [
+    {
+      "image": "ghcr.io/mengdebiao/personcut-nas:0.0.5",
+      "digest": "sha256:c0395ad5e4145dda548b9696bec817f0de2fa301407544d6eb748f577920b9b2",
+      "platforms": [
+        {
+          "platform": "linux/arm64",
+          "digest": "sha256:d1a4df73ebec08e707fa195410627bc934a7d7d280296d3f5dad5bdb284b0fcc",
+          "version": "0.0.5",
+          "revision": "452558a5b56cf63885f3078f79c2e200cc998950",
+          "compressed_bytes": 238773994
+        },
+        {
+          "platform": "linux/amd64",
+          "digest": "sha256:9b48bf0dda31996fd7c89d79923ca3e4979585af27b17b2ad3fc0c33842df3ba",
+          "version": "0.0.5",
+          "revision": "452558a5b56cf63885f3078f79c2e200cc998950",
+          "compressed_bytes": 244956794
+        }
+      ]
+    },
+    {
+      "image": "ghcr.io/mengdebiao/personcut-nas:latest",
+      "digest": "sha256:c0395ad5e4145dda548b9696bec817f0de2fa301407544d6eb748f577920b9b2",
+      "platforms": [
+        {
+          "platform": "linux/arm64",
+          "digest": "sha256:d1a4df73ebec08e707fa195410627bc934a7d7d280296d3f5dad5bdb284b0fcc",
+          "version": "0.0.5",
+          "revision": "452558a5b56cf63885f3078f79c2e200cc998950",
+          "compressed_bytes": 238773994
+        },
+        {
+          "platform": "linux/amd64",
+          "digest": "sha256:9b48bf0dda31996fd7c89d79923ca3e4979585af27b17b2ad3fc0c33842df3ba",
+          "version": "0.0.5",
+          "revision": "452558a5b56cf63885f3078f79c2e200cc998950",
+          "compressed_bytes": 244956794
+        }
+      ]
+    }
+  ]
+}
