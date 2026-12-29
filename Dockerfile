@@ -39,7 +39,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
     && python compact_python.py /opt/personcut-python
 
 FROM ${PYTHON_IMAGE} AS runtime
-LABEL org.opencontainers.image.version="0.0.6"
+LABEL org.opencontainers.image.version="0.0.7"
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 ORT_THREADS=1 \
     TZ=Asia/Shanghai DATA_DIR=/data MODEL_DIR=/opt/personcut/models STORAGE_ROOT=/storage \

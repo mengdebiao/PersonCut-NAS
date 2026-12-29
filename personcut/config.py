@@ -2,7 +2,10 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+MAX_TASK_CONCURRENCY = 4
+
 DEFAULTS = dict(
+    task_concurrency=1,
     cry_confidence=0.3,
     cry_min_seconds=0.5,
     mode="smart",

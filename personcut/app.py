@@ -18,7 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
 
 from . import __version__
-from .config import DEFAULTS, Config
+from .config import DEFAULTS, MAX_TASK_CONCURRENCY, Config
 from .environment import read_runtime_versions
 from .manual_cleanup import ManualCleanup
 from .paths import StoragePaths, clip_path, writable_directory
@@ -48,6 +48,8 @@ class Rules(BaseModel):
 
 
 class SettingsUpdate(Rules):
+    task_concurrency: int = Field(default=DEFAULTS["task_concurrency"], strict=True,
+                                  ge=1, le=MAX_TASK_CONCURRENCY)
     confirm_delete_originals: StrictBool = False
 
 
@@ -258,6 +260,7 @@ def create_app(config=None):
     @app.get("/api/status")
     def status():
         disk = shutil.disk_usage(config.storage_root)
+        active_tasks = store.list_tasks(status="running")["items"]
         return dict(
             version=__version__,
             paused=store.paused(),
@@ -265,7 +268,8 @@ def create_app(config=None):
             settings=store.settings(),
             manual_cleanup=store.recent_manual_cleanup(),
             defaults=DEFAULTS,
-            active=next((t for t in store.list_tasks(status="running")["items"]), None),
+            active=next(iter(active_tasks), None),
+            active_tasks=active_tasks,
             sources=[source_view(source) for source in store.sources()],
             storage=dict(host_path=config.storage_host_path or "已挂载目录", root="/"),
             cameras=store.cameras(),
@@ -288,6 +292,7 @@ def create_app(config=None):
         if body.delete_originals and not store.settings()["delete_originals"] and not body.confirm_delete_originals:
             raise HTTPException(400, "开启原片清理前必须确认删除风险，请刷新页面后重新开启并确认。")
         result = store.set_settings(body.model_dump(exclude={"confirm_delete_originals"}))
+        runtime.wake.set()
         runtime.scan_wake.set()
         return result
 

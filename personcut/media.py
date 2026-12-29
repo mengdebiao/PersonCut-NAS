@@ -6,6 +6,7 @@ import math
 import os
 import subprocess
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -192,6 +193,8 @@ def export_record_path(data, output):
 
 
 class Exporter:
+    _reservation_guard = threading.Lock()
+
     def __init__(self, root, data):
         self.root = Path(root).resolve()
         self.data = Path(data).resolve()
@@ -208,23 +211,25 @@ class Exporter:
             raise ValueError("导出目录不能通过软链接指向映射范围以外")
         directory.mkdir(parents=True, exist_ok=True)
         # Reserve ownership before creating video: a crash after rename can safely reuse it.
-        path = directory / name
-        for collision in range(1000):
-            manifest = export_record_path(self.data, path)
-            owner = None
-            if manifest.exists():
-                try:
-                    owner = json.loads(manifest.read_text()).get("id")
-                except (ValueError, OSError):
-                    pass
-            if owner == clip_id or (not path.exists() and not manifest.exists()):
-                break
-            suffix = "-" + clip_id[:8] + ("" if collision == 0 else f"-{collision}")
-            path = directory / (Path(name).stem + suffix + ".mp4")
-        else:
-            raise RuntimeError("无法分配导出文件名")
-        if owner != clip_id:
-            atomic_json(manifest, dict(id=clip_id, state="reserved"))
+        # All task threads share the allocation lock; encoding stays parallel.
+        with self._reservation_guard:
+            path = directory / name
+            for collision in range(1000):
+                manifest = export_record_path(self.data, path)
+                owner = None
+                if manifest.exists():
+                    try:
+                        owner = json.loads(manifest.read_text()).get("id")
+                    except (ValueError, OSError):
+                        pass
+                if owner == clip_id or (not path.exists() and not manifest.exists()):
+                    break
+                suffix = "-" + clip_id[:8] + ("" if collision == 0 else f"-{collision}")
+                path = directory / (Path(name).stem + suffix + ".mp4")
+            else:
+                raise RuntimeError("无法分配导出文件名")
+            if owner != clip_id:
+                atomic_json(manifest, dict(id=clip_id, state="reserved"))
         thumb = self.data / "thumbnails" / (clip_id + ".jpg")
         temp = path.with_suffix(".mp4.part")
         thumbnail_temp = thumb.with_suffix(".jpg.part")

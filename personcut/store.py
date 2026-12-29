@@ -10,7 +10,7 @@ from contextlib import contextmanager
 from datetime import date, timedelta
 from pathlib import Path
 
-from .config import DEFAULTS
+from .config import DEFAULTS, MAX_TASK_CONCURRENCY
 from .targets import normalize_targets
 
 
@@ -26,9 +26,9 @@ class Store:
     def __init__(self, path):
         self.path = Path(path)
         self.task_guard = threading.RLock()
-        # One active task; monotonic time survives wall-clock adjustments. Progress
+        # Independent monotonic clocks survive wall-clock adjustments. Progress
         # updates persist checkpoints, so recovery never counts service downtime.
-        self._task_clock = None
+        self._task_clocks = {}
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.db() as db:
             db.execute("PRAGMA journal_mode=WAL")
@@ -120,9 +120,9 @@ class Store:
         return DEFAULTS | (json.loads(row[0]) if row else {})
 
     def set_settings(self, settings):
-        with self.db() as db:
+        with self.task_guard, self.db() as db:
             db.execute("INSERT OR REPLACE INTO metadata VALUES('settings',?)", (json.dumps(settings),))
-        self.event("info", "处理规则已保存；已入队任务沿用原规则")
+        self.event("info", "设置已保存；并发上限立即生效，已入队任务沿用原检测规则")
         return self.settings()
 
     def paused(self):
@@ -131,7 +131,7 @@ class Store:
         return bool(row and row[0] == "true")
 
     def set_paused(self, paused):
-        with self.db() as db:
+        with self.task_guard, self.db() as db:
             db.execute("INSERT OR REPLACE INTO metadata VALUES('paused',?)", ("true" if paused else "false",))
         self.event("info", "处理已暂停" if paused else "处理已继续")
 
@@ -301,9 +301,9 @@ class Store:
 
     def _processing_seconds(self, row):
         seconds = row["processing_seconds"]
-        clock = self._task_clock
-        if row["status"] == "running" and clock and clock[0] == row["id"]:
-            seconds = clock[2] + max(0, time.monotonic() - clock[1])
+        clock = self._task_clocks.get(row["id"])
+        if row["status"] == "running" and clock:
+            seconds = clock[1] + max(0, time.monotonic() - clock[0])
         return round(seconds, 4)
 
     def _checkpoint_task(self, db, task_id):
@@ -328,19 +328,26 @@ class Store:
             raise KeyError("任务不存在")
         return self._task(row)
 
-    def claim_task(self, now=None):
+    def claim_task(self, now=None, *, worker_index=0, respect_pause=False):
         with self.task_guard:
+            limit = min(MAX_TASK_CONCURRENCY, max(1, self.settings()["task_concurrency"]))
+            if not 0 <= worker_index < limit or respect_pause and self.paused():
+                return None
             with self.db() as db:
                 db.execute("BEGIN IMMEDIATE")
                 db.execute(
                     "UPDATE tasks SET status='cancelled',finished_at=? WHERE cancel_requested=1 AND status IN ('queued','retrying')",
                     (time.time(),),
                 )
-                if db.execute("SELECT 1 FROM tasks WHERE status='running'").fetchone():
+                running = {r[0] for r in db.execute("SELECT id FROM tasks WHERE status='running'")}
+                self._task_clocks = {key: value for key, value in self._task_clocks.items() if key in running}
+                if len(running) >= limit:
                     return None
                 row = db.execute(
-                    "SELECT * FROM tasks WHERE status IN ('queued','retrying') AND due_at<=? ORDER BY created_at LIMIT 1",
-                    (now or time.time(),),
+                    "SELECT t.* FROM tasks t WHERE t.status IN ('queued','retrying') AND t.due_at<=? "
+                    "AND NOT EXISTS(SELECT 1 FROM tasks r WHERE r.file_id=t.file_id AND r.status='running') "
+                    "ORDER BY t.created_at LIMIT 1",
+                    (time.time() if now is None else now,),
                 ).fetchone()
                 if not row:
                     return None
@@ -350,7 +357,7 @@ class Store:
                     "started_at=COALESCE(started_at,?),finished_at=NULL,progress=0,error=NULL WHERE id=?",
                     (time.time(), row["id"]),
                 )
-            self._task_clock = (row["id"], started, row["processing_seconds"])
+            self._task_clocks[row["id"]] = (started, row["processing_seconds"])
         return self.get_task(row["id"])
 
     def has_active_task(self, file_id):
@@ -731,7 +738,7 @@ class Store:
                     "finished_at=CASE WHEN cancel_requested=1 THEN ? ELSE NULL END WHERE status='running'",
                     (time.time(),),
                 )
-            self._task_clock = None
+            self._task_clocks.clear()
         if count:
             self.event("info", f"重启恢复：{count} 个中断任务已重新排队")
 

@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .audio import AudioAnalyzer, merge_audio_result
 from .cleanup import clean_original
+from .config import MAX_TASK_CONCURRENCY
 from .detector import Analyzer
 from .duration import DurationReader
 from .logic import recording_clock
@@ -29,14 +30,24 @@ class Runtime:
         self.duration_wake = threading.Event()
         self.duration_reader = DurationReader(store, config.roots, self.stop_event)
         self.threads = []
-        self.worker_error = None
+        self._worker_errors = {}
+        self._error_lock = threading.Lock()
         self.cleanup_error = None
+
+    @property
+    def worker_error(self):
+        with self._error_lock:
+            errors = [f"处理线程 {index + 1}：{error}" for index, error in sorted(self._worker_errors.items())
+                      if error]
+        return "; ".join(errors) or None
 
     def start(self):
         self.store.recover()
-        for target, name in [(self.work, "processor"), (self.scan_loop, "scanner"),
-                             (self.duration_loop, "duration-reader"), (self.cleanup_loop, "original-cleaner")]:
-            thread = threading.Thread(target=target, name=name, daemon=True)
+        targets = [(self.work, f"processor-{index + 1}", (index,)) for index in range(MAX_TASK_CONCURRENCY)]
+        targets.extend([(self.scan_loop, "scanner", ()), (self.duration_loop, "duration-reader", ()),
+                        (self.cleanup_loop, "original-cleaner", ())])
+        for target, name, args in targets:
+            thread = threading.Thread(target=target, name=name, args=args, daemon=True)
             thread.start()
             self.threads.append(thread)
 
@@ -45,8 +56,9 @@ class Runtime:
         self.wake.set()
         self.scan_wake.set()
         self.duration_wake.set()
+        deadline = time.monotonic() + 8
         for thread in self.threads:
-            thread.join(timeout=8)
+            thread.join(timeout=max(0, deadline - time.monotonic()))
 
     def scan_loop(self):
         while not self.stop_event.is_set():
@@ -71,17 +83,43 @@ class Runtime:
             self.duration_wake.wait(1 if attempted else 30)
             self.duration_wake.clear()
 
-    def work(self):
+    def work(self, worker_index=0):
+        analyzer = audio_analyzer = None
         while not self.stop_event.is_set():
+            task = None
             try:
-                task = None if self.store.paused() else self.store.claim_task()
+                # Stable slots keep default concurrency at one model cache. Extra
+                # slots load lazily and release their models after being disabled.
+                if worker_index >= self.store.settings()["task_concurrency"]:
+                    analyzer = audio_analyzer = None
+                task = self.store.claim_task(worker_index=worker_index, respect_pause=True)
                 if task:
-                    self.process(task)
+                    if worker_index == 0:
+                        self.process(task)
+                    else:
+                        if analyzer is None or audio_analyzer is None:
+                            analyzer = Analyzer(self.config.model_dir, self.config.threads)
+                            audio_analyzer = AudioAnalyzer(self.config.model_dir)
+                        self.process(task, analyzer=analyzer, audio_analyzer=audio_analyzer)
+                    with self._error_lock:
+                        self._worker_errors[worker_index] = None
+                    self.wake.set()
                     continue
-                self.worker_error = None
+                with self._error_lock:
+                    self._worker_errors[worker_index] = None
             except Exception as exc:
-                self.worker_error = str(exc)
-                logger.exception("后台调度异常")
+                with self._error_lock:
+                    self._worker_errors[worker_index] = str(exc)
+                logger.exception("后台调度异常，处理线程 %s", worker_index + 1)
+                if task:
+                    try:
+                        if self.store.get_task(task["id"])["status"] == "running":
+                            if self.stop_event.is_set():
+                                self.store.interrupt_task(task["id"])
+                            else:
+                                self.store.fail_task(task["id"], str(exc))
+                    except Exception:
+                        logger.exception("调度异常后的任务恢复失败")
             self.wake.wait(1)
             self.wake.clear()
 
@@ -95,7 +133,9 @@ class Runtime:
                 logger.exception("原片清理调度异常")
             self.stop_event.wait(1)
 
-    def process(self, task):
+    def process(self, task, *, analyzer=None, audio_analyzer=None):
+        analyzer = self.analyzer if analyzer is None else analyzer
+        audio_analyzer = self.audio_analyzer if audio_analyzer is None else audio_analyzer
         task_id, snapshot, rules = task["id"], task["snapshot"], task["rules"]
         path = Path(snapshot["path"])
 
@@ -144,7 +184,7 @@ class Runtime:
 
             self.store.update_task(task_id, stage="analyzing")
             visual_started = time.monotonic()
-            result = (self.analyzer.analyze(path, info["duration"], rules, check, progress, targets=visual_targets)
+            result = (analyzer.analyze(path, info["duration"], rules, check, progress, targets=visual_targets)
                       if visual_targets else dict(frames=0, reviewed_frames=0, target_frames=0,
                                                   target_times={}, segments=[]))
             result["visual_seconds"] = round(time.monotonic() - visual_started, 4)
@@ -166,7 +206,7 @@ class Runtime:
                     self.store.update_task(task_id, progress=visual_share + (0.8 - visual_share)
                                            * min(1, seconds / info["duration"]))
 
-                audio = (self.audio_analyzer.analyze(path, info["duration"], rules, check, audio_progress)
+                audio = (audio_analyzer.analyze(path, info["duration"], rules, check, audio_progress)
                          if info["audio"] else dict(status="skipped_no_audio", events=[], windows=0, seconds=0))
                 if audio["status"] not in ("completed", "skipped_no_audio"):
                     raise RuntimeError("哭声分析未完成，原片将保留")
