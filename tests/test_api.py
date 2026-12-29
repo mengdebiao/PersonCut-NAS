@@ -52,6 +52,29 @@ class ApiTests(unittest.TestCase):
         )
         self.assertEqual(r.status_code, 403)
 
+    def test_processing_time_is_exposed_in_all_task_views(self):
+        store = self.client.app.state.store
+        source = store.save_source(dict(name="测试", camera="儿童房", path=str(self.root / "recordings"),
+                                        output_path=str(self.root / "out"), enabled=True, recursive=True))
+        file = store.observe_file(source["id"], "sample.mp4", str(self.root / "recordings/sample.mp4"), 1024, 1, 1)
+        task = store.enqueue(file["id"])
+        queued = self.client.get("/api/tasks/" + task["id"]).json()
+        self.assertEqual(queued["processing_seconds"], 0)
+        self.assertIsNone(queued["started_at"])
+        store.claim_task()
+        active = self.client.get("/api/status").json()["active"]
+        self.assertEqual(active["id"], task["id"])
+        self.assertGreater(active["processing_seconds"], 0)
+        store.finish_task(task["id"], [])
+        finished = self.client.get("/api/tasks/" + task["id"]).json()
+        self.assertGreater(finished["processing_seconds"], active["processing_seconds"])
+        for endpoint in ("/api/files", "/api/tasks"):
+            with self.subTest(endpoint=endpoint):
+                item = self.client.get(endpoint).json()["items"][0]
+                self.assertEqual(item["processing_seconds"], finished["processing_seconds"])
+                self.assertEqual(item["started_at"], finished["started_at"])
+        self.assertIsNone(self.client.get("/api/status").json()["active"])
+
     def test_page_paths_serve_the_app_and_revalidate_assets(self):
         root = self.client.get("/")
         for path in ("/", "/clips", "/settings"):

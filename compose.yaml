@@ -1,6 +1,6 @@
 services:
   personcut:
-    image: personcut-nas:0.0.4
+    image: personcut-nas:0.0.5
     build:
       context: .
       target: runtime

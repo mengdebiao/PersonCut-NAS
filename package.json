@@ -1,6 +1,6 @@
 {
   "name": "personcut-nas-validation",
-  "version": "0.0.3",
+  "version": "0.0.5",
   "private": true,
   "type": "module",
   "scripts": {
@@ -19,7 +19,8 @@
     "test:ui:storage": "node tests/ui-storage-paths.mjs",
     "test:ui:duration": "node tests/ui-duration.mjs",
     "test:ui:recheck": "node tests/ui-recheck.mjs",
-    "test:ui:targets": "node tests/ui-targets.mjs"
+    "test:ui:targets": "node tests/ui-targets.mjs",
+    "test:ui:processing-time": "node tests/ui-processing-time.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1"

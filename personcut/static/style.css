@@ -78,6 +78,10 @@ td.file-cell{min-width:230px;max-width:420px}
 .status-pill.completed{background:#edf7f0;color:var(--green)}
 .status-pill.running{background:#fff2e3;color:#a56726}
 .status-pill.failed,.status-pill.retrying{background:#fff0ed;color:var(--red)}
+.task-timing{display:block;margin-top:5px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.task-timing-detail{padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.task-timing-detail .task-timing{margin:0 0 6px;font-size:16px;font-weight:600;color:var(--fg)}
+.task-timing-detail>small{display:block}
 .tiny-progress{width:95px;margin-top:6px}
 .empty{padding:42px 24px;text-align:center;color:var(--muted)}
 .empty-symbol{font-size:28px;color:var(--primary);display:block;margin-bottom:12px}

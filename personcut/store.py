@@ -26,6 +26,9 @@ class Store:
     def __init__(self, path):
         self.path = Path(path)
         self.task_guard = threading.RLock()
+        # One active task; monotonic time survives wall-clock adjustments. Progress
+        # updates persist checkpoints, so recovery never counts service downtime.
+        self._task_clock = None
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.db() as db:
             db.execute("PRAGMA journal_mode=WAL")
@@ -47,6 +50,7 @@ class Store:
               status TEXT NOT NULL, stage TEXT NOT NULL DEFAULT 'waiting', progress REAL DEFAULT 0,
               frames INTEGER DEFAULT 0, target_frames INTEGER DEFAULT 0, reviewed_frames INTEGER DEFAULT 0,
               attempts INTEGER DEFAULT 0, created_at REAL NOT NULL, started_at REAL, finished_at REAL,
+              processing_seconds REAL NOT NULL DEFAULT 0,
               due_at REAL DEFAULT 0, cancel_requested INTEGER DEFAULT 0, error TEXT, analysis TEXT);
             CREATE INDEX IF NOT EXISTS tasks_queue ON tasks(status,due_at,created_at);
             CREATE INDEX IF NOT EXISTS tasks_file ON tasks(file_id,file_signature);
@@ -93,7 +97,7 @@ class Store:
             CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL NOT NULL,
               level TEXT NOT NULL, message TEXT NOT NULL, task_id TEXT);
             """)
-            db.execute("INSERT OR IGNORE INTO metadata VALUES('schema_version','4')")
+            db.execute("INSERT OR IGNORE INTO metadata VALUES('schema_version','5')")
 
     @contextmanager
     def db(self):
@@ -295,42 +299,58 @@ class Store:
                        "WHERE file_id=? AND status='pending'", (file_id,))
         return self.get_task(task_id)
 
-    @staticmethod
-    def _task(row):
+    def _processing_seconds(self, row):
+        seconds = row["processing_seconds"]
+        clock = self._task_clock
+        if row["status"] == "running" and clock and clock[0] == row["id"]:
+            seconds = clock[2] + max(0, time.monotonic() - clock[1])
+        return round(seconds, 4)
+
+    def _checkpoint_task(self, db, task_id):
+        row = db.execute("SELECT id,status,processing_seconds FROM tasks WHERE id=?", (task_id,)).fetchone()
+        db.execute("UPDATE tasks SET processing_seconds=? WHERE id=?",
+                   (self._processing_seconds(row), task_id))
+
+    def _task(self, row):
         if not row:
             return None
         d = dict(row)
+        d["processing_seconds"] = self._processing_seconds(row)
         for key in ("snapshot", "rules", "analysis"):
             if d.get(key):
                 d[key] = json.loads(d[key])
         return d
 
     def get_task(self, task_id):
-        with self.db() as db:
+        with self.task_guard, self.db() as db:
             row = db.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
         if not row:
             raise KeyError("任务不存在")
         return self._task(row)
 
     def claim_task(self, now=None):
-        with self.task_guard, self.db() as db:
-            db.execute("BEGIN IMMEDIATE")
-            db.execute(
-                "UPDATE tasks SET status='cancelled',finished_at=? WHERE cancel_requested=1 AND status IN ('queued','retrying')",
-                (time.time(),),
-            )
-            if db.execute("SELECT 1 FROM tasks WHERE status='running'").fetchone():
-                return None
-            row = db.execute(
-                "SELECT * FROM tasks WHERE status IN ('queued','retrying') AND due_at<=? ORDER BY created_at LIMIT 1",
-                (now or time.time(),),
-            ).fetchone()
-            if not row:
-                return None
-            db.execute(
-                "UPDATE tasks SET status='running',stage='loading',attempts=attempts+1,started_at=?,progress=0,error=NULL WHERE id=?",
-                (time.time(), row["id"]),
-            )
+        with self.task_guard:
+            with self.db() as db:
+                db.execute("BEGIN IMMEDIATE")
+                db.execute(
+                    "UPDATE tasks SET status='cancelled',finished_at=? WHERE cancel_requested=1 AND status IN ('queued','retrying')",
+                    (time.time(),),
+                )
+                if db.execute("SELECT 1 FROM tasks WHERE status='running'").fetchone():
+                    return None
+                row = db.execute(
+                    "SELECT * FROM tasks WHERE status IN ('queued','retrying') AND due_at<=? ORDER BY created_at LIMIT 1",
+                    (now or time.time(),),
+                ).fetchone()
+                if not row:
+                    return None
+                started = time.monotonic()
+                db.execute(
+                    "UPDATE tasks SET status='running',stage='loading',attempts=attempts+1,"
+                    "started_at=COALESCE(started_at,?),finished_at=NULL,progress=0,error=NULL WHERE id=?",
+                    (time.time(), row["id"]),
+                )
+            self._task_clock = (row["id"], started, row["processing_seconds"])
         return self.get_task(row["id"])
 
     def has_active_task(self, file_id):
@@ -344,7 +364,9 @@ class Store:
             raise ValueError("Invalid task update")
         if "analysis" in fields:
             fields["analysis"] = json.dumps(fields["analysis"])
-        with self.db() as db:
+        with self.task_guard, self.db() as db:
+            row = db.execute("SELECT id,status,processing_seconds FROM tasks WHERE id=?", (task_id,)).fetchone()
+            fields["processing_seconds"] = self._processing_seconds(row)
             db.execute(
                 "UPDATE tasks SET " + ",".join(f"{k}=?" for k in fields) + " WHERE id=?",
                 (*fields.values(), task_id),
@@ -393,12 +415,13 @@ class Store:
 
     def finish_task(self, task_id, clips, cleanup=None):
         now = time.time()
-        with self.db() as db:
+        with self.task_guard, self.db() as db:
             db.execute("BEGIN IMMEDIATE")
             task = db.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
             current = db.execute("SELECT signature,duration,duration_signature FROM files WHERE id=?",
                                  (task["file_id"],)).fetchone()
             if task["cancel_requested"] or current[0] != task["file_signature"]:
+                self._checkpoint_task(db, task_id)
                 db.execute(
                     "UPDATE tasks SET status='cancelled',stage='cancelled',finished_at=? WHERE id=?",
                     (now, task_id),
@@ -434,6 +457,7 @@ class Store:
             if current["duration_signature"] == task["file_signature"] and current["duration"]:
                 analysis = json.dumps((json.loads(analysis) if analysis else {}) |
                                       {"source_duration": current["duration"]})
+            self._checkpoint_task(db, task_id)
             db.execute(
                 "UPDATE tasks SET status='completed',stage='done',progress=1,finished_at=?,error=NULL,analysis=? WHERE id=?",
                 (now, analysis, task_id),
@@ -619,7 +643,8 @@ class Store:
         task = self.get_task(task_id)
         now = time.time() if now is None else now
         status = "retrying" if task["attempts"] < 3 else "failed"
-        with self.db() as db:
+        with self.task_guard, self.db() as db:
+            self._checkpoint_task(db, task_id)
             db.execute(
                 "UPDATE tasks SET status=?,stage=?,error=?,due_at=?,finished_at=? WHERE id=?",
                 (
@@ -637,15 +662,18 @@ class Store:
         task = self.get_task(task_id)
         if task["status"] in ("completed", "failed", "cancelled"):
             return task
-        with self.db() as db:
+        with self.task_guard, self.db() as db:
             db.execute(
-                "UPDATE tasks SET cancel_requested=1,status=CASE WHEN status='running' THEN status ELSE 'cancelled' END WHERE id=?",
-                (task_id,),
+                "UPDATE tasks SET cancel_requested=1,"
+                "finished_at=CASE WHEN status='running' THEN finished_at ELSE ? END,"
+                "status=CASE WHEN status='running' THEN status ELSE 'cancelled' END WHERE id=?",
+                (time.time(), task_id),
             )
         return self.get_task(task_id)
 
     def interrupt_task(self, task_id, cancelled=False):
-        with self.db() as db:
+        with self.task_guard, self.db() as db:
+            self._checkpoint_task(db, task_id)
             db.execute(
                 "UPDATE tasks SET status=?,stage=?,progress=0,attempts=MAX(0,attempts-1),finished_at=? WHERE id=?",
                 (
@@ -691,11 +719,19 @@ class Store:
         return self.get_task(task_id)
 
     def recover(self):
-        with self.db() as db:
-            count = db.execute("SELECT COUNT(*) FROM tasks WHERE status='running'").fetchone()[0]
-            db.execute(
-                "UPDATE tasks SET status=CASE WHEN cancel_requested=1 THEN 'cancelled' ELSE 'queued' END,stage='waiting',progress=0,attempts=MAX(0,attempts-1) WHERE status='running'"
-            )
+        with self.task_guard:
+            with self.db() as db:
+                running = db.execute("SELECT id FROM tasks WHERE status='running'").fetchall()
+                count = len(running)
+                for row in running:
+                    self._checkpoint_task(db, row["id"])
+                db.execute(
+                    "UPDATE tasks SET status=CASE WHEN cancel_requested=1 THEN 'cancelled' ELSE 'queued' END,"
+                    "stage='waiting',progress=0,attempts=MAX(0,attempts-1),"
+                    "finished_at=CASE WHEN cancel_requested=1 THEN ? ELSE NULL END WHERE status='running'",
+                    (time.time(),),
+                )
+            self._task_clock = None
         if count:
             self.event("info", f"重启恢复：{count} 个中断任务已重新排队")
 
@@ -728,12 +764,19 @@ class Store:
             total = db.execute(f"SELECT COUNT(*) FROM files f WHERE {condition}", args).fetchone()[0]
             rows = db.execute(
                 f"""SELECT f.*,s.name AS source_name,s.camera,t.status,t.progress,t.id AS task_id,t.error,
+                t.started_at,t.processing_seconds,
                 oc.status AS cleanup_status,oc.ready_at AS cleanup_at,oc.error AS cleanup_error,
                 oc.deleted_at AS cleanup_deleted_at,oc.kind AS cleanup_kind
               {joined} WHERE {condition} ORDER BY f.path LIMIT ? OFFSET ?""",
                 (*args, limit, offset),
             ).fetchall()
-        return dict(total=total, items=[dict(r) for r in rows])
+        items = []
+        for row in rows:
+            item = dict(row)
+            if item["task_id"]:
+                item["processing_seconds"] = self._processing_seconds(item | {"id": item["task_id"]})
+            items.append(item)
+        return dict(total=total, items=items)
 
     @staticmethod
     def _clip_query(day, camera, query, target):

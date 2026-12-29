@@ -45,7 +45,10 @@ class WorkerTests(unittest.TestCase):
                 store.enqueue(file["id"], force=True, rules=store.settings() | {"before_seconds": 5})
                 task = store.claim_task()
                 runtime.process(task)
-                self.assertEqual(store.get_task(task["id"])["status"], "completed")
+                completed = store.get_task(task["id"])
+                self.assertEqual(completed["status"], "completed")
+                self.assertGreater(completed["processing_seconds"],
+                                   completed["analysis"]["visual_seconds"] + completed["analysis"]["export_seconds"])
                 return store.list_clips()["items"][0]
 
             def brightness(clip):
