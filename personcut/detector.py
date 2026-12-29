@@ -9,6 +9,7 @@ import numpy as np
 import onnxruntime as ort
 
 from .logic import CascadeWindow, segments_from_hits
+from .media import probe_video_end
 from .targets import CLASS_GROUPS, CLASS_TARGET, normalize_targets
 
 ort.disable_telemetry_events()
@@ -172,13 +173,23 @@ class Analyzer:
                 if code:
                     errors.seek(0)
                     raise RuntimeError("解码失败：" + errors.read().decode(errors="replace")[-1500:])
+                errors.seek(0)
+                if errors.read(1):
+                    raise RuntimeError('录像解码不完整，原片将保留')
             finally:
                 if process.poll() is None:
                     process.kill()
                     process.wait()
                 process.stdout.close()
+        timeline = None
+        if not frames:
+            raise RuntimeError('录像未解码出有效采样帧，原片将保留')
         if abs(frames - duration * fps) > max(2, fps):
-            raise RuntimeError(f"录像采样不完整：{frames} 帧，时长 {duration:.3f} 秒")
+            actual_end = probe_video_end(path, duration, check)
+            if abs(frames - actual_end * fps) > max(2, fps):
+                raise RuntimeError(f'录像采样不完整：{frames} 帧，实际视频时长 {actual_end:.3f} 秒，原片将保留')
+            timeline = dict(status='adjusted', declared_seconds=duration, video_seconds=actual_end)
+            duration = actual_end
         progress(frames, reviewed, len(hits))
         return dict(
             frames=frames,
@@ -190,4 +201,5 @@ class Analyzer:
             ),
             elapsed_seconds=time.monotonic() - started,
             peak_pending=window.peak_pending if smart else 0,
+            **(dict(timeline=timeline) if timeline else {}),
         )

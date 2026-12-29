@@ -1,0 +1,168 @@
+{
+  "validated_at": "2026-12-29T00:53:06.228089+00:00",
+  "architecture": "arm64",
+  "components": {
+    "fastapi": {
+      "before": "0.168.5",
+      "after": "0.170.1"
+    },
+    "sqlite": {
+      "before": "3.46.1",
+      "after": "3.55.0"
+    },
+    "numpy": {
+      "before": "2.5.5",
+      "after": "2.6.0"
+    }
+  },
+  "backend": {
+    "passed": 180,
+    "subtests_passed": 133,
+    "skipped": 0,
+    "real_models": [
+      "YOLOX-Tiny",
+      "YOLOX-M",
+      "YAMNet"
+    ],
+    "real_media": true
+  },
+  "sqlite_snapshot": {
+    "sqlite": "3.55.0",
+    "threadsafety": 3,
+    "integrity": "ok",
+    "foreign_keys": "ok",
+    "wal": true,
+    "json": true,
+    "transaction_rollback": true,
+    "records_preserved": true,
+    "counts": {
+      "clips": 36,
+      "events": 41,
+      "files": 9,
+      "manual_cleanup_batches": 3,
+      "manual_cleanup_jobs": 0,
+      "metadata": 1,
+      "original_cleanup": 0,
+      "sources": 1,
+      "sqlite_sequence": 1,
+      "tasks": 11
+    },
+    "logical_sha256": "ceddf2dcc45fe84bdf6f7b56af9ca99c4a7e8968dc5ac60864bc71af55dd60d0"
+  },
+  "http": {
+    "head_authentication": true,
+    "head_pages": true,
+    "head_media": true,
+    "range_playback": true,
+    "download": true,
+    "csrf": true
+  },
+  "browser": {
+    "isolated": {
+      "passed": true,
+      "components": {
+        "python": "3.14.11",
+        "fastapi": "0.170.1",
+        "uvicorn": "0.58.0",
+        "starlette": "1.11.2",
+        "pydantic": "2.14.4",
+        "sqlite": "3.55.0",
+        "ffmpeg": "9.1",
+        "ffprobe": "9.1",
+        "onnxruntime": "1.32.0",
+        "litert": "2.5.0",
+        "numpy": "2.6.0"
+      },
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "widths": [
+        1440,
+        1024,
+        390,
+        320
+      ],
+      "draft_preserved": true,
+      "errors": []
+    },
+    "local": {
+      "passed": true,
+      "components": {
+        "python": "3.14.11",
+        "fastapi": "0.170.1",
+        "uvicorn": "0.58.0",
+        "starlette": "1.11.2",
+        "pydantic": "2.14.4",
+        "sqlite": "3.55.0",
+        "ffmpeg": "9.1",
+        "ffprobe": "9.1",
+        "onnxruntime": "1.32.0",
+        "litert": "2.5.0",
+        "numpy": "2.6.0"
+      },
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "widths": [
+        1440,
+        1024,
+        390,
+        320
+      ],
+      "draft_preserved": true,
+      "errors": []
+    }
+  },
+  "local_container": {
+    "healthy": true,
+    "image": "sha256:d4a1e24d821f10ab944d3b47f55556380768a361e7e62880601cd4f282bced33",
+    "runtime": {
+      "python": "3.14.11",
+      "fastapi": "0.170.1",
+      "uvicorn": "0.58.0",
+      "starlette": "1.11.2",
+      "pydantic": "2.14.4",
+      "sqlite": "3.55.0",
+      "ffmpeg": "9.1",
+      "ffprobe": "9.1",
+      "onnxruntime": "1.32.0",
+      "litert": "2.5.0",
+      "numpy": "2.6.0"
+    },
+    "limits": {
+      "NanoCpus": 2000000000,
+      "Memory": 2147483648,
+      "MemorySwap": 2147483648
+    },
+    "counts": {
+      "sources": 1,
+      "files": 9,
+      "tasks": 11,
+      "clips": 36
+    },
+    "records_preserved": true,
+    "settings_preserved": true,
+    "login_preserved": true,
+    "mounts_preserved": true,
+    "integrity": "ok",
+    "foreign_keys": "ok"
+  },
+  "checks": {
+    "pip_check": true,
+    "ruff": true,
+    "git_diff_check": true
+  },
+  "sqlite_source": {
+    "version": "3.55.0",
+    "sha256": "1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8",
+    "sha3_256": "21ba795069fe2197759d1622c281c299e1953c6640c327bc5604e2b0a8367a27"
+  },
+  "source_checksums": {
+    "Dockerfile": "0d9c1d07c907fc07d47d510c79343791efbf4daaa9276b4f3aca3aeac0040232",
+    "requirements.txt": "edd8c92b1407381f8009f96d74818ee8f6c80e5eafc7a919aa5af9461ca53a27",
+    "scripts/prepare_build.py": "b35c97e2c9ff492e9741cd0852a2bbca57d82a022bada0a4b10620fc6b9ae154",
+    ".dockerignore": "b54930ae2af33f9d1119f1a253435499fb7861edac71808fcab043d4eec559e4"
+  }
+}

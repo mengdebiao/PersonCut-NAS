@@ -12,9 +12,6 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import urlparse
 
-import fastapi
-import numpy as np
-import onnxruntime as ort
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -22,6 +19,8 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
 
 from . import __version__
 from .config import DEFAULTS, Config
+from .environment import read_runtime_versions
+from .manual_cleanup import ManualCleanup
 from .paths import StoragePaths, clip_path, writable_directory
 from .store import Store
 from .targets import Target, normalize_targets
@@ -30,6 +29,8 @@ from .worker import Runtime
 
 class Rules(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    cry_confidence: float = Field(default=DEFAULTS["cry_confidence"], ge=0.05, le=0.95)
+    cry_min_seconds: float = Field(default=DEFAULTS["cry_min_seconds"], ge=0.5, le=10)
     mode: Literal["smart", "fine"] = DEFAULTS["mode"]
     sample_fps: float = Field(default=DEFAULTS["sample_fps"], ge=0.2, le=2)
     confidence: float = Field(default=DEFAULTS["confidence"], ge=0.05, le=0.95)
@@ -89,12 +90,25 @@ class Login(BaseModel):
     password: str = Field(max_length=1024)
 
 
+class CleanupPreview(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    source_id: str | None = Field(default=None, max_length=80)
+
+
+class CleanupSelection(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    file_ids: list[str] = Field(min_length=1, max_length=2000)
+    confirm_delete_originals: StrictBool = False
+
+
 def create_app(config=None):
     config = config or Config()
     config.data.mkdir(parents=True, exist_ok=True)
     store = Store(config.data / "personcut.db")
     runtime = Runtime(config, store)
+    manual_cleanup = ManualCleanup(config, store)
     paths = StoragePaths(config.storage_root)
+    runtime_versions = read_runtime_versions()
 
     def source_view(source):
         result = dict(source)
@@ -249,6 +263,7 @@ def create_app(config=None):
             paused=store.paused(),
             stats=store.stats(),
             settings=store.settings(),
+            manual_cleanup=store.recent_manual_cleanup(),
             defaults=DEFAULTS,
             active=next((t for t in store.list_tasks(status="running")["items"]), None),
             sources=[source_view(source) for source in store.sources()],
@@ -256,15 +271,10 @@ def create_app(config=None):
             cameras=store.cameras(),
             disk=dict(total=disk.total, free=disk.free),
             scanning=runtime.scanner.lock.locked(),
-            models={
+            models={"yamnet": (config.model_dir / "yamnet.tflite").is_file()} | {
                 name: (config.model_dir / (name + ".onnx")).is_file() for name in ("yolox-tiny", "yolox-m")
             },
-            runtime=dict(
-                python=os.sys.version.split()[0],
-                fastapi=fastapi.__version__,
-                onnxruntime=ort.__version__,
-                numpy=np.__version__,
-            ),
+            runtime=runtime_versions,
             worker_error=runtime.worker_error,
             cleanup_error=runtime.cleanup_error,
         )
@@ -349,6 +359,24 @@ def create_app(config=None):
         offset: int = Query(0, ge=0),
     ):
         return store.list_files(source_id, q, limit, offset)
+
+    @app.post('/api/original-cleanup/preview')
+    def cleanup_preview(body: CleanupPreview):
+        return manual_cleanup.preview(body.source_id)
+
+    @app.get('/api/original-cleanup/{batch_id}')
+    def cleanup_batch(batch_id: str):
+        return store.get_manual_cleanup(batch_id)
+
+    @app.post('/api/original-cleanup/{batch_id}/confirm')
+    def cleanup_confirm(batch_id: str, body: CleanupSelection):
+        if body.confirm_delete_originals is not True:
+            raise ValueError('必须确认永久删除原片的风险')
+        return store.confirm_manual_cleanup(batch_id, body.file_ids)
+
+    @app.post('/api/original-cleanup/{batch_id}/cancel')
+    def cleanup_cancel(batch_id: str):
+        return store.cancel_manual_cleanup(batch_id)
 
     @app.post("/api/queue")
     def queue(body: QueueInput):

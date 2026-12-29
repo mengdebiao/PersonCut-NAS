@@ -1,8 +1,10 @@
 import hashlib
 import logging
 import threading
+import time
 from pathlib import Path
 
+from .audio import AudioAnalyzer, merge_audio_result
 from .cleanup import clean_original
 from .detector import Analyzer
 from .duration import DurationReader
@@ -10,7 +12,7 @@ from .logic import recording_clock
 from .media import Exporter, Interrupted, fingerprint, probe
 from .paths import output_root
 from .scanner import Scanner, allowed_path
-from .targets import TARGETS
+from .targets import VISUAL_TARGETS
 
 logger = logging.getLogger("personcut")
 
@@ -20,6 +22,7 @@ class Runtime:
         self.config, self.store = config, store
         self.scanner = Scanner(store, config.roots)
         self.analyzer = Analyzer(config.model_dir, config.threads)
+        self.audio_analyzer = AudioAnalyzer(config.model_dir)
         self.stop_event = threading.Event()
         self.wake = threading.Event()
         self.scan_wake = threading.Event()
@@ -125,6 +128,10 @@ class Runtime:
                 task_id,
             )
 
+            audio_enabled = "baby_cry" in snapshot["targets"]
+            visual_targets = [target for target in snapshot["targets"] if target in VISUAL_TARGETS]
+            visual_share = 0.55 if audio_enabled else 0.8
+
             def progress(frames, reviewed, detected):
                 self.store.update_task(
                     task_id,
@@ -132,11 +139,40 @@ class Runtime:
                     frames=frames,
                     reviewed_frames=reviewed,
                     target_frames=detected,
-                    progress=min(0.8, 0.8 * frames / (info["duration"] * rules["sample_fps"])),
+                    progress=min(visual_share, visual_share * frames / (info["duration"] * rules["sample_fps"])),
                 )
 
             self.store.update_task(task_id, stage="analyzing")
-            result = self.analyzer.analyze(path, info["duration"], rules, check, progress, targets=snapshot["targets"])
+            visual_started = time.monotonic()
+            result = (self.analyzer.analyze(path, info["duration"], rules, check, progress, targets=visual_targets)
+                      if visual_targets else dict(frames=0, reviewed_frames=0, target_frames=0,
+                                                  target_times={}, segments=[]))
+            result["visual_seconds"] = round(time.monotonic() - visual_started, 4)
+            if result.get('timeline', {}).get('status') == 'adjusted':
+                info['duration'] = result['timeline']['video_seconds']
+                clock, kind = recording_clock(path.name, info['duration'], snapshot['mtime_ns'] / 1e9)
+                unchanged()
+                if not self.store.update_media(task['file_id'], info['duration'], kind, digest,
+                                               file_signature=task['file_signature']):
+                    raise RuntimeError('原片已变化，等待新版本处理')
+                self.store.event('warning', f'录像标记时长与实际视频时间线不一致，'
+                                 f'已按实际 {info["duration"]:.3f} 秒处理并保留原片', task_id)
+            if audio_enabled:
+                unchanged()
+                check()
+                self.store.update_task(task_id, stage="audio_analyzing", progress=visual_share)
+
+                def audio_progress(seconds, windows):
+                    self.store.update_task(task_id, progress=visual_share + (0.8 - visual_share)
+                                           * min(1, seconds / info["duration"]))
+
+                audio = (self.audio_analyzer.analyze(path, info["duration"], rules, check, audio_progress)
+                         if info["audio"] else dict(status="skipped_no_audio", events=[], windows=0, seconds=0))
+                if audio["status"] not in ("completed", "skipped_no_audio"):
+                    raise RuntimeError("哭声分析未完成，原片将保留")
+                if audio["status"] == "skipped_no_audio":
+                    self.store.event("info", "原片无音轨，跳过哭声识别并保留原片", task_id)
+                result = merge_audio_result(result, audio, info["duration"], rules)
             self.store.update_task(task_id, analysis=result, stage="exporting", progress=0.8)
             unchanged()
             check()
@@ -149,15 +185,22 @@ class Runtime:
                 ).encode()
             ).hexdigest()
             clips = []
+            export_started = time.monotonic()
             for i, segment in enumerate(result["segments"]):
                 check()
                 unchanged()
-                detected = [target for target in TARGETS if any(
+                detected = [target for target in VISUAL_TARGETS if any(
                     segment[0] <= hit <= segment[1] for hit in result["target_times"].get(target, [])
                 )]
                 hits = sorted({hit for target in detected for hit in result["target_times"][target]
                                if segment[0] <= hit <= segment[1]})
-                thumbnail_time = hits[len(hits) // 2] - segment[0] if hits else rules["before_seconds"]
+                audio_events = [event for event in result.get("audio", {}).get("events", [])
+                                if event["start"] < segment[1] and event["end"] > segment[0]]
+                if audio_events:
+                    detected.append("baby_cry")
+                thumbnail_time = (hits[len(hits) // 2] - segment[0] if hits else
+                                  (audio_events[0]["start"] + audio_events[0]["end"]) / 2 - segment[0]
+                                  if audio_events else rules["before_seconds"])
                 clip = exporter.export(path, snapshot["camera"], clock, segment, identity, check,
                                        thumbnail_time=thumbnail_time)
                 clips.append(clip | {"output_root": str(destination), "targets": detected})
@@ -165,6 +208,11 @@ class Runtime:
             unchanged()
             check()
             cleanup = dict(digest=digest, device=source_stat.st_dev, inode=source_stat.st_ino)
+            result["export_seconds"] = round(time.monotonic() - export_started, 4)
+            self.store.update_task(task_id, analysis=result)
+            if (result.get("audio", {}).get("status") == "skipped_no_audio"
+                    or result.get('timeline', {}).get('status') == 'adjusted'):
+                cleanup = None
             self.store.finish_task(task_id, clips, cleanup=cleanup)
         except Interrupted as exc:
             self.store.interrupt_task(task_id, exc.cancelled)

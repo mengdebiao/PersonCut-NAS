@@ -1,0 +1,136 @@
+{
+  "cgroup": {
+    "cpu.max": "200000 100000",
+    "memory.max": "2147483648",
+    "memory.swap.max": "0",
+    "memory.peak": "551067648"
+  },
+  "hardware": "Docker Desktop on Apple Silicon; not a NAS hardware guarantee",
+  "cpu_limit": 2,
+  "memory_limit_mib": 2048,
+  "swap_enabled": false,
+  "fixtures": [
+    {
+      "fixture": "silent-60.mp4",
+      "duration_seconds": 60,
+      "resolution": "1920x1080",
+      "modes": [
+        {
+          "enabled": false,
+          "runs": [
+            {
+              "total_seconds": 22.9083,
+              "visual_seconds": 22.7351,
+              "audio_seconds": 0,
+              "export_seconds": 0.0008,
+              "clips": 0,
+              "audio_status": "disabled",
+              "audio_events": []
+            },
+            {
+              "total_seconds": 12.4446,
+              "visual_seconds": 12.4129,
+              "audio_seconds": 0,
+              "export_seconds": 0.0006,
+              "clips": 0,
+              "audio_status": "disabled",
+              "audio_events": []
+            }
+          ],
+          "peak_rss_mib": 361.7
+        },
+        {
+          "enabled": true,
+          "runs": [
+            {
+              "total_seconds": 13.0919,
+              "visual_seconds": 12.2825,
+              "audio_seconds": 0.7781,
+              "export_seconds": 0.0005,
+              "clips": 0,
+              "audio_status": "completed",
+              "audio_events": []
+            },
+            {
+              "total_seconds": 12.2157,
+              "visual_seconds": 11.7461,
+              "audio_seconds": 0.4426,
+              "export_seconds": 0.0004,
+              "clips": 0,
+              "audio_status": "completed",
+              "audio_events": []
+            }
+          ],
+          "peak_rss_mib": 378.7
+        }
+      ]
+    },
+    {
+      "fixture": "cry-60.mp4",
+      "duration_seconds": 60,
+      "resolution": "1920x1080",
+      "modes": [
+        {
+          "enabled": false,
+          "runs": [
+            {
+              "total_seconds": 12.9416,
+              "visual_seconds": 12.9143,
+              "audio_seconds": 0,
+              "export_seconds": 0.0006,
+              "clips": 0,
+              "audio_status": "disabled",
+              "audio_events": []
+            },
+            {
+              "total_seconds": 11.3801,
+              "visual_seconds": 11.3504,
+              "audio_seconds": 0,
+              "export_seconds": 0.0006,
+              "clips": 0,
+              "audio_status": "disabled",
+              "audio_events": []
+            }
+          ],
+          "peak_rss_mib": 362.7
+        },
+        {
+          "enabled": true,
+          "runs": [
+            {
+              "total_seconds": 18.5572,
+              "visual_seconds": 16.7347,
+              "audio_seconds": 0.504,
+              "export_seconds": 1.2627,
+              "clips": 1,
+              "audio_status": "completed",
+              "audio_events": [
+                {
+                  "start": 0.0,
+                  "end": 4.335,
+                  "score": 0.95703125
+                }
+              ]
+            },
+            {
+              "total_seconds": 16.5386,
+              "visual_seconds": 12.793,
+              "audio_seconds": 1.8149,
+              "export_seconds": 1.888,
+              "clips": 1,
+              "audio_status": "completed",
+              "audio_events": [
+                {
+                  "start": 0.0,
+                  "end": 4.335,
+                  "score": 0.95703125
+                }
+              ]
+            }
+          ],
+          "peak_rss_mib": 379.8
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "numbers": {
+    "cases": 4,
+    "layouts": 132,
+    "errors": [],
+    "http5xx": []
+  },
+  "confirm": {
+    "cases": 7,
+    "layouts": 8,
+    "errors": [],
+    "http5xx": []
+  },
+  "theme": {
+    "cases": 8,
+    "layouts": 8,
+    "errors": [],
+    "http5xx": []
+  },
+  "routes": {
+    "cases": 6,
+    "layouts": 0,
+    "errors": [],
+    "http5xx": []
+  },
+  "audio_ui": {
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "widths": [
+      1440,
+      1024,
+      390,
+      320
+    ],
+    "validated": [
+      "default_off",
+      "audio_only",
+      "parameter_persistence",
+      "number_controls",
+      "backdrop",
+      "actual_labels",
+      "filter",
+      "player_navigation"
+    ],
+    "errors": []
+  },
+  "backend": {
+    "tests_passed": 139,
+    "subtests_passed": 123,
+    "skipped": 0,
+    "ruff": "passed",
+    "python_js_syntax": "passed",
+    "container_cpu": 2,
+    "container_memory_mib": 2048,
+    "swap_enabled": false
+  },
+  "local_update": {
+    "image": "personcut-nas:dev-audio",
+    "healthy": true,
+    "login_enabled": true,
+    "sources_preserved": 1,
+    "tasks_preserved": 11,
+    "clips_preserved": 34,
+    "cry_enabled_by_default": false
+  }
+}

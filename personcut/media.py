@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import os
 import subprocess
 import tempfile
@@ -121,6 +122,59 @@ def probe_duration(path, check=lambda: None, timeout=10):
                     process.wait()
             if process.stdout:
                 process.stdout.close()
+
+
+def probe_video_end(path, duration, check=lambda: None, timeout=10):
+    """Read a bounded tail of the video packet timeline, without decoding again."""
+    check()
+    limit = 20000
+    command = ['ffprobe', '-v', 'error', '-threads', '1', '-select_streams', 'v:0',
+               '-read_intervals', f'{max(0, duration - 30):.6f}%+#{limit}',
+               '-show_packets', '-show_entries', 'packet=pts_time,duration_time:format=start_time',
+               '-of', 'json', str(path)]
+    with tempfile.TemporaryFile() as errors:
+        process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=errors)
+        deadline = time.monotonic() + timeout
+        try:
+            while True:
+                check()
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise RuntimeError('核对录像时间线超时，原片将保留')
+                try:
+                    output, _ = process.communicate(timeout=min(.2, remaining))
+                    break
+                except subprocess.TimeoutExpired:
+                    continue
+            check()
+            errors.seek(0)
+            if process.returncode or errors.read(1):
+                raise RuntimeError('录像时间线不完整，原片将保留')
+            data = json.loads(output)
+            packets = data.get('packets', [])
+            if not packets or len(packets) >= limit:
+                raise RuntimeError('无法确认录像时间线结束位置，原片将保留')
+            start = float(data.get('format', {}).get('start_time') or 0)
+            end = 0
+            for packet in packets:
+                at = float(packet['pts_time'])
+                length = float(packet.get('duration_time') or 0)
+                if not math.isfinite(at) or not math.isfinite(length) or length < 0:
+                    raise RuntimeError('录像时间线含无效时间戳，原片将保留')
+                end = max(end, at + length)
+            end -= start
+            if not math.isfinite(start) or not 0 < end < 7 * 86400:
+                raise RuntimeError('录像缺少有效视频时间线，原片将保留')
+            return end
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=1)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+            process.stdout.close()
 
 
 def atomic_json(path, value):

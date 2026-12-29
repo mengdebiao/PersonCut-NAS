@@ -67,6 +67,29 @@ class Store:
               ready_at REAL NOT NULL, status TEXT NOT NULL DEFAULT 'pending',
               source_bytes INTEGER NOT NULL, retained_bytes INTEGER NOT NULL, deleted_at REAL, error TEXT);
             CREATE INDEX IF NOT EXISTS cleanup_due ON original_cleanup(status,ready_at);
+            CREATE TABLE IF NOT EXISTS manual_cleanup_batches(id TEXT PRIMARY KEY, created_at REAL NOT NULL,
+              expires_at REAL NOT NULL, status TEXT NOT NULL, selection TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS manual_cleanup_jobs(id TEXT PRIMARY KEY,
+              batch_id TEXT NOT NULL REFERENCES manual_cleanup_batches(id),
+              task_id TEXT NOT NULL REFERENCES tasks(id), file_id TEXT NOT NULL REFERENCES files(id),
+              file_signature TEXT NOT NULL, snapshot TEXT NOT NULL, digest TEXT NOT NULL,
+              device INTEGER NOT NULL, inode INTEGER NOT NULL, created_at REAL NOT NULL,
+              ready_at REAL NOT NULL, status TEXT NOT NULL DEFAULT 'pending',
+              source_bytes INTEGER NOT NULL, retained_bytes INTEGER NOT NULL, deleted_at REAL, error TEXT);
+            CREATE UNIQUE INDEX IF NOT EXISTS manual_cleanup_one_active
+              ON manual_cleanup_jobs(task_id) WHERE status IN ('pending','removing');
+            CREATE INDEX IF NOT EXISTS manual_cleanup_due ON manual_cleanup_jobs(status,ready_at);
+            CREATE INDEX IF NOT EXISTS manual_cleanup_task ON manual_cleanup_jobs(task_id,created_at DESC);
+            CREATE INDEX IF NOT EXISTS manual_cleanup_batch ON manual_cleanup_jobs(batch_id);
+            CREATE INDEX IF NOT EXISTS manual_cleanup_recent ON manual_cleanup_batches(created_at DESC);
+            CREATE VIEW IF NOT EXISTS cleanup_jobs AS
+              SELECT oc.task_id AS job_id, oc.*, 'automatic' AS kind, NULL AS batch_id,
+                COALESCE(t.finished_at,t.created_at) AS created_at
+              FROM original_cleanup oc JOIN tasks t ON t.id=oc.task_id
+              UNION ALL
+              SELECT id AS job_id, task_id,file_id,file_signature,snapshot,digest,device,inode,
+                ready_at,status,source_bytes,retained_bytes,deleted_at,error,'manual' AS kind,batch_id,created_at
+              FROM manual_cleanup_jobs;
             CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL NOT NULL,
               level TEXT NOT NULL, message TEXT NOT NULL, task_id TEXT);
             """)
@@ -235,7 +258,7 @@ class Store:
             ).fetchone()
             if not f or f["missing"]:
                 raise ValueError("录像不存在或已离线")
-            if db.execute("SELECT 1 FROM original_cleanup WHERE file_id=? AND status='removing'",
+            if db.execute("SELECT 1 FROM cleanup_jobs WHERE file_id=? AND status='removing'",
                           (file_id,)).fetchone():
                 raise ValueError("原片正在清理，暂时无法重新筛查")
             old = db.execute(
@@ -267,6 +290,8 @@ class Store:
                 ),
             )
             db.execute("UPDATE original_cleanup SET status='superseded',error=NULL "
+                       "WHERE file_id=? AND status='pending'", (file_id,))
+            db.execute("UPDATE manual_cleanup_jobs SET status='superseded',error=NULL "
                        "WHERE file_id=? AND status='pending'", (file_id,))
         return self.get_task(task_id)
 
@@ -431,10 +456,130 @@ class Store:
         self.event("info", f"处理完成，导出 {len(clips)} 个目标片段", task_id)
         return True
 
+    def manual_cleanup_candidates(self, source_id=None, limit=2000):
+        where, args = ('WHERE f.missing=0 AND f.source_id=?', [source_id]) if source_id else ('WHERE f.missing=0', [])
+        with self.db() as db:
+            return [dict(row) for row in db.execute(f"""SELECT f.*,s.name AS source_name,
+              t.id AS task_id,t.status AS task_status,t.file_signature AS task_signature
+              FROM files f JOIN sources s ON s.id=f.source_id LEFT JOIN tasks t ON t.id=
+                (SELECT id FROM tasks WHERE file_id=f.id ORDER BY created_at DESC LIMIT 1)
+              {where} ORDER BY CASE WHEN t.status='completed' THEN 0 ELSE 1 END,f.path LIMIT ?""",
+                                                   (*args, limit + 1))]
+
+    def create_manual_preview(self, items, skipped, truncated=False):
+        now, batch_id = time.time(), uid()
+        with self.db() as db:
+            db.execute("DELETE FROM manual_cleanup_batches WHERE status IN ('preview','cancelled') "
+                       "AND expires_at<? AND NOT EXISTS (SELECT 1 FROM manual_cleanup_jobs "
+                       "WHERE batch_id=manual_cleanup_batches.id)", (now,))
+            db.execute("INSERT INTO manual_cleanup_batches VALUES(?,?,?,?,?)",
+                       (batch_id, now, now + 900, 'preview', json.dumps(dict(
+                           items=items, skipped=skipped, truncated=truncated))))
+        return self.get_manual_cleanup(batch_id)
+
+    def get_manual_cleanup(self, batch_id):
+        with self.db() as db:
+            batch = db.execute('SELECT * FROM manual_cleanup_batches WHERE id=?', (batch_id,)).fetchone()
+            if batch is None:
+                raise KeyError('清理批次不存在，请重新预览')
+            jobs = {row['file_id']: dict(row) for row in db.execute(
+                'SELECT * FROM manual_cleanup_jobs WHERE batch_id=?', (batch_id,))}
+        selection = json.loads(batch['selection'])
+        items = []
+        for item in selection['items']:
+            visible = {key: value for key, value in item.items() if key != '_job'}
+            job = jobs.get(item['file_id'])
+            visible.update(status=job['status'] if job else 'ready', error=job['error'] if job else None)
+            items.append(visible)
+        pending = sum(item['status'] in ('pending', 'removing') for item in items)
+        deleted = sum(item['status'] == 'deleted' for item in items)
+        blocked = sum(item['status'] in ('blocked', 'changed') for item in items)
+        state = batch['status']
+        if state == 'confirmed' and not pending:
+            state = 'completed'
+        return dict(id=batch_id, created_at=batch['created_at'], expires_at=batch['expires_at'], state=state,
+                    items=items, skipped=selection.get('skipped', []), truncated=selection.get('truncated', False),
+                    total=len(items), total_bytes=sum(item['size'] for item in items),
+                    pending=pending, deleted=deleted, blocked=blocked,
+                    no_targets=sum(item['no_targets'] for item in items))
+
+    def confirm_manual_cleanup(self, batch_id, file_ids):
+        now = time.time()
+        with self.task_guard, self.db() as db:
+            db.execute('BEGIN IMMEDIATE')
+            batch = db.execute('SELECT * FROM manual_cleanup_batches WHERE id=?', (batch_id,)).fetchone()
+            if not batch or batch['status'] != 'preview' or batch['expires_at'] <= now:
+                raise ValueError('清理预览已失效，请重新预览')
+            selection = json.loads(batch['selection'])
+            reviewed = {item['file_id']: item for item in selection['items']}
+            ids = list(dict.fromkeys(file_ids))
+            if not ids or any(file_id not in reviewed for file_id in ids):
+                raise ValueError('只能清理本次预览中已选择的原片，新录像不会加入')
+            chosen = [reviewed[file_id] for file_id in ids]
+            for item in chosen:
+                job = item['_job']
+                file = db.execute('SELECT f.*,s.path AS source_path,s.enabled,s.archived FROM files f '
+                                  'JOIN sources s ON s.id=f.source_id WHERE f.id=?', (item['file_id'],)).fetchone()
+                latest = db.execute('SELECT id,status FROM tasks WHERE file_id=? '
+                                    'ORDER BY created_at DESC LIMIT 1', (item['file_id'],)).fetchone()
+                if (not file or file['missing'] or file['signature'] != job['file_signature']
+                        or not latest or latest['id'] != job['task_id'] or latest['status'] != 'completed'
+                        or not file['enabled'] or file['archived']
+                        or (Path(file['source_path']) / file['relative_path']).absolute()
+                        != Path(job['snapshot']['path']).absolute()):
+                    raise ValueError('原片或处理记录已变化，请重新预览后确认')
+                if db.execute("SELECT 1 FROM cleanup_jobs WHERE file_id=? AND status IN ('pending','removing')",
+                              (item['file_id'],)).fetchone():
+                    raise ValueError('部分原片已有清理计划，请重新预览')
+            for item in chosen:
+                job = item['_job']
+                db.execute('''INSERT INTO manual_cleanup_jobs
+                  (id,batch_id,task_id,file_id,file_signature,snapshot,digest,device,inode,created_at,
+                   ready_at,source_bytes,retained_bytes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)''',
+                           (uid(), batch_id, job['task_id'], item['file_id'], job['file_signature'],
+                            json.dumps(job['snapshot']), job['digest'], job['device'], job['inode'],
+                            now, now, item['size'], job['retained_bytes']))
+            selection['items'] = chosen
+            db.execute("UPDATE manual_cleanup_batches SET status='confirmed',selection=? WHERE id=?",
+                       (json.dumps(selection), batch_id))
+        self.event('info', f'手动清理已确认：固定清理 {len(chosen)} 个已处理原片，新增录像不加入')
+        return self.get_manual_cleanup(batch_id)
+
+    def cancel_manual_cleanup(self, batch_id):
+        with self.db() as db:
+            if not db.execute('SELECT 1 FROM manual_cleanup_batches WHERE id=?', (batch_id,)).fetchone():
+                raise KeyError('清理批次不存在')
+            db.execute("UPDATE manual_cleanup_batches SET status='cancelled' WHERE id=?", (batch_id,))
+            db.execute("UPDATE manual_cleanup_jobs SET status='kept',error='本批清理已停止，原片保留' "
+                       "WHERE batch_id=? AND status='pending'", (batch_id,))
+        self.event('info', '手动清理已停止，尚未删除的原片继续保留')
+        return self.get_manual_cleanup(batch_id)
+
+    def manual_cleanup_active(self, batch_id):
+        with self.db() as db:
+            row = db.execute('SELECT status FROM manual_cleanup_batches WHERE id=?', (batch_id,)).fetchone()
+        return bool(row and row[0] == 'confirmed')
+
+    def recent_manual_cleanup(self):
+        with self.db() as db:
+            row = db.execute("""SELECT b.id,b.status AS state,COUNT(j.id) AS total,
+              SUM(j.status IN ('pending','removing')) AS pending,SUM(j.status='deleted') AS deleted,
+              SUM(j.status IN ('blocked','changed')) AS blocked FROM manual_cleanup_batches b
+              JOIN manual_cleanup_jobs j ON j.batch_id=b.id WHERE b.id=(
+                SELECT id FROM manual_cleanup_batches WHERE EXISTS(
+                  SELECT 1 FROM manual_cleanup_jobs WHERE batch_id=manual_cleanup_batches.id)
+                ORDER BY created_at DESC LIMIT 1) GROUP BY b.id""").fetchone()
+        if row is None:
+            return None
+        result = dict(row)
+        if result['state'] == 'confirmed' and not result['pending']:
+            result['state'] = 'completed'
+        return result
+
     def due_cleanup(self, now):
         with self.db() as db:
             row = db.execute(
-                "SELECT * FROM original_cleanup WHERE status IN ('pending','removing') AND ready_at<=? "
+                "SELECT * FROM cleanup_jobs WHERE status IN ('pending','removing') AND ready_at<=? "
                 "ORDER BY status='removing' DESC,ready_at LIMIT 1", (now,),
             ).fetchone()
         if row is None:
@@ -447,20 +592,23 @@ class Store:
         with self.db() as db:
             return [dict(r) for r in db.execute("SELECT * FROM clips WHERE task_id=? AND active=1", (task_id,))]
 
-    def cleanup_state(self, task_id, status, error=None, ready_at=None):
+    def cleanup_state(self, task_id, status, error=None, ready_at=None, *, kind='automatic', job_id=None):
+        table, key = ('manual_cleanup_jobs', 'id') if kind == 'manual' else ('original_cleanup', 'task_id')
         with self.db() as db:
             db.execute(
-                "UPDATE original_cleanup SET status=?,error=?,ready_at=COALESCE(?,ready_at) WHERE task_id=?",
-                (status, error, ready_at, task_id),
+                f"UPDATE {table} SET status=?,error=?,ready_at=COALESCE(?,ready_at) WHERE {key}=?",
+                (status, error, ready_at, job_id if kind == 'manual' else task_id),
             )
 
-    def complete_cleanup(self, task_id):
+    def complete_cleanup(self, task_id, *, kind='automatic', job_id=None):
+        table, key = ('manual_cleanup_jobs', 'id') if kind == 'manual' else ('original_cleanup', 'task_id')
+        identity = job_id if kind == 'manual' else task_id
         with self.db() as db:
             db.execute("BEGIN IMMEDIATE")
-            job = db.execute("SELECT * FROM original_cleanup WHERE task_id=?", (task_id,)).fetchone()
+            job = db.execute(f"SELECT * FROM {table} WHERE {key}=?", (identity,)).fetchone()
             db.execute(
-                "UPDATE original_cleanup SET status='deleted',deleted_at=?,error=NULL WHERE task_id=?",
-                (time.time(), task_id),
+                f"UPDATE {table} SET status='deleted',deleted_at=?,error=NULL WHERE {key}=?",
+                (time.time(), identity),
             )
             db.execute(
                 "UPDATE files SET missing=1 WHERE id=? AND signature=?", (job["file_id"], job["file_signature"]),
@@ -526,7 +674,7 @@ class Store:
             return result
         with self.db() as db:
             db.execute("BEGIN IMMEDIATE")
-            if db.execute("SELECT 1 FROM original_cleanup WHERE file_id=? AND status='removing'",
+            if db.execute("SELECT 1 FROM cleanup_jobs WHERE file_id=? AND status='removing'",
                           (task["file_id"],)).fetchone():
                 raise ValueError("原片正在清理，暂时无法重试")
             if db.execute(
@@ -573,14 +721,15 @@ class Store:
             args.append(contains_pattern(query))
         joined = """FROM files f JOIN sources s ON s.id=f.source_id LEFT JOIN tasks t ON t.id=
           (SELECT id FROM tasks WHERE file_id=f.id ORDER BY created_at DESC LIMIT 1)
-          LEFT JOIN original_cleanup oc ON oc.task_id=t.id"""
+          LEFT JOIN cleanup_jobs oc ON oc.job_id=(SELECT job_id FROM cleanup_jobs
+            WHERE task_id=t.id ORDER BY created_at DESC,kind='manual' DESC LIMIT 1)"""
         condition = " AND ".join(where)
         with self.db() as db:
             total = db.execute(f"SELECT COUNT(*) FROM files f WHERE {condition}", args).fetchone()[0]
             rows = db.execute(
                 f"""SELECT f.*,s.name AS source_name,s.camera,t.status,t.progress,t.id AS task_id,t.error,
                 oc.status AS cleanup_status,oc.ready_at AS cleanup_at,oc.error AS cleanup_error,
-                oc.deleted_at AS cleanup_deleted_at
+                oc.deleted_at AS cleanup_deleted_at,oc.kind AS cleanup_kind
               {joined} WHERE {condition} ORDER BY f.path LIMIT ? OFFSET ?""",
                 (*args, limit, offset),
             ).fetchall()
@@ -693,7 +842,7 @@ class Store:
                 COALESCE(SUM(status IN ('pending','removing','blocked') AND error IS NOT NULL),0) AS errors,
                 COALESCE(SUM(CASE WHEN status='deleted' THEN source_bytes ELSE 0 END),0) AS source_bytes,
                 COALESCE(SUM(CASE WHEN status='deleted' THEN retained_bytes ELSE 0 END),0) AS retained_bytes
-                FROM original_cleanup"""
+                FROM cleanup_jobs"""
             ).fetchone()
             files = db.execute("""SELECT COUNT(*),COALESCE(SUM(size),0),
                 COALESCE(SUM(CASE WHEN duration_signature=signature THEN duration ELSE 0 END),0),

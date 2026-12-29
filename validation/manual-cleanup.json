@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-29",
+  "resource_limits": {
+    "cpus": 2,
+    "memory_bytes": 2147483648,
+    "swap_memory_bytes": 2147483648
+  },
+  "backend": {
+    "passed": 175,
+    "subtests_passed": 123,
+    "skipped": 0,
+    "real_models_enabled": true
+  },
+  "manual_browser": {
+    "passed": true,
+    "browser": "Chrome",
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "widths": [
+      1440,
+      1024,
+      390,
+      320
+    ],
+    "cases": [
+      "default_empty_selection",
+      "risk_acknowledgement",
+      "selection_change_resets_acknowledgement",
+      "backdrop_does_not_close",
+      "source_filter",
+      "cancel_batch",
+      "new_recordings_do_not_join",
+      "partial_completion",
+      "reopen_batch_status"
+    ]
+  },
+  "browser_regressions": {
+    "routes": {
+      "passed": true,
+      "cases": 6
+    },
+    "theme": {
+      "passed": true,
+      "cases": 8
+    },
+    "automatic_confirmation": {
+      "passed": true,
+      "cases": 7
+    }
+  },
+  "local_smoke": {
+    "passed": true,
+    "login_enabled": true,
+    "source_count": 1,
+    "task_count": 11,
+    "clip_count": 36,
+    "automatic_cleanup": false,
+    "original_checksum_unchanged": true,
+    "preview_only": true,
+    "production_contains_test_data": false
+  },
+  "static_checks": {
+    "ruff": true,
+    "javascript_syntax": true,
+    "git_diff_check": true
+  },
+  "source_checksums": {
+    "personcut/cleanup.py": "22fd6c5c432a9fed920236d95c3b616e4d70a2832491beb8a6a9e8724d9833bb",
+    "personcut/manual_cleanup.py": "f0543ff7b73de9c3c258055e8038bdfefcc0a2d869865b5a29183fcd2e3998db",
+    "personcut/store.py": "3b31a5de15377cc522f5672cf74e0473634d860985df9410bf9321c3b1d54962",
+    "personcut/app.py": "8b700bbc5855ebabb82aa27b6d126cbd8a58d8c7bb51b33087fd1996844a2412",
+    "personcut/static/app.js": "6616d2fb407009039ab7652cdb0c30d17b8c2dba4274eff4948ec9c8c6e37f74",
+    "personcut/static/index.html": "b2f0480a4eaf647570c075b2a54a0938c3f0322a553ea2990a5bd2b9bbc16553",
+    "personcut/static/ui-polish.css": "dee68c01407b90b5de045d84e02eb391ce4154ea7dedc34bb39c6b67e70bf583",
+    "tests/test_manual_cleanup.py": "f5edb6e3c4cc15225cd9606c496691adeddb01e1b1f7fe38a03cc88237d70f4b",
+    "tests/ui-manual-cleanup.mjs": "f1cbd4a7579180292848b0c9431384dd88ab121262b922f378293c0bdb4f4555"
+  }
+}

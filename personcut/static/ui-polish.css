@@ -298,6 +298,26 @@ dialog::backdrop { background: #17171966; backdrop-filter: blur(4px); }
 .cleanup-ack input { flex-shrink: 0; width: 16px; height: 16px; margin: 4px 0 0; accent-color: var(--red); }
 .cleanup-confirm-dialog button.cleanup-enable:not(:disabled) { background: var(--red); border-color: var(--red); color: #fff; font-weight: 600; }
 html.dark .cleanup-confirm-dialog button.cleanup-enable:not(:disabled) { color: #302013; }
+.manual-cleanup-dialog { width: 780px; max-height: calc(100dvh - 32px); overflow-y: auto; }
+.manual-cleanup-dialog .dialog-heading { margin-bottom: 12px; }
+.manual-cleanup-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.manual-cleanup-toolbar select { max-width: 100%; }
+.manual-cleanup-toolbar label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.manual-cleanup-list { max-height: 290px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+.manual-cleanup-item { display: flex; align-items: flex-start; gap: 12px; padding: 13px 14px; }
+.manual-cleanup-item + .manual-cleanup-item { border-top: 1px solid var(--border); }
+.manual-cleanup-item:has(input:checked) { background: var(--accent-soft); }
+.manual-cleanup-item input { flex-shrink: 0; margin-top: 4px; }
+.manual-cleanup-copy { min-width: 0; flex: 1; overflow-wrap: anywhere; font-size: 13px; line-height: 1.6; }
+.manual-cleanup-copy strong { font-weight: 600; }
+.manual-cleanup-copy small { display: block; margin-top: 3px; color: var(--muted); }
+.manual-cleanup-copy .error-text { color: var(--red); }
+.manual-cleanup-summary { margin: 14px 0; font-size: 13px; line-height: 1.8; }
+.manual-cleanup-skipped { margin: 12px 0; font-size: 12px; color: var(--muted); line-height: 1.8; }
+.manual-cleanup-skipped summary { cursor: pointer; }
+.manual-cleanup-skipped ul { padding-left: 20px; max-height: 150px; overflow-y: auto; overflow-wrap: anywhere; }
+.manual-cleanup-dialog .confirm-actions { flex-wrap: wrap; margin-top: 18px; }
+.manual-cleanup-dialog .confirm-actions button { white-space: normal; }
 #source-form label { margin-bottom: 18px; }
 #source-form .input-row { align-items: center; margin-top: 8px; }
 #source-form .input-row input { margin-top: 0; }
@@ -429,3 +449,10 @@ html.dark #toast { background: #f2f2f4; color: #252527; }
 #target-error { margin: 8px 0 0; font-size: 12px; }
 @media(max-width:760px) { #clip-target { grid-column: 1 / -1; } }
 @media(max-width:359px) { #source-form .target-option { padding: 8px 6px; gap: 5px; } .target-option strong { font-size: 11px; } }
+
+#source-form .cry-option { margin-bottom: 12px; }
+#source-form #cry-settings[hidden] { display: none; }
+#source-form #cry-settings { margin-top: 14px; }
+#source-form #cry-settings label { margin-bottom: 8px; }
+#source-form #cry-settings small { display: block; line-height: 1.6; }
+@media(max-width:480px) { #source-form #cry-settings { grid-template-columns: 1fr; } }

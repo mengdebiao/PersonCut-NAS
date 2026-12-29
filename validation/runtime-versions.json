@@ -1,0 +1,100 @@
+{
+  "components": {
+    "python": "3.14.11",
+    "fastapi": "0.168.5",
+    "uvicorn": "0.58.0",
+    "starlette": "1.11.2",
+    "pydantic": "2.14.4",
+    "sqlite": "3.46.1",
+    "ffmpeg": "9.1",
+    "ffprobe": "9.1",
+    "onnxruntime": "1.32.0",
+    "litert": "2.5.0",
+    "numpy": "2.5.5"
+  },
+  "backend": {
+    "passed": 28,
+    "subtests_passed": 15,
+    "suites": [
+      "test_runtime_versions.py",
+      "test_api.py",
+      "test_cleanup_confirmation.py",
+      "test_storage_paths.py"
+    ]
+  },
+  "browser": {
+    "isolated": {
+      "passed": true,
+      "components": {
+        "python": "3.14.11",
+        "fastapi": "0.168.5",
+        "uvicorn": "0.58.0",
+        "starlette": "1.11.2",
+        "pydantic": "2.14.4",
+        "sqlite": "3.46.1",
+        "ffmpeg": "9.1",
+        "ffprobe": "9.1",
+        "onnxruntime": "1.32.0",
+        "litert": "2.5.0",
+        "numpy": "2.5.5"
+      },
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "widths": [
+        1440,
+        1024,
+        390,
+        320
+      ],
+      "draft_preserved": true,
+      "errors": []
+    },
+    "local": {
+      "passed": true,
+      "components": {
+        "python": "3.14.11",
+        "fastapi": "0.168.5",
+        "uvicorn": "0.58.0",
+        "starlette": "1.11.2",
+        "pydantic": "2.14.4",
+        "sqlite": "3.46.1",
+        "ffmpeg": "9.1",
+        "ffprobe": "9.1",
+        "onnxruntime": "1.32.0",
+        "litert": "2.5.0",
+        "numpy": "2.5.5"
+      },
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "widths": [
+        1440,
+        1024,
+        390,
+        320
+      ],
+      "draft_preserved": true,
+      "errors": []
+    }
+  },
+  "container": {
+    "cpus": 2,
+    "memory_bytes": 2147483648,
+    "memory_swap_bytes": 2147483648
+  },
+  "static_checks": {
+    "ruff": true,
+    "javascript_syntax": true,
+    "git_diff_check": true
+  },
+  "source_checksums": {
+    "personcut/environment.py": "f0e30ba717c6f125b102c6b7b7e7f4cb845ed9a568725739a7ab05466205a40a",
+    "personcut/app.py": "f0c7ecfc45790f11f6d75b30f347201c0ce8b1ee4b082ea58be5657cd4abdfba",
+    "personcut/static/app.js": "78278a8f78cb0310aa539eed8b2d0ddf21428012df220be2b23ef83da15ac46e",
+    "tests/test_runtime_versions.py": "f3d538095e421b6504ff5a7ac0d1d1cfccafa65552ab3ef102e26a794ba3f310",
+    "tests/ui-runtime-versions.mjs": "75778fc472fe11045ca484be6b50946911d81689eecb1b8bd16aa29271f47bff"
+  }
+}

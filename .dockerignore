@@ -2,10 +2,12 @@
 !Dockerfile
 !requirements.txt
 !requirements-dev.txt
+!pyproject.toml
 !personcut/**
 !tests/**
 !models/**
 !vendor/ffmpeg-9.1.tar.xz
+!vendor/sqlite-autoconf-3550000.tar.gz
 !THIRD_PARTY_NOTICES.md
 !licenses/**
 !LICENSE

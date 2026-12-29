@@ -35,7 +35,7 @@ try {
   await test('opening cleanup requires a warning and leaves the switch off', async () => {
     await go();await open();await expect(dialog).toHaveAttribute('role', 'alertdialog');
     const text = await dialog.innerText();
-    for (const message of ['永久删除', '无人录像', '漏检', '无法在应用内恢复', '新任务', '保存规则']) assert.ok(text.includes(message), message);
+    for (const message of ['永久删除', '未检测到所选目标', '整段删除', '漏检', '无法在应用内恢复', '新任务', '保存规则']) assert.ok(text.includes(message), message);
     await expect(cancel).toBeFocused();await expect(accept).toBeDisabled();await expect(ack).not.toBeChecked();
     assert.deepEqual(result.nativeDialogs, []);await cancel.click();await expect(dialog).toBeHidden();await expect(toggle()).not.toBeChecked();await unchanged();
   });

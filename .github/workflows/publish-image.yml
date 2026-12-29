@@ -36,8 +36,15 @@ jobs:
     steps:
       - name: 获取源码
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: 准备并校验模型与 FFmpeg 源码
+      - name: 准备并校验模型、FFmpeg 与 SQLite 源码
         run: python3 scripts/prepare_build.py
+      - name: 准备公开哭声测试样本
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          python3 scripts/prepare_audio_fixture.py tests/fixtures/cry.mp4
       - name: 配置构建器
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: 构建测试镜像
@@ -52,7 +59,7 @@ jobs:
         run: >-
           docker run --rm --cpus 2 --memory 2g --memory-swap 2g
           --user 10001:10001 --read-only --tmpfs /tmp:size=256m,mode=1777
-          -e RUN_MODEL_TESTS=1 personcut-nas:test
+          -e RUN_MODEL_TESTS=1 -e AUDIO_CRY_FIXTURE=/opt/personcut/tests/fixtures/cry.mp4 personcut-nas:test
           python -m pytest tests -q -p no:cacheprovider
       - name: 登录镜像仓库
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0

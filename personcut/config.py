@@ -3,6 +3,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 DEFAULTS = dict(
+    cry_confidence=0.5,
+    cry_min_seconds=1.5,
     mode="smart",
     sample_fps=1.0,
     confidence=0.3,
