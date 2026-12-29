@@ -4,6 +4,12 @@ on:
   push:
     tags: ["v[0-9]*"]
   workflow_dispatch:
+    inputs:
+      baseline_image:
+        description: 用于发布前性能对比的已发布镜像，可留空
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -45,6 +51,7 @@ jobs:
             sudo apt-get install -y ffmpeg
           fi
           python3 scripts/prepare_audio_fixture.py tests/fixtures/cry.mp4
+          python3 scripts/prepare_image_fixture.py tests/fixtures/image
       - name: 配置构建器
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: 构建测试镜像
@@ -59,8 +66,33 @@ jobs:
         run: >-
           docker run --rm --cpus 2 --memory 2g --memory-swap 2g
           --user 10001:10001 --read-only --tmpfs /tmp:size=256m,mode=1777
-          -e RUN_MODEL_TESTS=1 -e AUDIO_CRY_FIXTURE=/opt/personcut/tests/fixtures/cry.mp4 personcut-nas:test
+          -e RUN_MODEL_TESTS=1 -e AUDIO_CRY_FIXTURE=/opt/personcut/tests/fixtures/cry.mp4
+          -e MODEL_TARGET_FIXTURE=/opt/personcut/tests/fixtures/image/dog.jpg personcut-nas:test
           python -m pytest tests -q -p no:cacheprovider
+      - name: 对比已发布镜像的启动、推理、导出与运行内容
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.baseline_image != '' }}
+        env:
+          PERSONCUT_BASELINE_IMAGE: ${{ inputs.baseline_image }}
+        run: |
+          docker buildx build --target runtime --load -t personcut-nas:benchmark .
+          docker pull "$PERSONCUT_BASELINE_IMAGE"
+          personcut_fixture_dir="$GITHUB_WORKSPACE/tests/fixtures/image"
+          chmod -R a+rwX "$personcut_fixture_dir"
+          python3 scripts/run_image_benchmarks.py \
+            --before-image "$PERSONCUT_BASELINE_IMAGE" --after-image personcut-nas:benchmark \
+            --fixtures "$personcut_fixture_dir" --output "$RUNNER_TEMP/image-performance"
+          python3 scripts/compare_image_benchmarks.py \
+            "$RUNNER_TEMP/image-performance/personcut-before.json" \
+            "$RUNNER_TEMP/image-performance/personcut-after.json" \
+            --before-image "$PERSONCUT_BASELINE_IMAGE" --after-image personcut-nas:benchmark \
+            --output "$RUNNER_TEMP/image-performance/personcut-image-performance.json"
+      - name: 保存性能对比报告
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.baseline_image != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-performance-${{ matrix.arch }}
+          path: ${{ runner.temp }}/image-performance/*.json
+          retention-days: 1
       - name: 登录镜像仓库
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -74,7 +106,7 @@ jobs:
           context: .
           target: runtime
           platforms: ${{ matrix.platform }}
-          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true,compression=gzip,compression-level=9,force-compression=true
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}

@@ -1,0 +1,130 @@
+{
+  "validated_at": "2026-12-29T02:33:00.316704+00:00",
+  "version": "0.0.4",
+  "scope": "Production image packaging; detection models, sampling, thresholds, CPU threads and encoding unchanged",
+  "baseline_release": "ghcr.io/mengdebiao/personcut-nas@sha256:f7c46a3d6ed959397cb3efd233c1aa79bda5cb7008bd126bc5bba38fed3c7f17",
+  "local": {
+    "architecture": "arm64",
+    "before_image": "sha256:d4a1e24d821f10ab944d3b47f55556380768a361e7e62880601cd4f282bced33",
+    "after_image": "sha256:c7941aaa6f5c1666c2fa899d2274b5cb20704f792d896a65bdd80503cb391c44",
+    "limits": {
+      "cpu.max": "200000 100000",
+      "memory.max": "2147483648",
+      "memory.swap.max": "0"
+    },
+    "method": {
+      "order": "before, after, after, before for each case",
+      "rounds": 2,
+      "repeats_per_round": 3,
+      "exclude_first_task_per_round": true,
+      "startup_repeats_per_round": 10,
+      "startup_measured_separately": true
+    },
+    "startup_samples_per_image": 20,
+    "task_samples_per_case_per_image": 6,
+    "comparison": {
+      "startup": {
+        "before_seconds": 0.7440633334917948,
+        "after_seconds": 0.7430659170495346
+      },
+      "maximum_measured_slowdown": 0.1,
+      "cases": [
+        {
+          "case": "smart-default",
+          "before_seconds": 4.06881552253617,
+          "after_seconds": 3.3965473975404166,
+          "change_percent": -16.5224528188173,
+          "before_rss_mib": 365.8671875,
+          "after_rss_mib": 362.36328125,
+          "output_and_runtime_identical": true
+        },
+        {
+          "case": "smart-targets",
+          "before_seconds": 15.79293596552452,
+          "after_seconds": 15.672173090453725,
+          "change_percent": -0.764663868291604,
+          "before_rss_mib": 367.10546875,
+          "after_rss_mib": 363.546875,
+          "output_and_runtime_identical": true
+        },
+        {
+          "case": "fine-targets",
+          "before_seconds": 14.260754360526334,
+          "after_seconds": 14.223865923006088,
+          "change_percent": -0.25867101127801106,
+          "before_rss_mib": 318.625,
+          "after_rss_mib": 317.02734375,
+          "output_and_runtime_identical": true
+        },
+        {
+          "case": "smart-cry",
+          "before_seconds": 4.9725480020279065,
+          "after_seconds": 4.767846793576609,
+          "change_percent": -4.116626091247699,
+          "before_rss_mib": 386.54296875,
+          "after_rss_mib": 377.34765625,
+          "output_and_runtime_identical": true
+        }
+      ],
+      "failures": [],
+      "passed": true,
+      "image_size": {
+        "before_bytes": 521066636,
+        "after_bytes": 462277874,
+        "saved_bytes": 58788762,
+        "saved_percent": 11.282388458277726
+      }
+    },
+    "earlier_measurements": {
+      "sequential": {
+        "startup": {
+          "before_seconds": 0.6109216460608877,
+          "after_seconds": 0.8441647089784965
+        },
+        "failures": [
+          "Warm task slowdown: smart-targets: 14.4%",
+          "Cold application startup slowed down"
+        ]
+      },
+      "balanced_six_startups": {
+        "startup": {
+          "before_seconds": 0.6758354589692317,
+          "after_seconds": 0.7520117709646001
+        },
+        "failures": [
+          "Cold application startup slowed down"
+        ]
+      },
+      "investigation": "Loaded source, valid bytecode, native library runtime segments and all exported videos match. Balanced task comparisons removed the initial task slowdown. Startup samples varied by over 0.2 seconds; startup sample count was fixed at 20 per image before the expanded run. All earlier results and the original thresholds were preserved."
+    },
+    "real_models": [
+      "YOLOX-Tiny",
+      "YOLOX-M",
+      "YAMNet"
+    ],
+    "backend": {
+      "passed": 180,
+      "subtests_passed": 133,
+      "seconds": 63.62,
+      "skipped": 0,
+      "real_media": true
+    }
+  },
+  "checks": {
+    "runtime_build": true,
+    "ruff": true,
+    "pip_check": true,
+    "python_compile": true,
+    "workflow_yaml_and_shell": true,
+    "git_diff_check": true
+  },
+  "source_checksums": {
+    "Dockerfile": "4366e9067d5f6a5972a9f1358f335769b0ce455eeed20cd1d22b306fb94a12b4",
+    "requirements.txt": "edd8c92b1407381f8009f96d74818ee8f6c80e5eafc7a919aa5af9461ca53a27",
+    "scripts/compact_python.py": "429ce39c9ca84424caef09b44f39f371a8fb19673b2f5955b79c8fd901194ff6",
+    "scripts/benchmark_image.py": "0c70d5a2439d2fa578135f7f045c9e019408d1a15abf1ba2f903c1ee11cb48b9",
+    "scripts/compare_image_benchmarks.py": "1a9d1783315c429e99e77af791858944a6b6a6ab041ea3618f3f3242a4450140",
+    "scripts/run_image_benchmarks.py": "b685e51d5154fe8afafa6841628d3a504d6c603970727dd561e660f8b315e87e",
+    ".dockerignore": "38dbab1f7d673ca9f45fdd2f1a26cf33a7edb11e8e5f2c4f7645bbc41438d5a9"
+  }
+}

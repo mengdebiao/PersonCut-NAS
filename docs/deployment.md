@@ -6,7 +6,7 @@ FastAPI 同时提供界面和接口，扫描、处理线程、FFmpeg 子进程�
 
 ## 直接使用发布镜像
 
-推荐在 NAS 上使用 `ghcr.io/mengdebiao/personcut-nas:0.0.3`。发布镜像含应用、Tiny/M 模型和 FFmpeg，支持 Intel/AMD 的 `linux/amd64` 与 ARM 的 `linux/arm64`；Docker 自动选择对应架构，无需在 NAS 编译。镜像发布工作流在两个原生架构的 GitHub Runner 上构建，并以非 root、2 CPU、2 GiB、无额外 swap 运行后端测试与短视频真实推理，通过后才合并发布版本标签。
+推荐在 NAS 上使用 `ghcr.io/mengdebiao/personcut-nas:0.0.4`。发布镜像含应用、Tiny/M 模型和 FFmpeg，支持 Intel/AMD 的 `linux/amd64` 与 ARM 的 `linux/arm64`；Docker 自动选择对应架构，无需在 NAS 编译。镜像发布工作流在两个原生架构的 GitHub Runner 上构建，并以非 root、2 CPU、2 GiB、无额外 swap 运行后端测试与短视频真实推理，通过后才合并发布版本标签。
 
 通过 SSH 登录 NAS，以下以群晖路径为例，其他系统替换 `/volume1`：
 
@@ -22,7 +22,7 @@ id -g
 首次安装时下载上述文件；已有 `.env` 时保留它，不要用示例覆盖自己的目录和密码。编辑 `.env`：
 
 ```dotenv
-PERSONCUT_IMAGE=ghcr.io/mengdebiao/personcut-nas:0.0.3
+PERSONCUT_IMAGE=ghcr.io/mengdebiao/personcut-nas:0.0.4
 STORAGE_DIR=/volume1/videos
 DATA_DIR=/volume1/docker/personcut/data
 PUID=填写有权操作这些目录的NAS用户UID

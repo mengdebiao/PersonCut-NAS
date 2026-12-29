@@ -27,10 +27,19 @@ RUN echo '1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8  sqli
     && cd sqlite-autoconf-3550000 \
     && ./configure --prefix=/opt/sqlite --disable-static --disable-readline --enable-threadsafe --soname=legacy \
     && make -j2 > /build/sqlite-compile.log 2>&1 \
-    && make install > /build/sqlite-install.log 2>&1
+    && make install > /build/sqlite-install.log 2>&1 \
+    && strip --strip-debug /opt/sqlite/lib/libsqlite3.so.3.55.0
+
+FROM ${PYTHON_IMAGE} AS python-dependencies
+ENV PYTHONDONTWRITEBYTECODE=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+WORKDIR /build
+COPY requirements.txt ./
+COPY scripts/compact_python.py ./
+RUN pip install --no-cache-dir -r requirements.txt \
+    && python compact_python.py /opt/personcut-python
 
 FROM ${PYTHON_IMAGE} AS runtime
-LABEL org.opencontainers.image.version="0.0.3"
+LABEL org.opencontainers.image.version="0.0.4"
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 ORT_THREADS=1 \
     TZ=Asia/Shanghai DATA_DIR=/data MODEL_DIR=/opt/personcut/models STORAGE_ROOT=/storage \
@@ -45,7 +54,9 @@ COPY --from=sqlite-build /opt/sqlite/lib/libsqlite3.so.3.55.0 /opt/personcut/sql
 RUN python -c "import sqlite3; assert sqlite3.sqlite_version == '3.55.0', sqlite3.sqlite_version; assert sqlite3.threadsafety == 3, sqlite3.threadsafety"
 WORKDIR /opt/personcut
 COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt && useradd --uid 10001 --create-home personcut
+COPY --from=python-dependencies /opt/personcut-python/ /usr/local/lib/python3.14/site-packages/
+COPY --from=python-dependencies /usr/local/bin/uvicorn /usr/local/bin/
+RUN useradd --uid 10001 --create-home personcut
 COPY personcut ./personcut
 COPY models ./models
 COPY THIRD_PARTY_NOTICES.md ./

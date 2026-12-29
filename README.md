@@ -1,4 +1,4 @@
-# PersonCut NAS 0.0.3
+# PersonCut NAS 0.0.4
 
 把摄像头长录像整理成可检索的目标片段。默认只识别人，也可为每个摄像头单独启用交通工具、动物和婴儿哭声。一个 Docker 容器提供网页、后台检测、精确导出和持久任务；关闭网页后处理继续，服务重启后恢复中断任务。视频、画面检测与声音分析始终留在本地。
 
@@ -129,7 +129,7 @@
 
 ## 快速启动
 
-NAS 推荐直接拉取预构建镜像 `ghcr.io/mengdebiao/personcut-nas:0.0.3`，支持 `linux/amd64`（Intel / AMD）与 `linux/arm64`。只需要 Docker Engine 和 Docker Compose，无需在 NAS 编译模型或 FFmpeg。
+NAS 推荐直接拉取预构建镜像 `ghcr.io/mengdebiao/personcut-nas:0.0.4`，支持 `linux/amd64`（Intel / AMD）与 `linux/arm64`。只需要 Docker Engine 和 Docker Compose，无需在 NAS 编译模型或 FFmpeg。
 
 ```sh
 mkdir -p /volume1/docker/personcut
@@ -248,6 +248,8 @@ Mac 示例：首次挂载 `/Users/yourname/Downloads` 后，原片填写 `/Xiaom
 ## 资源、测试与许可证
 
 Compose 在创建容器时设置 **2 CPU 配额、2 GiB 内存、无额外 swap**；应用保持单活动任务。部署者可在 Compose 调整资源配置。非 root 用户、只读根文件系统、受限临时目录和日志轮转均已配置。
+
+0.0.4 进一步精简推理依赖中的测试、开发工具及 SQLite 调试段，保留模型和实际运行内容，并在发布前对照旧镜像验证启动、推理、导出和内存。优化范围、大小与验证方法见 [镜像体积优化](docs/image-optimization.md)。
 
 ```sh
 python3 -m venv .venv

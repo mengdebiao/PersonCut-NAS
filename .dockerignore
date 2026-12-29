@@ -2,6 +2,7 @@
 !Dockerfile
 !requirements.txt
 !requirements-dev.txt
+!scripts/compact_python.py
 !pyproject.toml
 !personcut/**
 !tests/**
