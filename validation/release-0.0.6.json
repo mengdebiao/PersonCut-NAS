@@ -1,0 +1,107 @@
+{
+  "validated_at": "2026-12-29T10:18:36.621448+00:00",
+  "version": "0.0.6",
+  "source_revision": "a9fb38622bc77f67ee3aa62b980532f0d56cc1de",
+  "workflow": "https://github.com/mengdebiao/PersonCut-NAS/actions/runs/52498236063",
+  "workflow_conclusion": "success",
+  "test_container": {
+    "cpu_quota": 2,
+    "memory_bytes": 2147483648,
+    "extra_swap_bytes": 0,
+    "user": "10001:10001",
+    "read_only": true
+  },
+  "platform_tests": [
+    {
+      "platform": "linux/amd64",
+      "passed": 203,
+      "subtests_passed": 138,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 53.73
+    },
+    {
+      "platform": "linux/arm64",
+      "passed": 203,
+      "subtests_passed": 138,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 78.27
+    }
+  ],
+  "real_model_fixtures": [
+    "ONNX visual inference",
+    "LiteRT public baby cry sample",
+    "public dog and vehicle image"
+  ],
+  "local_verification": {
+    "platform": "linux/arm64",
+    "passed": 203,
+    "subtests_passed": 138,
+    "seconds": 64.5,
+    "ruff_passed": true,
+    "javascript_syntax_passed": true,
+    "production_image_health_version": "0.0.6",
+    "browser_ui_passed": true,
+    "browser_scope": "Production image: defaults, persistence, validation, number controls, cry filters and player navigation",
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "viewport_widths": [
+      1440,
+      1024,
+      390,
+      320
+    ]
+  },
+  "audio_model": "pinned YAMNet",
+  "anonymous_manifest_and_config_access": true,
+  "images": [
+    {
+      "image": "ghcr.io/mengdebiao/personcut-nas:0.0.6",
+      "digest": "sha256:eb8807b31424b5f02637b46a7bcf9df8d685491fea7742bfb31ce6b3ba46aa8b",
+      "platforms": [
+        {
+          "platform": "linux/arm64",
+          "digest": "sha256:a3fd33dc4fb8082e602cd026943f63bdf1d0c1dbc4c330b510187ed990b2c36e",
+          "version": "0.0.6",
+          "revision": "a9fb38622bc77f67ee3aa62b980532f0d56cc1de",
+          "compressed_bytes": 238785610
+        },
+        {
+          "platform": "linux/amd64",
+          "digest": "sha256:82f6624df428a1c0dd22e3f9c3fd92a49b1dc9bba9f377a29393b7c16b1283d3",
+          "version": "0.0.6",
+          "revision": "a9fb38622bc77f67ee3aa62b980532f0d56cc1de",
+          "compressed_bytes": 244968796
+        }
+      ]
+    },
+    {
+      "image": "ghcr.io/mengdebiao/personcut-nas:latest",
+      "digest": "sha256:eb8807b31424b5f02637b46a7bcf9df8d685491fea7742bfb31ce6b3ba46aa8b",
+      "platforms": [
+        {
+          "platform": "linux/arm64",
+          "digest": "sha256:a3fd33dc4fb8082e602cd026943f63bdf1d0c1dbc4c330b510187ed990b2c36e",
+          "version": "0.0.6",
+          "revision": "a9fb38622bc77f67ee3aa62b980532f0d56cc1de",
+          "compressed_bytes": 238785610
+        },
+        {
+          "platform": "linux/amd64",
+          "digest": "sha256:82f6624df428a1c0dd22e3f9c3fd92a49b1dc9bba9f377a29393b7c16b1283d3",
+          "version": "0.0.6",
+          "revision": "a9fb38622bc77f67ee3aa62b980532f0d56cc1de",
+          "compressed_bytes": 244968796
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Automated tests do not replace validation on the actual NAS.",
+    "Audio comparison memory measurements are not full-application memory peaks.",
+    "Previously saved source rules remain unchanged; the new defaults apply when no override is saved."
+  ]
+}
