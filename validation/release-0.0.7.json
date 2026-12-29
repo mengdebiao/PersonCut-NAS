@@ -1,0 +1,160 @@
+{
+  "validated_at": "2026-12-29T13:37:51.256969+00:00",
+  "version": "0.0.7",
+  "source_revision": "322c11e551070736ab2ea298ae621311b17184b3",
+  "workflow": "https://github.com/mengdebiao/PersonCut-NAS/actions/runs/52530821879",
+  "workflow_conclusion": "success",
+  "test_container": {
+    "cpu_quota": 2,
+    "memory_bytes": 2147483648,
+    "extra_swap_bytes": 0,
+    "user": "10001:10001",
+    "read_only": true
+  },
+  "platform_tests": [
+    {
+      "platform": "linux/amd64",
+      "passed": 220,
+      "subtests_passed": 138,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 49.48
+    },
+    {
+      "platform": "linux/arm64",
+      "passed": 220,
+      "subtests_passed": 138,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 80.82
+    }
+  ],
+  "local_verification": {
+    "validated_at": "2026-12-29T13:30:14.709076+00:00",
+    "version": "0.0.7",
+    "platform": "linux/arm64",
+    "environment": "Isolated container using existing runtime dependencies and read-only mounts of release source, tests and scripts",
+    "passed": 220,
+    "subtests_passed": 138,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 67.95,
+    "cpu_quota": 2,
+    "memory_bytes": 2147483648,
+    "extra_swap_bytes": 0,
+    "user": "10001:10001",
+    "read_only": true,
+    "ruff_passed": true,
+    "javascript_syntax_passed": true,
+    "compose_configurations_passed": true,
+    "real_model_fixtures": [
+      "ONNX Tiny/M inference",
+      "LiteRT public baby cry sample",
+      "public dog and vehicle image"
+    ],
+    "browser_ui_passed": true,
+    "browsers": [
+      "Chrome",
+      "WebKit"
+    ],
+    "browser_scope": [
+      "concurrency defaults, save, reset, drafts, four progress cards and individual cancellation",
+      "processing duration and live details",
+      "drafts edited during save",
+      "numeric controls, decimal steps and native validation"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "viewport_widths": [
+      1440,
+      1024,
+      390,
+      320
+    ],
+    "temporary_test_containers_removed": true,
+    "benchmark_source_difference": "Version metadata only"
+  },
+  "real_model_fixtures": [
+    "ONNX Tiny/M inference",
+    "LiteRT public baby cry sample",
+    "public dog and vehicle image"
+  ],
+  "audio_model": "pinned YAMNet",
+  "anonymous_manifest_and_config_access": true,
+  "images": [
+    {
+      "image": "ghcr.io/mengdebiao/personcut-nas:0.0.7",
+      "digest": "sha256:cd8da02393b61a8a9160643fc250b2c8aa338ee126ab7d79087e46b08647ba6f",
+      "platforms": [
+        {
+          "platform": "linux/arm64",
+          "digest": "sha256:cbf7f80a691018ad19930a1db7c2b5172a1b1bfe245da5311bad609ca0b2bf53",
+          "version": "0.0.7",
+          "revision": "322c11e551070736ab2ea298ae621311b17184b3",
+          "compressed_bytes": 238787183
+        },
+        {
+          "platform": "linux/amd64",
+          "digest": "sha256:72ddaabde6b448a740490ea8fa7ce4b94b6005a7adfcd28ecabfbcef9a5ea7da",
+          "version": "0.0.7",
+          "revision": "322c11e551070736ab2ea298ae621311b17184b3",
+          "compressed_bytes": 244970257
+        }
+      ]
+    },
+    {
+      "image": "ghcr.io/mengdebiao/personcut-nas:latest",
+      "digest": "sha256:cd8da02393b61a8a9160643fc250b2c8aa338ee126ab7d79087e46b08647ba6f",
+      "platforms": [
+        {
+          "platform": "linux/arm64",
+          "digest": "sha256:cbf7f80a691018ad19930a1db7c2b5172a1b1bfe245da5311bad609ca0b2bf53",
+          "version": "0.0.7",
+          "revision": "322c11e551070736ab2ea298ae621311b17184b3",
+          "compressed_bytes": 238787183
+        },
+        {
+          "platform": "linux/amd64",
+          "digest": "sha256:72ddaabde6b448a740490ea8fa7ce4b94b6005a7adfcd28ecabfbcef9a5ea7da",
+          "version": "0.0.7",
+          "revision": "322c11e551070736ab2ea298ae621311b17184b3",
+          "compressed_bytes": 244970257
+        }
+      ]
+    }
+  ],
+  "concurrency_benchmark": {
+    "batches": 16,
+    "videos": 192,
+    "rounds": 2,
+    "report": "validation/concurrency-benchmark.json",
+    "release_source_difference": "Version metadata only"
+  },
+  "limitations": [
+    "Automated tests do not replace validation on the actual NAS.",
+    "Two-core concurrency benchmarks used an Apple M2 host and public short fixtures.",
+    "Previously saved source rules remain unchanged."
+  ],
+  "published_runtime_verification": {
+    "platform": "linux/arm64",
+    "image": "ghcr.io/mengdebiao/personcut-nas:0.0.7",
+    "image_id": "sha256:d28c6b093a4d36f291b5f50da379058bf2f5e9bb3d968651be6bbc16f9eaf028",
+    "health": {
+      "ready": true,
+      "version": "0.0.7"
+    },
+    "source_revision": "322c11e551070736ab2ea298ae621311b17184b3",
+    "tagged_application_files_verified": 22,
+    "all_tagged_application_files_match": true,
+    "source_bind_mount": false,
+    "browser_ui_passed": true,
+    "browsers": [
+      "Chrome",
+      "WebKit"
+    ],
+    "browser_scope": "Concurrency defaults/save/reset/drafts, four independent progress cards, individual cancellation and eight theme/viewport combinations",
+    "local_image": "personcut-nas:0.0.7"
+  }
+}

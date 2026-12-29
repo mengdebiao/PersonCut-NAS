@@ -60,7 +60,7 @@ id -g
 ```yaml
 services:
   personcut:
-    image: ghcr.io/mengdebiao/personcut-nas@sha256:eb8807b31424b5f02637b46a7bcf9df8d685491fea7742bfb31ce6b3ba46aa8b
+    image: ghcr.io/mengdebiao/personcut-nas@sha256:cd8da02393b61a8a9160643fc250b2c8aa338ee126ab7d79087e46b08647ba6f
     container_name: personcut-nas
     restart: unless-stopped
     user: "1000:1000"
@@ -96,9 +96,9 @@ services:
 
 `PERSONCUT_PASSWORD` 的示例文字必须替换，保持引号。若密码包含 `$`，Compose YAML 中要写成 `$$`，应用收到的是单个 `$`。没有单独的用户名，网页用这一个访问密码登录；这与飞牛账号密码是两套配置。
 
-以上镜像引用固定到 2026 年 12 月 29 日验证发布的 `0.0.6` 构建，源码提交 `a9fb38622bc77f67ee3aa62b980532f0d56cc1de`。Intel/AMD 和 ARM64 平台各通过 203 项测试、138 项子测试，零失败、零跳过；测试容器限制为 2 CPU、2 GiB、无额外 swap。`0.0.6` 与 `latest` 指向相同的双架构索引，已验证匿名访问及版本、源码标签；Docker 自动选择 NAS 对应架构。[发布验证记录](../validation/release-0.0.6.json)包含摘要和测试范围。
+以上镜像引用固定到 2026 年 12 月 29 日验证发布的 `0.0.7` 构建，源码提交 `322c11e551070736ab2ea298ae621311b17184b3`。Intel/AMD 和 ARM64 平台各通过 220 项测试、138 项子测试，零失败、零跳过；测试容器限制为 2 CPU、2 GiB、无额外 swap。`0.0.7` 与 `latest` 指向相同的双架构索引，已验证匿名访问及版本、源码标签；Docker 自动选择 NAS 对应架构。[发布验证记录](../validation/release-0.0.7.json)包含摘要和测试范围。
 
-0.0.6 修复短促、间歇哭声漏检，继续使用内置 YAMNet，默认哭声置信度为 0.3、最短持续时间为 0.5 秒，无需增加内存。已保存的来源规则保持原值，可在网页中按需调整。镜像保留 0.0.5 的任务累计处理耗时功能，并沿用精简方案；历史体积与性能验证见 [镜像体积优化](image-optimization.md)。
+0.0.7 新增同时处理 1～4 个视频，默认 1；工作台显示各视频独立进度和处理耗时。两核预算下的公开短素材实测推荐 2 并发，详情见[并发处理验证](concurrency-benchmark.md)。镜像保留 0.0.6 的短促、间歇哭声修复，继续使用内置 YAMNet，默认哭声置信度为 0.3、最短持续时间为 0.5 秒。已保存的来源规则保持原值，可在网页中按需调整。历史体积与性能验证见 [镜像体积优化](image-optimization.md)。
 
 保存并启动项目，等待拉取镜像和创建容器完成。可以在 Docker 的容器列表查看 `personcut-nas`、状态、日志和资源设置。首次显示 `starting` 时稍等，正常会变为 `healthy`。如果 8090 已被其他服务占用，只修改左侧宿主机端口，例如 `8091:8000`。
 
