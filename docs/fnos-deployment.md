@@ -60,7 +60,7 @@ id -g
 ```yaml
 services:
   personcut:
-    image: ghcr.io/mengdebiao/personcut-nas@sha256:f7c46a3d6ed959397cb3efd233c1aa79bda5cb7008bd126bc5bba38fed3c7f17
+    image: ghcr.io/mengdebiao/personcut-nas@sha256:66254dbeff3119624edb96957cc072aee0441f5d70b1f405d86b6ccaa79afd10
     container_name: personcut-nas
     restart: unless-stopped
     user: "1000:1000"
@@ -96,7 +96,9 @@ services:
 
 `PERSONCUT_PASSWORD` 的示例文字必须替换，保持引号。若密码包含 `$`，Compose YAML 中要写成 `$$`，应用收到的是单个 `$`。没有单独的用户名，网页用这一个访问密码登录；这与飞牛账号密码是两套配置。
 
-以上镜像引用固定到 2026 年 12 月 29 日验证发布的构建，应用版本 `0.0.3`、源码提交 `8a0de1b1face2d5594a3ad1161839470a4156038`。Intel/AMD 和 ARM64 两个平台均通过构建和资源限制下的测试，Docker 自动选择对应架构。镜像同时发布到 `0.0.3` 标签；使用索引摘要能确保首次部署与本次验证内容一致。
+以上镜像引用固定到 2026 年 12 月 29 日验证发布的构建，应用版本 `0.0.4`、源码提交 `3493197aa467396b7365a4ad2ba3c75220f4a6d5`。Intel/AMD 和 ARM64 两个平台各自通过 180 项测试、133 项子测试及旧镜像性能对照，四类任务耗时差异均小于 0.5%，Docker 自动选择对应架构。镜像同时发布到 `0.0.4` 标签；使用索引摘要能确保首次部署与本次验证内容一致。
+
+本版 Intel/AMD 镜像展开大小约 440.7 MiB，ARM64 约 440.1 MiB，比 0.0.3 分别减少 11.9% 和 11.3%。优化范围与实测记录见 [镜像体积优化](image-optimization.md)。
 
 保存并启动项目，等待拉取镜像和创建容器完成。可以在 Docker 的容器列表查看 `personcut-nas`、状态、日志和资源设置。首次显示 `starting` 时稍等，正常会变为 `healthy`。如果 8090 已被其他服务占用，只修改左侧宿主机端口，例如 `8091:8000`。
 
@@ -120,7 +122,7 @@ chmod 600 .env
 这是首次安装的下载命令，已有 `.env` 时保留自己的文件。编辑 `.env`，例如：
 
 ```dotenv
-PERSONCUT_IMAGE=ghcr.io/mengdebiao/personcut-nas@sha256:f7c46a3d6ed959397cb3efd233c1aa79bda5cb7008bd126bc5bba38fed3c7f17
+PERSONCUT_IMAGE=ghcr.io/mengdebiao/personcut-nas@sha256:66254dbeff3119624edb96957cc072aee0441f5d70b1f405d86b6ccaa79afd10
 STORAGE_DIR=/vol1/1000/videos
 DATA_DIR=/vol1/1000/docker/personcut/data
 PUID=1000

@@ -126,5 +126,217 @@
     "scripts/compare_image_benchmarks.py": "1a9d1783315c429e99e77af791858944a6b6a6ab041ea3618f3f3242a4450140",
     "scripts/run_image_benchmarks.py": "b685e51d5154fe8afafa6841628d3a504d6c603970727dd561e660f8b315e87e",
     ".dockerignore": "38dbab1f7d673ca9f45fdd2f1a26cf33a7edb11e8e5f2c4f7645bbc41438d5a9"
+  },
+  "publication": {
+    "workflow_run": 52434129369,
+    "source_revision": "3493197aa467396b7365a4ad2ba3c75220f4a6d5",
+    "platforms": {
+      "amd64": {
+        "comparison": {
+          "startup": {
+            "before_seconds": 1.0379691629999854,
+            "after_seconds": 1.0382711875000155
+          },
+          "maximum_measured_slowdown": 0.1,
+          "cases": [
+            {
+              "case": "smart-default",
+              "before_seconds": 1.8832816370000103,
+              "after_seconds": 1.8801763259999973,
+              "change_percent": -0.1648882959937703,
+              "before_rss_mib": 376.09375,
+              "after_rss_mib": 376.0625,
+              "output_and_runtime_identical": true
+            },
+            {
+              "case": "smart-targets",
+              "before_seconds": 9.366591494999966,
+              "after_seconds": 9.379503848500065,
+              "change_percent": 0.1378554141812538,
+              "before_rss_mib": 378.3515625,
+              "after_rss_mib": 377.78515625,
+              "output_and_runtime_identical": true
+            },
+            {
+              "case": "fine-targets",
+              "before_seconds": 8.68708746149997,
+              "after_seconds": 8.663098782499958,
+              "change_percent": -0.2761417921291476,
+              "before_rss_mib": 342.41796875,
+              "after_rss_mib": 342.125,
+              "output_and_runtime_identical": true
+            },
+            {
+              "case": "smart-cry",
+              "before_seconds": 3.742293206999989,
+              "after_seconds": 3.7362032770000155,
+              "change_percent": -0.16273257233243577,
+              "before_rss_mib": 391.0625,
+              "after_rss_mib": 387.4921875,
+              "output_and_runtime_identical": true
+            }
+          ],
+          "failures": [],
+          "passed": true,
+          "image_size": {
+            "before_bytes": 524687362,
+            "after_bytes": 462072161,
+            "saved_bytes": 62615201,
+            "saved_percent": 11.933811548523632
+          }
+        },
+        "backend": {
+          "passed": 180,
+          "subtests_passed": 133,
+          "seconds": 54.58,
+          "skipped": 0
+        },
+        "compressed_size": {
+          "before_bytes": 265786686,
+          "after_bytes": 244955836,
+          "saved_bytes": 20830850,
+          "saved_percent": 7.837431706417375
+        }
+      },
+      "arm64": {
+        "comparison": {
+          "startup": {
+            "before_seconds": 0.9111475074999476,
+            "after_seconds": 0.9107457055000623
+          },
+          "maximum_measured_slowdown": 0.1,
+          "cases": [
+            {
+              "case": "smart-default",
+              "before_seconds": 5.254000091500018,
+              "after_seconds": 5.252150837999977,
+              "change_percent": -0.03519705877113033,
+              "before_rss_mib": 354.4921875,
+              "after_rss_mib": 354.41796875,
+              "output_and_runtime_identical": true
+            },
+            {
+              "case": "smart-targets",
+              "before_seconds": 23.519704642500017,
+              "after_seconds": 23.507491579000032,
+              "change_percent": -0.05192694247493357,
+              "before_rss_mib": 355.1953125,
+              "after_rss_mib": 355.22265625,
+              "output_and_runtime_identical": true
+            },
+            {
+              "case": "fine-targets",
+              "before_seconds": 21.69090256200002,
+              "after_seconds": 21.594913687500025,
+              "change_percent": -0.4425305688669501,
+              "before_rss_mib": 307.98046875,
+              "after_rss_mib": 308.078125,
+              "output_and_runtime_identical": true
+            },
+            {
+              "case": "smart-cry",
+              "before_seconds": 7.03934734500001,
+              "after_seconds": 7.026302902499992,
+              "change_percent": -0.18530755566825707,
+              "before_rss_mib": 369.19921875,
+              "after_rss_mib": 369.2265625,
+              "output_and_runtime_identical": true
+            }
+          ],
+          "failures": [],
+          "passed": true,
+          "image_size": {
+            "before_bytes": 520218137,
+            "after_bytes": 461429256,
+            "saved_bytes": 58788881,
+            "saved_percent": 11.30081341243202
+          }
+        },
+        "backend": {
+          "passed": 180,
+          "subtests_passed": 133,
+          "seconds": 77.52,
+          "skipped": 0
+        },
+        "compressed_size": {
+          "before_bytes": 258477106,
+          "after_bytes": 238772939,
+          "saved_bytes": 19704167,
+          "saved_percent": 7.623176885925053
+        }
+      }
+    },
+    "completed_at": "2026-12-29T02:56:43.252404+00:00",
+    "passed": true,
+    "index_digest": "sha256:66254dbeff3119624edb96957cc072aee0441f5d70b1f405d86b6ccaa79afd10",
+    "registry": {
+      "before": {
+        "reference": "sha256:f7c46a3d6ed959397cb3efd233c1aa79bda5cb7008bd126bc5bba38fed3c7f17",
+        "index_digest": "sha256:f7c46a3d6ed959397cb3efd233c1aa79bda5cb7008bd126bc5bba38fed3c7f17",
+        "anonymous_access": true,
+        "platforms": {
+          "amd64": {
+            "manifest_digest": "sha256:755dd45af40f853b70abefe30b7f6b0c0f95afe4aed5b41043a6d94ab41257fc",
+            "config_digest": "sha256:4e250a3dab989f562d10f7bc5edfbeb70c55d58ae2a48c258243de57af69d86d",
+            "compressed_layer_bytes": 265786686,
+            "version": "0.0.3",
+            "revision": "8a0de1b1face2d5594a3ad1161839470a4156038",
+            "source": "https://github.com/mengdebiao/PersonCut-NAS"
+          },
+          "arm64": {
+            "manifest_digest": "sha256:8bee4d9d4479b44c2252d49480531272ceebc82cc6539fe4075a41813afe6edf",
+            "config_digest": "sha256:ff46bf3c059329294519422d6ee00dd0f64c93aca18f8115cdd82df44d4a5e34",
+            "compressed_layer_bytes": 258477106,
+            "version": "0.0.3",
+            "revision": "8a0de1b1face2d5594a3ad1161839470a4156038",
+            "source": "https://github.com/mengdebiao/PersonCut-NAS"
+          }
+        }
+      },
+      "after": {
+        "reference": "0.0.4",
+        "index_digest": "sha256:66254dbeff3119624edb96957cc072aee0441f5d70b1f405d86b6ccaa79afd10",
+        "anonymous_access": true,
+        "platforms": {
+          "amd64": {
+            "manifest_digest": "sha256:3d41129b711dd50289b76f836a0bf746b05ab165524a689bd42127586776b3be",
+            "config_digest": "sha256:3d3ef33a6398c2dbda90180aac5b997aa10b8b8b8a9cd80ab50dcb48f7fb0f32",
+            "compressed_layer_bytes": 244955836,
+            "version": "0.0.4",
+            "revision": "3493197aa467396b7365a4ad2ba3c75220f4a6d5",
+            "source": "https://github.com/mengdebiao/PersonCut-NAS"
+          },
+          "arm64": {
+            "manifest_digest": "sha256:738c625e6440e6699efab9608152522a36e3b9f2052339fb35b3a9b4b5256179",
+            "config_digest": "sha256:c5ad9010938282181141b608787a23f85436a7f0206a1ffad65cfde9d488b48a",
+            "compressed_layer_bytes": 238772939,
+            "version": "0.0.4",
+            "revision": "3493197aa467396b7365a4ad2ba3c75220f4a6d5",
+            "source": "https://github.com/mengdebiao/PersonCut-NAS"
+          }
+        }
+      }
+    }
+  },
+  "cleanup": {
+    "images_removed": [
+      "personcut-nas:test-image-opt",
+      "personcut-nas:0.0.4"
+    ],
+    "cache": [
+      {
+        "ids": [
+          "otvzghrncneut60l2nyqu0ix8",
+          "89wjlvl5p5otqe5wfivm2lm81"
+        ],
+        "output": "ID\t\t\t\t\t\tRECLAIMABLE\tSIZE\t\tLAST ACCESSED\n89wjlvl5p5otqe5wfivm2lm81*              \ttrue \t\t364.1MB   \t52 minutes ago\notvzghrncneut60l2nyqu0ix8               \ttrue \t2.007kB   \t52 minutes ago\nTotal:\t364.1MB\n"
+      },
+      {
+        "ids": [
+          "qbgfgfle5pmc2jyp47obcotcq"
+        ],
+        "output": "ID\t\t\t\t\t\tRECLAIMABLE\tSIZE\t\tLAST ACCESSED\nqbgfgfle5pmc2jyp47obcotcq*              \ttrue \t\t45.63MB   \t52 minutes ago\nTotal:\t45.63MB\n"
+      }
+    ]
   }
 }
