@@ -90,7 +90,7 @@
 
 ![暗黑主题的哭声标签](docs/screenshots/clips-audio-dark.png)
 
-额外耗时由音频分析和新增片段导出共同决定，不能按模型数量推算。在 Docker Desktop 的 2 CPU / 2 GiB / 无交换限制下，已对同一批 60 秒 1080p 合成录像进行关闭 / 开启对比。结果和范围见[哭声模型与性能验证](docs/audio-benchmark.md)；实际 NAS 速度和真实摄像头识别效果仍需验证。本次哭声功能尚未发布到远端镜像，当前可通过源码构建测试。
+额外耗时由音频分析和新增片段导出共同决定，不能按模型数量推算。在 Docker Desktop 的 2 CPU / 2 GiB / 无交换限制下，已对同一批 60 秒 1080p 合成录像进行关闭 / 开启对比。结果和范围见[哭声模型与性能验证](docs/audio-benchmark.md)；实际 NAS 速度和真实摄像头识别效果仍需验证。新发布的镜像包含哭声识别，已有安装需要重新拉取镜像并创建容器。
 
 ### 任务详情与确认弹窗
 
@@ -134,8 +134,8 @@ NAS 推荐直接拉取预构建镜像 `ghcr.io/mengdebiao/personcut-nas:0.0.3`�
 ```sh
 mkdir -p /volume1/docker/personcut
 cd /volume1/docker/personcut
-curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/v0.0.3/compose.nas.yaml -o compose.yaml
-curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/v0.0.3/.env.nas.example -o .env
+curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/main/compose.nas.yaml -o compose.yaml
+curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/main/.env.nas.example -o .env
 ```
 
 编辑 `.env`，设置实际录像父目录、NAS 本地数据目录、具有相应文件权限的 UID/GID，并填写自己的访问密码。部署只需要两个目录挂载：
@@ -158,7 +158,7 @@ docker compose up -d
 docker compose ps
 ```
 
-`data` 的实际位置以 `.env` 中的 `DATA_DIR` 为准。浏览器访问 `http://NAS地址:8090`，登录后在“录像设置”添加来源。目录映射、群晖图形界面操作、权限和备份步骤见 [NAS 部署与运维](docs/deployment.md)。
+`data` 的实际位置以 `.env` 中的 `DATA_DIR` 为准。浏览器访问 `http://NAS地址:8090`，登录后在“录像设置”添加来源。飞牛用户可按 [fnOS 首次部署教程](docs/fnos-deployment.md) 使用 Docker Compose 图形界面或 SSH 完成安装；其他系统的目录映射、权限和备份步骤见 [NAS 部署与运维](docs/deployment.md)。
 
 ### 从源码构建
 

@@ -2,6 +2,8 @@
 
 FastAPI 同时提供界面和接口，扫描、处理线程、FFmpeg 子进程和 SQLite 均运行在一个容器中，无需外部数据库或单独 Web 服务。
 
+首次在飞牛 fnOS 安装，可先阅读 [飞牛首次部署教程](fnos-deployment.md)，包含图形界面、SSH、真实路径、运行用户和持久化配置。
+
 ## 直接使用发布镜像
 
 推荐在 NAS 上使用 `ghcr.io/mengdebiao/personcut-nas:0.0.3`。发布镜像含应用、Tiny/M 模型和 FFmpeg，支持 Intel/AMD 的 `linux/amd64` 与 ARM 的 `linux/arm64`；Docker 自动选择对应架构，无需在 NAS 编译。镜像发布工作流在两个原生架构的 GitHub Runner 上构建，并以非 root、2 CPU、2 GiB、无额外 swap 运行后端测试与短视频真实推理，通过后才合并发布版本标签。
@@ -11,8 +13,8 @@ FastAPI 同时提供界面和接口，扫描、处理线程、FFmpeg 子进程�
 ```sh
 mkdir -p /volume1/docker/personcut
 cd /volume1/docker/personcut
-curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/v0.0.3/compose.nas.yaml -o compose.yaml
-curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/v0.0.3/.env.nas.example -o .env
+curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/main/compose.nas.yaml -o compose.yaml
+curl -fL https://raw.githubusercontent.com/mengdebiao/PersonCut-NAS/main/.env.nas.example -o .env
 id -u
 id -g
 ```
@@ -68,7 +70,7 @@ docker compose up -d
 
 ## 哭声识别
 
-本次哭声功能尚未发布到远端镜像，先使用当前源码构建。新构建包含 YAMNet 模型与 LiteRT，无需额外容器、环境变量、挂载或在启动时下载模型；仍使用 2 CPU、2 GiB、无交换限制。
+新发布的镜像包含 YAMNet 模型与 LiteRT，无需额外容器、环境变量、挂载或在启动时下载模型；仍使用 2 CPU、2 GiB、无交换限制。已有安装需要重新拉取镜像并创建容器，单纯重启旧容器不会更新程序。
 
 在来源的“声音识别”中启用婴儿哭声，默认关闭；可只识别声音。置信度默认 0.5、最短持续时间默认 1.5 秒，保存为来源独立规则。画面和声音事件按统一的前后保留与合并规则输出一份 MP4，已入队任务保留原范围和阈值。
 
